@@ -1,12 +1,24 @@
-# seoagentmcp: Google Search Console MCP server for agentic SEO
+# seoagentmcp: grow your search traffic with your AI agent
 
-![seoagentmcp: your AI agent reads Search Console, ships SEO fixes and checks whether they worked](https://seoagentmcp.com/og.png)
+![seoagentmcp: your AI agent finds the fixes worth the most clicks and checks that each one worked](https://seoagentmcp.com/og.png)
 
-**seoagentmcp is an open-source MCP server that connects Claude, ChatGPT, Cursor and Codex to Google Search Console, GA4, Bing Webmaster Tools, Umami and Cloudflare, so your AI agent can grow your search traffic.**
+**seoagentmcp is an open-source agentic SEO platform: your AI agent in Claude, ChatGPT, Cursor or Codex finds the fixes worth the most clicks, ships them and checks on day 14 and day 28 that each one worked.**
 
-The agent finds the pages one fix away from more clicks, ships the fix, logs it and gives a verdict on day 14 and day 28 against a forecast from the rest of your site: helped, hurt, no effect or inconclusive. It deploys to your own Cloudflare account in one click. Free, unlimited sites, your data stays in your account.
+It reads all your search and traffic data in one place: Google Search Console, GA4, Bing Webmaster Tools, Umami and Cloudflare. It watches indexing every day, explains traffic drops, tracks visits and citations from AI search, and sends alerts and a weekly digest. It runs in your own Cloudflare account, deployed in one click. Free, unlimited sites, your data stays with you.
 
 Website: [seoagentmcp.com](https://seoagentmcp.com/)
+
+## What it does
+
+- **Growth.** Pages one fix away from more clicks, 9 kinds of fixes, ranked by the clicks each should bring.
+- **Change tracking.** Every fix is logged and gets a verdict on day 14 and day 28 against a forecast from the rest of your site: helped, hurt, no effect or inconclusive.
+- **Traffic drops.** 12 causes checked, from Google updates to lost rankings and tracking breaks, each with the data behind it.
+- **Indexing.** Daily checks on the pages that matter, with Google's reason when a page drops out.
+- **AI search.** Visits from ChatGPT, Perplexity, Gemini and Copilot, Copilot citations from Bing, AI crawler hits from Cloudflare, AI Overviews.
+- **History.** 16 months of Search Console data on day one, then every new day kept past Google's limit.
+- **Alerts.** Telegram and email when something breaks, a weekly digest of what moved.
+
+Your agent connects over MCP and does the work; you read the results in chat.
 
 ## What your agent can answer
 
