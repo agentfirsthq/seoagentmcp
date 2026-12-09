@@ -13,7 +13,7 @@ import { Badge, Button, Fav } from '~/components/ui/primitives';
 import { linkGoogle } from '~/lib/auth-client';
 import { type Connections, getConnections } from '~/lib/connections';
 import { listSearch, source } from '~/lib/data';
-import { mergedNames, preselect } from '~/lib/onboarding';
+import { isDead, mergedNames, preselect } from '~/lib/onboarding';
 import { connectSites, requireOwner } from '~/lib/session';
 import { OnbBox } from './-shell';
 
@@ -93,7 +93,6 @@ function PickSites() {
       return next;
     });
   const [showDead, setShowDead] = useState(false);
-  const isDead = (p: (typeof props)[number]) => !p.added && p.clicks_28d === 0;
   const deadCount = props.filter(isDead).length;
   const shown = showDead ? props : props.filter((p) => !isDead(p));
   const [saving, setSaving] = useState(false);
@@ -134,7 +133,11 @@ function PickSites() {
                 <label htmlFor={p.property} className={p.added ? 'grow' : 'grow cursor-pointer'}>
                   <b className="font-medium">{p.domain}</b>
                   <div className="sub">
-                    {dead ? 'No clicks in 28 days' : `${num(p.clicks_28d)} clicks · 28d`}
+                    {dead
+                      ? 'No impressions in 28 days'
+                      : p.clicks_28d > 0
+                        ? `${num(p.clicks_28d)} clicks · 28d`
+                        : `${num(p.impressions_28d)} impressions, no clicks · 28d`}
                     {p.merged.length > 0 && ` · merged with ${mergedNames(p.merged)}`}
                   </div>
                 </label>
@@ -145,7 +148,7 @@ function PickSites() {
           {deadCount > 0 && (
             <div>
               <Button size="sm" variant="ghost" onClick={() => setShowDead((v) => !v)}>
-                {showDead ? 'Hide' : 'Show'} {plural(deadCount, 'site')} without clicks
+                {showDead ? 'Hide' : 'Show'} {plural(deadCount, 'site')} without impressions
               </Button>
             </div>
           )}

@@ -3,6 +3,7 @@
     "property": "sc-domain:trailgear.example",
     "domain": "trailgear.example",
     "clicks_28d": 3691,
+    "impressions_28d": 147640,
     "merged": [
       "https://shop.trailgear.example/"
     ],
@@ -12,6 +13,7 @@
     "property": "sc-domain:bakery-notes.example",
     "domain": "bakery-notes.example",
     "clicks_28d": 2228,
+    "impressions_28d": 89120,
     "merged": [],
     "added": false
   },
@@ -19,6 +21,7 @@
     "property": "sc-domain:fleetbook.example",
     "domain": "fleetbook.example",
     "clicks_28d": 738,
+    "impressions_28d": 29520,
     "merged": [],
     "added": false
   },
@@ -26,6 +29,7 @@
     "property": "sc-domain:cityrunners.example",
     "domain": "cityrunners.example",
     "clicks_28d": 105,
+    "impressions_28d": 4200,
     "merged": [],
     "added": false
   }

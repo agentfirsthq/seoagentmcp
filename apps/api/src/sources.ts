@@ -8,7 +8,7 @@ import {
   GSC_LAG_DAYS,
   ga4Properties,
   groupGscSites,
-  gscClicks,
+  gscTotals,
   listGscSites,
   umamiClient,
   umamiConfig,
@@ -82,13 +82,14 @@ export async function gscProperties(env: Env, t: q.Tenant) {
   const to = addDays(new Date().toISOString().slice(0, 10), -GSC_LAG_DAYS);
   const from = addDays(to, -27);
   const rows = await Promise.all(
-    sites.map(async (s) => ({
-      ...s,
-      clicks_28d: await gscClicks(token, s.property, from, to),
-      added: added.has(s.domain),
-    })),
+    sites.map(async (s) => {
+      const { clicks, impressions } = await gscTotals(token, s.property, from, to);
+      return { ...s, clicks_28d: clicks, impressions_28d: impressions, added: added.has(s.domain) };
+    }),
   );
-  return GscProperty.array().parse(rows.sort((a, b) => b.clicks_28d - a.clicks_28d));
+  return GscProperty.array().parse(
+    rows.sort((a, b) => b.clicks_28d - a.clicks_28d || b.impressions_28d - a.impressions_28d),
+  );
 }
 
 /** Null when one of the properties is not among those Search Console returns. */

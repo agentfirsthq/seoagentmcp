@@ -116,7 +116,7 @@ export type GscSiteEntry = { siteUrl: string; permissionLevel: string };
 export const listGscSites = async (token: string, fetcher: typeof fetch = fetch) =>
   (await gscFetch<{ siteEntry?: GscSiteEntry[] }>(fetcher, token, GSC_API)).siteEntry ?? [];
 
-export async function gscClicks(
+export async function gscTotals(
   token: string,
   property: string,
   from: string,
@@ -127,7 +127,8 @@ export async function gscClicks(
     startDate: from,
     endDate: to,
   });
-  return Math.round(res.rows?.[0]?.clicks ?? 0);
+  const row = res.rows?.[0];
+  return { clicks: Math.round(row?.clicks ?? 0), impressions: Math.round(row?.impressions ?? 0) };
 }
 
 /**

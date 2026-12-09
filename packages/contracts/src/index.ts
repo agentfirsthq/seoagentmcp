@@ -546,6 +546,7 @@ export const GscProperty = z.object({
   property: z.string(),
   domain,
   clicks_28d: z.int().nonnegative(),
+  impressions_28d: z.int().nonnegative(),
   merged: z.array(z.string()),
   added: z.boolean(),
 });

@@ -7,6 +7,8 @@ export const mergedNames = (m: string[]) =>
     .map((h) => h.replace(/^https?:\/\//, '').replace(/\/$/, ''))
     .join(', ') + (m.length > 2 ? ` +${m.length - 2} more` : '');
 
-/** Preselect sites already added and every site with clicks in the last 28 days. */
+/** Search has not shown the site in 28 days: a new site with impressions but no clicks still counts. */
+export const isDead = (p: GscProperty) => !p.added && p.impressions_28d === 0;
+
 export const preselect = (props: GscProperty[]) =>
-  new Set(props.filter((p) => p.added || p.clicks_28d > 0).map((p) => p.property));
+  new Set(props.filter((p) => !isDead(p)).map((p) => p.property));
