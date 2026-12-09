@@ -442,7 +442,7 @@ export const tools: Tool[] = [
   siteTool({
     name: 'set_site_context',
     description:
-      'Save one thing the agent learned about the site under a known key; a value a person locked comes back as context_locked.',
+      'Save one fact about the site under a known key; a value a person locked returns context_locked.',
     input: z.object({
       key: z.enum(q.SITE_CONTEXT_KEYS),
       value: z.union([

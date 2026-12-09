@@ -168,7 +168,7 @@
   {
     "name": "set_site_context",
     "group": "Act",
-    "description": "Save one thing the agent learned about the site under a known key; a value a person locked comes back as context_locked.",
+    "description": "Save one fact about the site under a known key; a value a person locked returns context_locked.",
     "write": true,
     "price": null,
     "input": {
@@ -183,6 +183,7 @@
             "targets",
             "money_pages",
             "competitors",
+            "brand_names",
             "dont_touch",
             "notes",
             "conversion_event",
