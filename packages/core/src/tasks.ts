@@ -3,8 +3,13 @@ import { addDays } from './dates.ts';
 
 // Gains are rough clicks per week, used only for order.
 // A page edited within `cooldownDays` waits for its verdict and gets no new task, unless urgent.
+// A page whose last `goneDays` of impressions shrank to under `goneRatio` of the site's own change
+// has left search; a page first seen within `settleDays` still moves too much to judge its position.
 export const TASK_LIMITS = {
   cooldownDays: 28,
+  goneDays: 7,
+  goneRatio: 0.1,
+  settleDays: 14,
   targetPosition: 5,
   snippetPositions: [4, 15],
   contentPositions: [10, 30],

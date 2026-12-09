@@ -98,14 +98,19 @@ export type Found = Candidate & {
   owner?: 'human';
 };
 
-type PageAgg = {
+export type PageAgg = {
   domain: string;
   path: string;
   clicks: number;
   impressions: number;
   posw: number;
   p_clicks: number;
+  recent: number;
+  first_seen: string;
+  site_recent: number;
+  site_earlier: number;
 };
+type PageDays = { recentFrom: string; settleFrom: string };
 type Hurt = {
   domain: string;
   id: string;
@@ -128,7 +133,7 @@ const pageRef = (site: string, path: string): EvidenceRef => ({
   label: `Page ${path}, ${DAYS} days`,
 });
 
-function pageOpportunities(p: PageAgg): Found[] {
+export function pageOpportunities(p: PageAgg, days: PageDays): Found[] {
   const L = TASK_LIMITS;
   const position = p.impressions ? p.posw / p.impressions : null;
   const ctr = p.impressions ? p.clicks / p.impressions : 0;
@@ -138,6 +143,20 @@ function pageOpportunities(p: PageAgg): Found[] {
     { label: `Clicks, ${DAYS} days`, value: num(p.clicks) },
     ...(position ? [{ label: 'Position', value: position.toFixed(1) }] : []),
   ];
+  const earlier = p.impressions - p.recent;
+  if (earlier >= 30 && p.recent * p.site_earlier < L.goneRatio * earlier * p.site_recent) {
+    return [
+      {
+        ...base,
+        key: `decay:${p.domain}${p.path}`,
+        type: 'decay',
+        gain: perWeek(p.clicks, DAYS - L.goneDays),
+        title: `Find out why ${p.path} left search`,
+        why: `${num(earlier)} impressions in the ${DAYS - L.goneDays} days before ${days.recentFrom}, ${num(p.recent)} since, a far steeper fall than the site as a whole. Check that it is indexed and still answers its queries.`,
+        facts: [...facts, { label: `Impressions since ${days.recentFrom}`, value: num(p.recent) }],
+      },
+    ];
+  }
   const out: Found[] = [];
   const [sLo = 0, sHi = 0] = L.snippetPositions;
   if (position && position >= sLo && position <= sHi && ctr < expectedCtr(position)) {
@@ -153,7 +172,7 @@ function pageOpportunities(p: PageAgg): Found[] {
     });
   }
   const [cLo = 0, cHi = 0] = L.contentPositions;
-  if (position && position > cLo && position <= cHi) {
+  if (position && position > cLo && position <= cHi && p.first_seen < days.settleFrom) {
     const gain = contentGain(p.impressions, p.clicks, DAYS);
     out.push({
       ...base,
@@ -486,6 +505,10 @@ export async function recordKeywordDemand(t: Tenant, domain: string, keywords: D
 /** Pages worth working on now, best first: one task a page, at most `perSite` non-urgent a site. */
 export async function findOpportunities(t: Tenant, domain?: string): Promise<Found[]> {
   const w = await dataWindow(t);
+  const days: PageDays = {
+    recentFrom: addDays(w.cur.to, -(TASK_LIMITS.goneDays - 1)),
+    settleFrom: addDays(w.cur.to, -(TASK_LIMITS.settleDays - 1)),
+  };
   const tuning = await readTuning(t);
   const tasksOf: TasksOf = (site) => tuningFor(tuning, site).tasks;
   const span = (from: string, to: string) =>
@@ -494,17 +517,26 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
     t,
     sql`with c as (
         select site_id, path, sum(clicks) clicks, sum(impressions) impressions,
-          sum(position * impressions) posw
+          sum(position * impressions) posw,
+          sum(case when date >= ${days.recentFrom} then impressions else 0 end) recent
         from gsc_page_daily where ${span(w.cur.from, w.cur.to)} group by 1, 2),
+      s as (
+        select site_id, sum(recent) site_recent, sum(impressions - recent) site_earlier
+        from c group by 1),
+      f as (
+        select site_id, path, min(date) first_seen
+        from gsc_page_daily where ${span('0000-01-01', w.cur.to)} group by 1, 2),
       p as (
         select site_id, path, sum(clicks) p_clicks
         from gsc_page_daily where ${span(w.prev.from, w.prev.to)} group by 1, 2),
       k as (select site_id, path from c union select site_id, path from p)
       select sites.domain, k.path, coalesce(c.clicks, 0) clicks,
         coalesce(c.impressions, 0) impressions, coalesce(c.posw, 0) posw,
-        coalesce(p.p_clicks, 0) p_clicks
+        coalesce(p.p_clicks, 0) p_clicks, coalesce(c.recent, 0) recent, f.first_seen,
+        coalesce(s.site_recent, 0) site_recent, coalesce(s.site_earlier, 0) site_earlier
       from k join sites on sites.id = k.site_id
       left join c using (site_id, path) left join p using (site_id, path)
+      left join f using (site_id, path) left join s using (site_id)
       where coalesce(c.impressions, 0) >= 30 or coalesce(p.p_clicks, 0) >= ${DAYS}`,
   );
   const today = toIsoDate(new Date());
@@ -519,7 +551,9 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
           where x.change_id = c.id and x.outcome <> 'measuring')`,
   );
   const found = [
-    ...pages.flatMap(pageOpportunities).filter((f) => f.gain >= TASK_LIMITS.minGain),
+    ...pages
+      .flatMap((p) => pageOpportunities(p, days))
+      .filter((f) => f.gain >= TASK_LIMITS.minGain),
     ...hurt.map(revertOpportunity),
     ...(await getIndexProblems(t, domain)).map(indexOpportunity),
     ...(await missingPages(t, w.cur, tasksOf, domain)),
