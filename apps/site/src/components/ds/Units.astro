@@ -1,0 +1,24 @@
+---
+// Unit squares, one square per fixed amount; same look as the app's AI-answers chart.
+import type { UnitsSpec } from '../../data/figures';
+
+interface Props {
+  spec: UnitsSpec;
+}
+const { spec: c } = Astro.props;
+const max = Math.max(...c.items.map((r) => r.n));
+// Long rows wrap at 25 squares so each square stays readable on a phone.
+const cols = Math.min(max, 25);
+const cellsFor = (n: number) => Math.max(1, Math.ceil(n / cols)) * cols;
+---
+<div class="units">
+  {c.items.map((r, ri) => (
+    <div class="u">
+      <div class="uh"><span><b>{r.label}</b>{r.meta && <em>{r.meta}</em>}</span><span class="mono">{r.v}</span></div>
+      <div class="cells" style={`grid-template-columns:repeat(${cols},1fr)`}>
+        {Array.from({ length: cellsFor(r.n) }, (_, k) => (k < r.n ? <i class="f" style={`--d:${(ri * 0.06 + k * 0.018).toFixed(3)}s`}></i> : <i></i>))}
+      </div>
+    </div>
+  ))}
+  <div class="per mono">{c.per}</div>
+</div>

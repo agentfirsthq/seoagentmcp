@@ -1,0 +1,38 @@
+---
+import { DEPLOY } from '../data/links';
+import CopyButton from './CopyButton.astro';
+
+const tick =
+  '<span class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+---
+<section id="start">
+  <div class="wrap">
+    <div class="shead rv">
+      <div class="eyebrow">Get started</div>
+      <h2>Running on your Cloudflare in five minutes.</h2>
+      <p>One click deploys it. The deploy form asks nothing. Your agent does the rest of the setup.</p>
+    </div>
+    <div class="steps">
+      <div class="tile step rv">
+        <div class="copy"><div class="num"><b>1</b></div><h3><a href={DEPLOY}>Deploy to Cloudflare</a></h3><p>Nothing to fill in. Creates the Worker, the D1 database and an hourly sync in your account.</p></div>
+        <div class="art"><div class="mini google">
+          <div class="row on"><Fragment set:html={tick} />Worker · seoagentmcp</div>
+          <div class="row on"><Fragment set:html={tick} />D1 database</div>
+          <div class="row on"><Fragment set:html={tick} />Hourly sync</div>
+        </div></div>
+      </div>
+      <div class="tile step rv" style="transition-delay:.08s">
+        <div class="copy"><div class="num"><b>2</b></div><h3>Make it yours</h3><p>Open your install, pick an email and password and press Make it mine. Then paste one prompt into Claude, ChatGPT, Cursor or Codex.</p></div>
+        <div class="art"><div class="mini prompt">Set up seoagentmcp and follow <a>seoagentmcp.com/SKILL.md</a><CopyButton class="cp" label="Copy" /></div></div>
+      </div>
+      <div class="tile step rv" style="transition-delay:.16s">
+        <div class="copy"><div class="num"><b>3</b></div><h3>Your agent sets up the rest</h3><p>It signs you in with Google, adds your sites with 16 months of history and sends a link when a source needs a key.</p></div>
+        <div class="art"><div class="mini google">
+          <div class="row on"><Fragment set:html={tick} />acme.com</div>
+          <div class="row on"><Fragment set:html={tick} />northwind.io</div>
+          <div class="row"><span class="bx"></span><span class="bar" style="width:50%"></span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>

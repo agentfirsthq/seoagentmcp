@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: true
+  core-js: false
+  '@swc/core': false
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-utils@0.56.0'
+  - miniflare@5.20261119.0-beta
+  - wrangler@4.166.0

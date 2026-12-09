@@ -1,0 +1,36 @@
+---
+title: Verdicts
+description: How seoagentmcp judges an SEO change at day 14 and day 28 against the rest of the site.
+---
+
+# Verdicts
+
+A verdict answers one question: did this change move the page more than the rest of the site explains?
+
+## When
+
+A change is judged twice: on day 14 and on day 28 after its date. Search Console lags 2–3 days, so each verdict waits until the window plus 3 days is in. If days are still missing, it rechecks once a day, up to five times, then records `inconclusive`. A change logged after the fact is judged at once.
+
+Several changes on one page on the same day are judged together, as one change.
+
+## What is measured
+
+- **Title and description changes** are judged on CTR, corrected for position: a page that moved from position 6 to 4 is expected to get a higher CTR anyway, so only the CTR beyond that counts. This needs at least 200 impressions on both sides and a position of 15 or better.
+- **Everything else** is judged on clicks, divided by how the rest of the site moved over the same days. If the whole site grew 10%, the page has to beat 10%.
+
+`ship_task` takes `expect` with the metric the agent aims to move (`ctr` or `clicks`), which overrides the guess from the change title.
+
+## The thresholds
+
+| Result | Condition |
+|---|---|
+| `helped` | The corrected metric is at least 1.2× the before value, with z ≥ 2 |
+| `hurt` | At most 0.8×, with z ≤ −2 |
+| `no_effect` | Anything in between |
+| `inconclusive` | Fewer than 20 clicks across both windows, or the rest of the site moved more than 2× either way, or data still missing |
+
+z is the distance between the clicks the page got and the clicks it was expected to get, in units of their natural noise. Two units is the line between movement and chance.
+
+## After the verdict
+
+A `hurt` verdict creates a `revert` task at the top of **Needs you**. A `helped` verdict closes the task in **Done**. The agent records what it did next with `review_change`: kept, reverted or iterated.

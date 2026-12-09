@@ -1,0 +1,77 @@
+---
+const icons: Record<string, string> = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  bars: '<path d="M6 20V10M12 20V4M18 20v-7"/>',
+  globe:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  pie: '<path d="M12 3v9h9"/><circle cx="12" cy="12" r="9"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+};
+const rows = [
+  {
+    icon: 'search',
+    name: 'Google Search Console',
+    what: 'Clicks, positions and queries for 16 months, plus index status of key pages.',
+    status: 'Connected',
+    tone: 'good',
+  },
+  {
+    icon: 'bars',
+    name: 'Google Analytics 4',
+    what: 'Visitors, conversions and the traffic that arrives from ChatGPT and Perplexity.',
+    status: 'Connected',
+    tone: 'good',
+  },
+  {
+    icon: 'globe',
+    name: 'Bing Webmaster Tools',
+    what: 'Bing clicks and Copilot citations. ChatGPT search runs on the Bing index.',
+    status: 'Connected',
+    tone: 'good',
+  },
+  {
+    icon: 'pie',
+    name: 'Umami',
+    what: 'Privacy-friendly analytics, for sites that skip GA4.',
+    status: 'Connected',
+    tone: 'good',
+  },
+  {
+    icon: 'cloud',
+    name: 'Cloudflare',
+    what: 'Real traffic at the edge and which AI crawlers read your pages.',
+    status: 'Connected',
+    tone: 'good',
+  },
+  {
+    icon: 'layers',
+    name: 'Market data',
+    what: 'Search volumes, live SERPs and competitor keywords, on your own DataForSEO or treg.to key.',
+    status: 'Your key',
+    tone: 'paid',
+  },
+];
+---
+<section id="sources">
+  <div class="wrap">
+    <div class="shead rv">
+      <div class="eyebrow">Data sources</div>
+      <h2>Not just Search Console.</h2>
+      <p>Your agent reads search, analytics and edge data together, so a drop is matched with its cause, not guessed from one chart. <a href="/integrations/">All sources and setup</a></p>
+    </div>
+    <div class="srcs rv">
+      <div class="srcs-head">
+        <span class="t">Sources</span><span class="muted">acme.com</span>
+        <span class="sync"><i></i>Synced 4 min ago</span>
+      </div>
+      {rows.map((r) => (
+        <div class="src">
+          <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[r.icon]} /></span>
+          <div class="sn"><b>{r.name}</b><span>{r.what}</span></div>
+          <span class={`chip ${r.tone}`}>{r.status}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

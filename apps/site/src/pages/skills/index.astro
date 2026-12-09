@@ -1,0 +1,301 @@
+---
+import CopyButton from '../../components/CopyButton.astro';
+import { DEPLOY } from '../../data/links';
+import { GROUPS, INSTALL, SKILL_COUNT, SKILLS_FAQ, SKILLS_REPO } from '../../data/skills';
+import Base from '../../layouts/Base.astro';
+
+const title = `Agentic SEO skills: ${SKILL_COUNT} open-source SEO skills for AI agents`;
+const description = `${SKILL_COUNT} free SEO and AI search skills for Claude Code, Codex, Cursor and Gemini CLI: audits, schema, Core Web Vitals, AI crawler access and ChatGPT visibility.`;
+
+const START = [
+  {
+    skill: 'site-context',
+    what: 'Writes .seo/context.md once: product, audience, competitors, money pages. Every other skill reads it.',
+  },
+  {
+    skill: 'seo-audit',
+    what: 'Technical, on-page and AI-access checks for the whole site, merged into the few changes worth making first.',
+  },
+  {
+    skill: 'ai-visibility',
+    what: 'Asks ChatGPT, Claude, Perplexity and Gemini your buyers’ questions and records who they recommend.',
+  },
+];
+
+const RULES = [
+  [
+    'Evidence before judgment',
+    'No finding without a fetched source. Head tags and JSON-LD are read from raw HTML; rendering is measured, not guessed from the framework.',
+  ],
+  [
+    'Not checked is a section',
+    'A fetch that failed, a missing key or a page behind login is listed, not filled in with a guess.',
+  ],
+  [
+    'A reviewer pass',
+    'verify-findings re-fetches each finding before the report reaches you. What fails is dropped, not softened.',
+  ],
+  [
+    'Numbers from scripts',
+    'Scores, counts and deltas come from a script or a tool. The model writes the words, not the arithmetic.',
+  ],
+  [
+    'Paid data asks first',
+    'A DataForSEO or AI engine call states its cost, runs within the budget in .seo/context.md and reports the spend.',
+  ],
+  [
+    'Changes, not essays',
+    'Each finding ends in something to apply: the title, the redirect rule, the JSON-LD block, the sentence and anchor for a link.',
+  ],
+];
+
+// note: columns hand-balanced at 10 skills each, rebalance when a group grows
+const COLUMNS = [
+  [0, 1],
+  [3, 5],
+  [2, 4],
+].map((col) => col.map((i) => GROUPS[i]));
+
+const FREE = [
+  'Raw HTML',
+  'robots.txt and llms.txt',
+  'Sitemaps',
+  'Crawl',
+  'Rendered page',
+  'PageSpeed Insights',
+  'Chrome UX Report',
+  'Web search',
+  'Search Console CSV',
+  'Bing CSV',
+];
+const PAID = ['DataForSEO', 'OpenAI', 'Perplexity', 'Gemini', 'Anthropic'];
+
+const ld = [
+  {
+    '@type': 'SoftwareSourceCode',
+    name: 'Agentic SEO Skills',
+    description,
+    codeRepository: SKILLS_REPO,
+    license: 'https://opensource.org/licenses/MIT',
+    programmingLanguage: 'Python',
+    author: {
+      '@type': 'Organization',
+      name: 'agentfirsthq',
+      url: 'https://github.com/agentfirsthq',
+    },
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: SKILLS_FAQ.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base title={title} description={description} ld={ld}>
+  <div class="fp-hero sk-hero">
+    <div class="wrap">
+      <div class="eyebrow">Open source · MIT · <a href={SKILLS_REPO}>agentfirsthq/agentic-seo-skills</a></div>
+      <h1>{SKILL_COUNT} SEO skills your agent can run today.</h1>
+      <p class="fp-answer">Agentic SEO Skills is a free pack for Claude Code, Codex, Cursor and Gemini CLI. Each skill does one job: a technical audit, schema, Core Web Vitals, llms.txt, AI crawler access, ChatGPT visibility. It fetches the evidence before it judges and ends in a fix you can paste.</p>
+      <div class="sk-install">
+        {INSTALL.map((i) => (
+          <div class="sk-cmd">
+            <span class="sk-cmd-label">{i.label}</span>
+            <pre><code>{i.cmd}</code></pre>
+            <CopyButton label="Copy" class="btn ghost sm" text={i.cmd} />
+          </div>
+        ))}
+      </div>
+      <div class="sk-ctas">
+        <a class="btn primary" href={SKILLS_REPO}>View on GitHub</a>
+        <a class="btn ghost" href="#skills">See all {SKILL_COUNT} skills</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="sk-demo">
+    <div class="wrap">
+      <div class="win rv" data-md="skip" aria-hidden="true">
+        <div class="chrome"><i></i><i></i><i></i><span class="title">Agent · acme.com</span></div>
+        <div class="chat sk-chat">
+          <div class="msg-user">Run seo-audit on acme.com</div>
+          <div class="msg-agent">
+            <div class="av"><b></b></div>
+            <div class="body">
+              <div class="sk-run">
+                <span><i class="ok"></i>crawl-index · 412 URLs</span>
+                <span><i class="ok"></i>rendering · raw vs rendered</span>
+                <span><i class="ok"></i>ai-crawler-access · 9 bots</span>
+                <span><i class="ok"></i>verify-findings · 2 dropped</span>
+              </div>
+              <div class="sk-report">
+                <div class="sk-rh"><b>Do first</b><span>.seo/reports/seo-audit-2026-12-08.md</span></div>
+                <ol>
+                  <li><span class="chip bad">critical</span><span>/pricing has <code>noindex</code> since the Dec 3 deploy</span></li>
+                  <li><span class="chip bad">high</span><span>14 product pages ship no <code>&lt;title&gt;</code></span></li>
+                  <li><span class="chip">medium</span><span>GPTBot and ClaudeBot blocked in robots.txt</span></li>
+                </ol>
+                <div class="sk-nc"><b>Not checked</b><span>Search volumes: no DataForSEO key</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <div class="shead rv">
+        <div class="eyebrow">Start here</div>
+        <h2>Three skills, then pick what the report points to.</h2>
+        <p>Reports land in <code>.seo/reports/</code> next to your code, so the agent that found the problem can fix it in the same session.</p>
+      </div>
+      <div class="steps">
+        {START.map((s, i) => (
+          <div class="tile sk-step rv" style={`transition-delay:${i * 0.08}s`}>
+            <div class="copy">
+              <div class="num"><b>{i + 1}</b>Run</div>
+              <h3><code>{s.skill}</code></h3>
+              <p>{s.what}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <div class="shead rv">
+        <div class="eyebrow">The pack</div>
+        <h2>{SKILL_COUNT} skills in six groups.</h2>
+        <p>Each one is a folder with a SKILL.md and, where it reads HTML, a Python script with no dependencies. <a href={`${SKILLS_REPO}/tree/main/skills`}>Browse the source</a></p>
+      </div>
+      <div class="sk-groups">
+        {COLUMNS.map((col, ci) => (
+          <div class="sk-col">
+            {col.map((g) => (
+              <div class="tile sk-group rv" style={`transition-delay:${ci * 0.08}s`}>
+                <div class="copy">
+                  <div class="sk-gh"><h3>{g.title}</h3><span class="chip">{g.skills.length}</span></div>
+                  <p>{g.lead}</p>
+                </div>
+                <ul>
+                  {g.skills.map(([name, what]) => (
+                    <li><a href={`${SKILLS_REPO}/tree/main/skills/${name}`}><code>{name}</code><span>{what}</span></a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <div class="shead rv">
+        <div class="eyebrow">How they work</div>
+        <h2>Every finding comes with proof and a fix.</h2>
+        <p>All skills follow the same design rules, and the report looks the same whichever skill wrote it. <a href={`${SKILLS_REPO}/blob/main/docs/design-rules.md`}>Read the rules</a></p>
+      </div>
+      <div class="sk-rules">
+        <div class="sk-rule-list">
+          {RULES.map(([h, p]) => (
+            <div class="sk-rule rv"><h3>{h}</h3><p>{p}</p></div>
+          ))}
+        </div>
+        <div class="tile sk-finding rv" data-md="skip" aria-hidden="true">
+          <div class="sk-fh"><span class="chip bad">high</span><b>Title tag missing on 14 product pages</b></div>
+          <dl>
+            <dt>Where</dt><dd>acme.com/p/blue-mug <span class="muted">+13 more</span></dd>
+            <dt>Evidence</dt><dd><code>seo_fetch.py page</code> → status 200, <code>"title": null</code></dd>
+            <dt>Why</dt><dd>Google writes its own title; these pages rank 8 to 15 for their main query.</dd>
+            <dt>Fix</dt><dd><code>&lt;title&gt;Blue Ceramic Mug, 350 ml | Acme&lt;/title&gt;</code> in product.html</dd>
+            <dt>Confidence</dt><dd><span class="chip good">confirmed</span></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="wrap">
+      <div class="shead rv">
+        <div class="eyebrow">Data sources</div>
+        <h2>Free data first. Keys are optional.</h2>
+        <p>Without an AI engine key, ai-visibility hands you a copy-paste pack of questions instead of calling the API. <a href={`${SKILLS_REPO}/blob/main/docs/data-sources.md`}>All sources</a></p>
+      </div>
+      <div class="sk-data">
+        <div class="tile rv">
+          <div class="copy"><h3>Free, no key</h3><p>What any agent can fetch from the site and public Google APIs.</p></div>
+          <div class="sk-chips">{FREE.map((f) => <span class="chip good">{f}</span>)}</div>
+        </div>
+        <div class="tile rv" style="transition-delay:.08s">
+          <div class="copy"><h3>Optional, priced and capped</h3><p>Search volumes, live SERPs and AI answers with citations. Cost is stated before each call.</p></div>
+          <div class="sk-chips">{PAID.map((f) => <span class="chip">{f}</span>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="with-seoagentmcp">
+    <div class="wrap">
+      <div class="shead rv">
+        <div class="eyebrow">Skills + seoagentmcp</div>
+        <h2>The skills read your site. seoagentmcp reads your traffic.</h2>
+        <p>A skill sees what any visitor can fetch. seoagentmcp connects your agent to the data only the owner has, so it knows which fix paid off.</p>
+      </div>
+      <div class="sk-pair">
+        <div class="tile rv">
+          <div class="copy">
+            <div class="eyebrow">Agentic SEO Skills</div>
+            <ul class="sk-ticks">
+              <li>Audits any site from the outside</li>
+              <li>Writes titles, schema, briefs and pages</li>
+              <li>Checks AI crawlers and AI answers</li>
+              <li>Runs in your coding agent, no server</li>
+            </ul>
+            <a class="btn ghost sm" href={SKILLS_REPO}>Install the skills</a>
+          </div>
+        </div>
+        <div class="tile rv" style="transition-delay:.08s">
+          <div class="copy">
+            <div class="eyebrow">seoagentmcp</div>
+            <ul class="sk-ticks">
+              <li>16 months of Search Console, synced hourly</li>
+              <li>A verdict on day 14 and 28 for every change</li>
+              <li>12 causes checked when traffic drops</li>
+              <li>Telegram alerts and a Monday digest</li>
+            </ul>
+            <a class="btn primary sm" href={DEPLOY}>Deploy to Cloudflare</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="shead rv"><h2>Questions about the skills</h2></div>
+      <div class="faq">
+        {SKILLS_FAQ.map(({ q, a }) => <div class="qa rv"><h3>{q}</h3><p>{a}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sk-end">
+    <div class="wrap">
+      <h2 class="rv">Give your agent an SEO playbook<span class="dot">.</span></h2>
+      <div class="sk-cmd rv">
+        <pre><code>{INSTALL[0].cmd}</code></pre>
+        <CopyButton label="Copy" class="btn primary sm" text={INSTALL[0].cmd} />
+      </div>
+    </div>
+  </section>
+</Base>

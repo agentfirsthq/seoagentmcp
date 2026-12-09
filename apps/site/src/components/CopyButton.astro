@@ -1,0 +1,35 @@
+---
+// Copies the agent prompt (or `text`); the label flips to "Copied" for a moment.
+const PROMPT =
+  'Set up seoagentmcp on my Cloudflare account by following seoagentmcp.com/SKILL.md, then tell me how my site is doing.';
+interface Props {
+  label: string;
+  class: string;
+  icon?: boolean;
+  text?: string;
+}
+const { label, class: className, icon = false, text = PROMPT } = Astro.props;
+---
+<button type="button" class={className} data-copy={text}>
+  {icon && (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="12" height="12" rx="2" />
+      <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+    </svg>
+  )}
+  <span>{label}</span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const span = btn.querySelector('span')!
+    const label = span.textContent
+    let timer: number | undefined
+    btn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(btn.dataset.copy!)
+      span.textContent = 'Copied'
+      clearTimeout(timer)
+      timer = window.setTimeout(() => (span.textContent = label), 1400)
+    })
+  })
+</script>

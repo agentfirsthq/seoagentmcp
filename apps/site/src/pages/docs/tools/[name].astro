@@ -1,0 +1,67 @@
+---
+import Closing from '../../../components/Closing.astro';
+import { example as callArgs, params, TOOLS, type ToolDoc } from '../../../data/tools';
+import Base from '../../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return TOOLS.map((tool) => ({ params: { name: tool.name }, props: { tool } }));
+}
+
+const { tool } = Astro.props as { tool: ToolDoc };
+const args = params(tool);
+const title = `${tool.name}: seoagentmcp MCP tool`;
+const description = tool.description.slice(0, 155);
+const example = {
+  site: 'example.com',
+  summary: '…',
+  data: {},
+  data_status: 'ok',
+  next_actions: [],
+};
+const call = callArgs(tool.input);
+const access = tool.price
+  ? `Paid, ${tool.price}; without max_cost it returns the price and spends nothing`
+  : tool.write
+    ? 'Changes data: needs the write scope'
+    : 'Read only, free';
+const ld = [
+  {
+    '@type': 'TechArticle',
+    name: title,
+    description,
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    about: { '@type': 'SoftwareApplication', name: 'seoagentmcp', url: 'https://seoagentmcp.com/' },
+  },
+];
+---
+<Base title={title} description={description} ld={ld}>
+  <div class="fp-hero">
+    <div class="wrap">
+      <div class="eyebrow"><a href="/docs/tools/">MCP tools</a> · {tool.group}</div>
+      <h1><code>{tool.name}</code></h1>
+      <p class="fp-answer">{tool.description}</p>
+      <p class="upd">{access}</p>
+    </div>
+  </div>
+  <article class="wrap doc">
+    <h2>Input</h2>
+    {args.length === 0 ? (
+      <p>No arguments.</p>
+    ) : (
+      <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          {args.map((a) => (
+            <tr><td><code>{a.name}</code></td><td><code>{a.type}</code></td><td>{a.required ? 'yes' : 'no'}</td><td>{a.default && <code>{a.default}</code>}</td><td>{a.description}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+    <h2>Call</h2>
+    <pre><code>{JSON.stringify({ name: tool.name, arguments: call }, null, 2)}</code></pre>
+    <h2>Response</h2>
+    <p>Every tool answers with the same envelope. Read <code>summary</code> first, then <code>data_status</code>: <code>ok</code>, <code>partial</code> (a source is missing) or <code>backfilling</code> (history still loading, empty is not an error). <code>next_actions</code> names the next tool to call.</p>
+    <pre><code>{JSON.stringify(example, null, 2)}</code></pre>
+  </article>
+  <Closing />
+</Base>

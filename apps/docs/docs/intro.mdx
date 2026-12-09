@@ -1,0 +1,37 @@
+---
+slug: /
+title: What seoagentmcp is
+description: An open-source MCP server on your own Cloudflare account that gives your coding agent search data, causes and verdicts to grow organic traffic.
+---
+
+import Shot from '@site/src/components/Shot';
+
+# seoagentmcp
+
+seoagentmcp is an open-source MCP server you deploy to your own Cloudflare account: one Worker, one D1 database, one queue. Your agent (Claude Code, Cursor, Codex, ChatGPT) connects to it and gets what it needs to grow search traffic:
+
+- **Data.** 16 months of Search Console history, Google index status, visits and AI referrals from Umami, AI crawler fetches from Cloudflare.
+- **Work.** A task list ranked by expected clicks a week: titles that underperform their position, pages one push from page one, pages that are decaying, queries with demand and no page.
+- **Proof.** Every change the agent ships is judged at day 14 and day 28 against the rest of the site: helped, hurt or no effect.
+
+You work through the agent. The web app is where you connect sites and sources, set what the agent may do, and look at tasks, changes and the dashboards the agent builds.
+
+<Shot
+  name="tasks"
+  alt="Task board with four columns: Needs you, With agent, Measuring, Done"
+  caption="The task board. Monitoring puts work in Needs you, the agent moves it to Measuring when it ships, and the verdict closes it in Done."
+/>
+
+## The loop
+
+**Data → why it moved → task → the agent ships a change → `ship_task` → verdict at 14 and 28 days.**
+
+The agent reads the baseline with `get_summary`, picks the top task from `list_opportunities`, edits your site (or hands you the exact edit), records it, and comes back for the verdict. [How the loop works](./concepts/loop.mdx) explains each step.
+
+## Start here
+
+1. [Install](./install.mdx): one click deploys it to your Cloudflare account; you claim it with an email and password.
+2. [Connect your agent](./connect-agent.mdx): one command per client, OAuth in the browser.
+3. [Connect sources](./sources.mdx): the agent connects Search Console and adds the sites you pick.
+
+Agents read [For agents](./agents.mdx) and the [tool reference](./reference/tools.md).

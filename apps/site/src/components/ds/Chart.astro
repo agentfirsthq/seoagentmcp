@@ -1,0 +1,128 @@
+---
+// Line chart rendered on the server. The SVG stretches to the box (non-scaling strokes);
+// every text label, marker tag and dot is HTML placed in percent, so it stays crisp at any width.
+import type { ChartSpec } from '../../data/figures';
+
+interface Props {
+  spec: ChartSpec;
+  id: string;
+  delay?: number;
+}
+const { spec, id, delay = 0.35 } = Astro.props;
+const { n, series, band, shade, markers = [], dots = [], x, fmt = 'n', legend } = spec;
+
+const all = [...series.flatMap((s) => s.values), ...(band ? [...band.lo, ...band.hi] : [])].filter(
+  (v): v is number => v != null,
+);
+const rawMin = spec.yMin ?? Math.min(...all);
+const rawMax = Math.max(...all);
+const span = (rawMax - rawMin) / 4;
+const mag = 10 ** Math.floor(Math.log10(span));
+const stepY = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= span)!;
+const lo = Math.floor(rawMin / stepY) * stepY;
+const hi = Math.ceil(rawMax / stepY) * stepY;
+const ticks: number[] = [];
+for (let t = lo; t <= hi + stepY / 2; t += stepY) ticks.push(t);
+
+const px = (i: number) => (i / (n - 1)) * 1000;
+const py = (v: number) => (1 - (v - lo) / (hi - lo)) * 100;
+const pct = (i: number) => (i / (n - 1)) * 100;
+const label = (v: number) =>
+  fmt === 'k' ? (v === 0 ? '0' : `${+(v / 1000).toFixed(1)}k`) : v.toLocaleString('en-US');
+
+const path = (vals: (number | null)[]) => {
+  let d = '';
+  let pen = false;
+  vals.forEach((v, i) => {
+    if (v == null) {
+      pen = false;
+      return;
+    }
+    d += `${pen ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(2)}`;
+    pen = true;
+  });
+  return d;
+};
+const area = (vals: (number | null)[]) => {
+  const pts = vals.map((v, i) => [i, v] as const).filter(([, v]) => v != null) as [
+    number,
+    number,
+  ][];
+  const [f] = pts;
+  const l = pts[pts.length - 1];
+  return `${path(vals)}L${px(l[0])},100L${px(f[0])},100Z`;
+};
+const bandPath = band
+  ? `M${band.hi.map((v, i) => `${px(i)},${py(v)}`).join('L')}L${band.lo
+      .map((v, i) => [i, v] as const)
+      .reverse()
+      .map(([i, v]) => `${px(i)},${py(v)}`)
+      .join('L')}Z`
+  : '';
+const side = (i: number) => (pct(i) > 72 ? 'r' : pct(i) < 12 ? 'l' : '');
+---
+<div class="ds-chart">
+  <div class="ds-y" aria-hidden="true">
+    {ticks.map((t) => <span style={`top:${py(t)}%`}>{label(t)}</span>)}
+  </div>
+  <div class="ds-plot">
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--accent)" stop-opacity=".2" />
+          <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+        </linearGradient>
+        {shade?.hatch && (
+          <pattern id={`${id}h`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" class="hatch" />
+          </pattern>
+        )}
+      </defs>
+      {shade && (
+        <rect
+          class="shade"
+          x={px(shade.from)}
+          y="0"
+          width={px(shade.to) - px(shade.from)}
+          height="100"
+          fill={shade.hatch ? `url(#${id}h)` : undefined}
+        />
+      )}
+      {ticks.map((t) => <line class="gl" x1="0" x2="1000" y1={py(t)} y2={py(t)} />)}
+      {band && <path class="band" d={bandPath} />}
+      {series.map((s) => s.area && <path class="area" d={area(s.values)} fill={`url(#${id})`} />)}
+      {markers.map((m) => <line class={`mk ${m.tone ?? ''}`} x1={px(m.i)} x2={px(m.i)} y1="0" y2="100" />)}
+      {series.map((s, k) => (
+        <path
+          class={`ln ${s.tone ?? 'accent'} ${s.dash ? 'dash' : 'draw'}`}
+          d={path(s.values)}
+          pathLength={s.dash ? undefined : 1}
+          style={`--d:${delay + k * 0.15}s`}
+        />
+      ))}
+    </svg>
+    {shade?.label && (
+      <span class="ds-shade-label" style={`left:${(pct(shade.from) + pct(shade.to)) / 2}%`}>{shade.label}</span>
+    )}
+    {markers.map((m) => (
+      <span class={`ds-tag ${m.tone ?? ''} ${side(m.i)}`} style={`left:${pct(m.i)}%`}>{m.label}</span>
+    ))}
+    {dots.map((d) => {
+      const v = series[d.s ?? 0].values[d.i] as number
+      return (
+        <span class={`ds-dot ${d.tone ?? 'accent'}`} style={`left:${pct(d.i)}%;top:${py(v)}%;animation-delay:${delay + 1.25}s`}>
+          {d.label && <b class={side(d.i)}>{d.label}</b>}
+        </span>
+      )
+    })}
+  </div>
+  <div class="ds-x" aria-hidden="true">
+    {x.map((t) => <span class={`${t.m ? 'm' : ''} ${side(t.i)}`} style={`left:${pct(t.i)}%`}>{t.label}</span>)}
+  </div>
+  {legend && (
+    <div class="ds-legend">
+      {band?.name && <span><i class="band"></i>{band.name}</span>}
+      {series.map((s) => s.name && <span><i class={`${s.tone ?? 'accent'} ${s.dash ? 'dash' : ''}`}></i>{s.name}</span>)}
+    </div>
+  )}
+</div>

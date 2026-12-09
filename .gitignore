@@ -1,0 +1,20 @@
+secrets.env
+.env
+.env.*
+!.env.example
+*-service-account*.json
+node_modules/
+dist/
+*.tsbuildinfo
+data/
+.wrangler/
+.dev.vars
+test-results/
+playwright-report/
+.tanstack/
+# The site keeps its page data (figures, FAQ, dates) in src/data; that is source, not runtime data.
+!apps/site/src/data/
+.DS_Store
+apps/web/e2e/shots/
+.claude/tmp/
+.codehealth/

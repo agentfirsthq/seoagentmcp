@@ -1,0 +1,82 @@
+{
+  "settings-connections": {
+    "width": 1600,
+    "height": 1375
+  },
+  "settings-notifications": {
+    "width": 1600,
+    "height": 1000
+  },
+  "settings-appearance": {
+    "width": 1600,
+    "height": 1000
+  },
+  "task": {
+    "width": 1600,
+    "height": 1000
+  },
+  "claim": {
+    "width": 1600,
+    "height": 1047
+  },
+  "onboarding-agent": {
+    "width": 1600,
+    "height": 1105
+  },
+  "onboarding-connected": {
+    "width": 1600,
+    "height": 902
+  },
+  "onboarding-sites": {
+    "width": 1600,
+    "height": 1105
+  },
+  "tasks": {
+    "width": 1600,
+    "height": 1087
+  },
+  "sites": {
+    "width": 1600,
+    "height": 1000
+  },
+  "site": {
+    "width": 1600,
+    "height": 1250
+  },
+  "page": {
+    "width": 1600,
+    "height": 1250
+  },
+  "queries": {
+    "width": 1600,
+    "height": 1000
+  },
+  "changes": {
+    "width": 1600,
+    "height": 1000
+  },
+  "data": {
+    "width": 1600,
+    "height": 1000
+  },
+  "dashboards": {
+    "width": 1600,
+    "height": 800
+  },
+  "dashboard": {
+    "width": 1600,
+    "height": 1250
+  },
+  "settings-agents": {
+    "width": 1600,
+    "height": 1000
+  },
+  "settings-keys": {
+    "width": 1600,
+    "height": 800
+  },
+  "settings-budget": {
+    "width": 1600,
+    "height": 1000
+  }
+}

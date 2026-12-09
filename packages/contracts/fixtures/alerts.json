@@ -1,0 +1,122 @@
+[
+  {
+    "id": "b3aa77b7-604b-5fef-9af9-6023a2581b7a",
+    "site": "trailgear.example",
+    "kind": "other",
+    "metric": null,
+    "z": null,
+    "detail": "Verdict inconclusive: trailgear.example/guides/best-tents-for-beginners “Added a comparison table of 6 tents to the beginner tents guide” (2026-11-03), 14 days, clicks +15% against expected",
+    "cause": null,
+    "sent_at": "2026-11-18T06:00:00.000Z"
+  },
+  {
+    "id": "8bdbfcf5-c09c-5e49-abbf-7b0c6c453f19",
+    "site": "bakery-notes.example",
+    "kind": "drop",
+    "metric": "clicks",
+    "z": -3.2,
+    "detail": "bakery-notes.example: clicks 2,228 vs 2,555 in the previous 28 days (−13%)",
+    "cause": "Core update from Nov 10; the recipes pages lost 1 to 2 positions on average",
+    "sent_at": "2026-11-18T03:10:12.114Z"
+  },
+  {
+    "id": "cd31a0f7-a6cf-5135-882b-1249750adfa5",
+    "site": "fleetbook.example",
+    "kind": "index",
+    "metric": null,
+    "z": null,
+    "detail": "fleetbook.example/integrations/xero: Crawled, currently not indexed (checked by URL Inspection)",
+    "cause": null,
+    "sent_at": "2026-11-16T03:12:20.508Z"
+  },
+  {
+    "id": "aaab9f0d-fca4-5c59-a6b3-c9c0169965dd",
+    "site": "trailgear.example",
+    "kind": "drop",
+    "metric": "position",
+    "z": null,
+    "detail": "trailgear.example “best hiking socks”: position 8.2 → 11.6",
+    "cause": null,
+    "sent_at": "2026-11-16T03:10:03.215Z"
+  },
+  {
+    "id": "8ad9b343-5eea-5b08-aff8-efb0510e2a2b",
+    "site": "trailgear.example",
+    "kind": "spike",
+    "metric": "impressions",
+    "z": 3.4,
+    "detail": "trailgear.example: impressions +32% on Nov 12–14, mostly /guides/how-to-choose-hiking-boots",
+    "cause": "First cold weekend of the season: boot and layering queries rose across the guides",
+    "sent_at": "2026-11-15T03:09:48.771Z"
+  },
+  {
+    "id": "c33dcee1-aa7d-58b0-8b44-761c26a7bbc9",
+    "site": "bakery-notes.example",
+    "kind": "drop",
+    "metric": "position",
+    "z": null,
+    "detail": "bakery-notes.example “sourdough bread recipe”: position 6.1 → 8.4",
+    "cause": "A Google core update has been rolling out since Nov 10; other bread queries moved the same way",
+    "sent_at": "2026-11-14T03:11:29.330Z"
+  },
+  {
+    "id": "62b4d2e5-5351-544e-a3ac-7d85d2fc1feb",
+    "site": "trailgear.example",
+    "kind": "other",
+    "metric": null,
+    "z": null,
+    "detail": "Verdict no effect: trailgear.example/guides/how-to-choose-hiking-boots “Internal links to the boot guide from 4 collection pages” (2026-10-29), 14 days, clicks 0% against expected",
+    "cause": null,
+    "sent_at": "2026-11-13T06:00:00.000Z"
+  },
+  {
+    "id": "f7bb2b86-a9e7-5337-b8c6-68344d537773",
+    "site": "trailgear.example",
+    "kind": "drop",
+    "metric": "clicks",
+    "z": -2.6,
+    "detail": "trailgear.example/collections/backpacks: clicks −6% against the previous 28 days",
+    "cause": "The title was shortened on Oct 2 (see T-25)",
+    "sent_at": "2026-11-11T03:08:55.402Z"
+  },
+  {
+    "id": "6137e977-a2c0-59fc-b252-6ad7022cb959",
+    "site": "cityrunners.example",
+    "kind": "source_broken",
+    "metric": null,
+    "z": null,
+    "detail": "Bing Webmaster: the API key was rejected (401). Search Console and the other sources keep collecting.",
+    "cause": null,
+    "sent_at": "2026-11-09T03:07:41.620Z"
+  },
+  {
+    "id": "07a5fa1a-c684-5d40-a2e6-6126b0ef4255",
+    "site": "fleetbook.example",
+    "kind": "other",
+    "metric": null,
+    "z": null,
+    "detail": "Verdict helped: fleetbook.example/pricing “Added a plan comparison table to the pricing page” (2026-10-21), 14 days, clicks +39% against expected",
+    "cause": null,
+    "sent_at": "2026-11-05T06:00:00.000Z"
+  },
+  {
+    "id": "5f8ddf34-8e17-51c1-b4bc-3e797827a570",
+    "site": "trailgear.example",
+    "kind": "other",
+    "metric": null,
+    "z": null,
+    "detail": "Verdict helped: trailgear.example/guides/trekking-pole-length “Rewrote the trekking pole length title: “Trekking Pole Length: Chart by Height”” (2026-10-19), 14 days, CTR +25% against expected",
+    "cause": null,
+    "sent_at": "2026-11-03T06:00:00.000Z"
+  },
+  {
+    "id": "3d696429-a9f3-5d5f-93ee-009259ce2155",
+    "site": "bakery-notes.example",
+    "kind": "other",
+    "metric": null,
+    "z": null,
+    "detail": "Verdict helped: bakery-notes.example/recipes/no-knead-sourdough-bread “Moved the recipe card above the story on the no-knead bread post” (2026-10-17), 14 days, clicks +19% against expected",
+    "cause": null,
+    "sent_at": "2026-11-01T06:00:00.000Z"
+  }
+]

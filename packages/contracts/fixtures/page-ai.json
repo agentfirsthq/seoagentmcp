@@ -1,0 +1,222 @@
+[
+  {
+    "site": "trailgear.example",
+    "path": "/guides/how-to-choose-hiking-boots",
+    "ai_referrals": {
+      "sessions": 41,
+      "sessions_delta": 0.64,
+      "by_assistant": [
+        {
+          "assistant": "ChatGPT",
+          "sessions": 22
+        },
+        {
+          "assistant": "Perplexity",
+          "sessions": 9
+        },
+        {
+          "assistant": "Gemini",
+          "sessions": 6
+        },
+        {
+          "assistant": "Claude",
+          "sessions": 4
+        }
+      ]
+    },
+    "ai_crawlers": {
+      "requests": 303,
+      "for_users": 94,
+      "for_search": 61,
+      "for_training": 148,
+      "by_bot": [
+        {
+          "bot": "GPTBot",
+          "category": "training",
+          "requests": 88
+        },
+        {
+          "bot": "ChatGPT-User",
+          "category": "user",
+          "requests": 61
+        },
+        {
+          "bot": "OAI-SearchBot",
+          "category": "index",
+          "requests": 39
+        },
+        {
+          "bot": "ClaudeBot",
+          "category": "training",
+          "requests": 41
+        },
+        {
+          "bot": "Claude-User",
+          "category": "user",
+          "requests": 18
+        },
+        {
+          "bot": "PerplexityBot",
+          "category": "index",
+          "requests": 22
+        },
+        {
+          "bot": "Perplexity-User",
+          "category": "user",
+          "requests": 15
+        },
+        {
+          "bot": "Amazonbot",
+          "category": "training",
+          "requests": 19
+        }
+      ]
+    }
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/",
+    "ai_referrals": {
+      "sessions": 14,
+      "sessions_delta": 0.12,
+      "by_assistant": [
+        {
+          "assistant": "ChatGPT",
+          "sessions": 9
+        },
+        {
+          "assistant": "Perplexity",
+          "sessions": 3
+        },
+        {
+          "assistant": "Gemini",
+          "sessions": 2
+        }
+      ]
+    },
+    "ai_crawlers": {
+      "requests": 108,
+      "for_users": 0,
+      "for_search": 35,
+      "for_training": 73,
+      "by_bot": [
+        {
+          "bot": "GPTBot",
+          "category": "training",
+          "requests": 52
+        },
+        {
+          "bot": "OAI-SearchBot",
+          "category": "index",
+          "requests": 24
+        },
+        {
+          "bot": "ClaudeBot",
+          "category": "training",
+          "requests": 21
+        },
+        {
+          "bot": "PerplexityBot",
+          "category": "index",
+          "requests": 11
+        }
+      ]
+    }
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/best-daypack-for-hiking",
+    "ai_referrals": {
+      "sessions": 19,
+      "sessions_delta": 0.27,
+      "by_assistant": [
+        {
+          "assistant": "ChatGPT",
+          "sessions": 12
+        },
+        {
+          "assistant": "Perplexity",
+          "sessions": 5
+        },
+        {
+          "assistant": "Claude",
+          "sessions": 2
+        }
+      ]
+    },
+    "ai_crawlers": {
+      "requests": 92,
+      "for_users": 33,
+      "for_search": 25,
+      "for_training": 34,
+      "by_bot": [
+        {
+          "bot": "GPTBot",
+          "category": "training",
+          "requests": 34
+        },
+        {
+          "bot": "ChatGPT-User",
+          "category": "user",
+          "requests": 27
+        },
+        {
+          "bot": "OAI-SearchBot",
+          "category": "index",
+          "requests": 16
+        },
+        {
+          "bot": "PerplexityBot",
+          "category": "index",
+          "requests": 9
+        },
+        {
+          "bot": "Perplexity-User",
+          "category": "user",
+          "requests": 6
+        }
+      ]
+    }
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/sleeping-bag-temperature-ratings",
+    "ai_referrals": {
+      "sessions": 7,
+      "sessions_delta": -0.22,
+      "by_assistant": [
+        {
+          "assistant": "ChatGPT",
+          "sessions": 5
+        },
+        {
+          "assistant": "Gemini",
+          "sessions": 2
+        }
+      ]
+    },
+    "ai_crawlers": {
+      "requests": 39,
+      "for_users": 8,
+      "for_search": 0,
+      "for_training": 31,
+      "by_bot": [
+        {
+          "bot": "GPTBot",
+          "category": "training",
+          "requests": 19
+        },
+        {
+          "bot": "ChatGPT-User",
+          "category": "user",
+          "requests": 8
+        },
+        {
+          "bot": "ClaudeBot",
+          "category": "training",
+          "requests": 12
+        }
+      ]
+    }
+  }
+]

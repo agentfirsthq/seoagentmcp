@@ -1,0 +1,56 @@
+---
+title: Settings
+description: Agents and access, API keys, connections, notifications, budget and appearance in seoagentmcp.
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Settings
+
+## Agents and access
+
+<Shot
+  name="settings-agents"
+  alt="Agents settings with connected agents and an activity log of MCP calls"
+  caption="Connected agents and every call they made, newest first. Use it to see what an agent did and when."
+/>
+
+## API keys
+
+<Shot
+  name="settings-keys"
+  alt="API keys settings with a list of keys, their site scope and read or write access"
+  caption="Keys for headless agents. Each key reads all sites or a chosen few, and is read only or read and write. The key is shown once."
+/>
+
+A read-only key can read everything but cannot ship tasks or log changes; write tools answer `scope_missing`.
+
+## Connections
+
+Keys for data sources and notification channels. See [Sources](../sources.mdx).
+
+## Notifications
+
+<Shot
+  name="settings-notifications"
+  alt="Notifications settings with Telegram and email channels"
+  caption="Where alerts go. Only what needs you: real drops (z ≥ 2), changes that hurt, broken sources, and a weekly digest. Each event is sent once a week at most."
+/>
+
+## Budget
+
+<Shot
+  name="settings-budget"
+  alt="Budget settings with a daily spend limit and spend for the last 30 days"
+  caption="Limits for paid tools: per call and per day across all agents, with spend for the last 30 days. A call above a limit becomes an Approve card on the task board."
+/>
+
+Paid tools (`keyword_metrics`, `serp_snapshot`) always return the price first; the agent spends only after you agree, and anything above a limit waits for your **Approve**.
+
+## Appearance
+
+<Shot
+  name="settings-appearance"
+  alt="Appearance settings with theme, accent, palette, corners, font and text size"
+  caption="Theme, accent color, palette, corner radius, font and text size. Saved with your account, so every browser you sign in on looks the same."
+/>

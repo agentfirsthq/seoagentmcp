@@ -1,0 +1,61 @@
+---
+title: Sources
+description: Connect Search Console, Umami, Cloudflare analytics and market data to seoagentmcp, and what each one adds.
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Sources
+
+Search Console is required; everything else adds to it. Keys live in your own D1 and are entered in **Settings → Connections** or on a page the agent sends you. Never paste a key into the chat: `connect_source` returns the page to enter it on.
+
+| Source | What it adds | Key |
+|---|---|---|
+| Google Search Console | Clicks, impressions, CTR, position per page and query, 16 months back. URL Inspection for index status. | Google sign-in or a service account |
+| Umami | Visits, conversions and visits from AI assistants per page | Umami Cloud API key, or URL plus login for a self-hosted instance |
+| Cloudflare analytics | Which AI crawlers fetch which pages | API token with Zone → Analytics → Read and Zone → Zone → Read |
+| Market data (treg.to) | Keyword volume, CPC, difficulty and live SERPs for the paid tools | treg.to token; spend is capped in **Settings → Budget** |
+
+Collection runs every hour. Search Console data lags 2–3 days, so the last days of any chart are always empty; that is not a drop.
+
+<Shot
+  name="settings-connections"
+  alt="Connections settings with cards for Google sign-in, service account key, Umami and Cloudflare analytics"
+  caption="Settings → Connections. One card per source. A value set as a Worker variable shows as Set on the Worker and wins over what is saved here."
+/>
+
+## Search Console
+
+There are two ways in. Either works; the app asks you to pick one.
+
+### Google sign-in
+
+Recommended when you own the sites with your own Google account. You create a Google OAuth client once, then sign in:
+
+1. In [Google Cloud](https://console.cloud.google.com/projectcreate), create a project and enable the **Search Console API**.
+2. In **Google Auth Platform**, set an app name and add your Google email under **Audience** as a test user.
+3. Under **Data access**, add the scope `webmasters.readonly`.
+4. Under **Clients**, create a **Web application** client. Authorized redirect URI: `https://<your-worker>/api/auth/callback/google` (Settings → Connections shows the exact value).
+5. Copy the client ID and secret into **Google sign-in**, Save, press **Connect Google** and sign in with the account that owns your sites.
+
+### Service account
+
+For sites shared with a team account, or when you prefer not to sign in with Google. Ask the agent to `connect_source` for Search Console: it shows `gcloud` commands that create the account and send the key from your disk straight to the install, and runs them only after you agree. Then, in Search Console, add the printed service-account email to each property under **Settings → Users and permissions** with **Full** permission.
+
+Without `gcloud`, upload the `.json` key in **Service account key** yourself.
+
+## Pick the sites
+
+With Search Console connected, the agent calls `list_properties` and shows you every property the install can read, with its 28-day clicks. It adds only the ones you pick.
+
+<Shot
+  name="onboarding-sites"
+  alt="Pick your sites step listing Search Console properties with 28-day clicks"
+  caption="Onboarding, sites step. The same list the agent gets from list_properties; tick the sites to track."
+/>
+
+Each new site loads 16 months of history. For up to about two hours, responses carry `data_status: backfilling` and screens fill in as days arrive. Empty data during backfill is not an error.
+
+## Notifications
+
+Telegram and Email in the same Connections screen are for you, not the agent: alerts on real drops and a weekly digest. See [Settings → Notifications](./app/settings.mdx#notifications).

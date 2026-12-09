@@ -1,0 +1,36 @@
+---
+// Page background drawn from the product's own chart: daily clicks as dot columns.
+// Traffic climbs left to right with a weekend dip every 7 days, like a real
+// Search Console series; the last days are hollow (data not in yet), and a coral
+// dot marks the latest full day, echoing the logo dot.
+const STEP = 14;
+const DAYS = 120;
+const HOLLOW = 3;
+const H = 520;
+const W = DAYS * STEP;
+
+const cols = Array.from({ length: DAYS }, (_, i) => {
+  const t = i / (DAYS - 1);
+  const trend = 4 + 27 * t ** 2.2;
+  const weekend = i % 7 === 5 || i % 7 === 6 ? -2.5 : 0;
+  const noise = Math.sin(i * 12.9898) * 1.6;
+  return Math.max(2, Math.round(trend + weekend + noise));
+});
+const last = DAYS - HOLLOW - 1;
+---
+<svg class="grid-bg field" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+  <defs>
+    <pattern id="cf-dot" width={STEP} height={STEP} patternUnits="userSpaceOnUse">
+      <circle cx={STEP / 2} cy={STEP / 2} r="2" fill="var(--field-dot)" />
+    </pattern>
+    <pattern id="cf-ring" width={STEP} height={STEP} patternUnits="userSpaceOnUse">
+      <circle cx={STEP / 2} cy={STEP / 2} r="1.6" fill="none" stroke="var(--field-dot)" stroke-width="1" />
+    </pattern>
+  </defs>
+  {cols.map((n, i) => (
+    <rect x={i * STEP} y={H - n * STEP} width={STEP} height={n * STEP} fill={i > last ? 'url(#cf-ring)' : 'url(#cf-dot)'} />
+  ))}
+  {cols.slice(0, last + 1).map((n, i) => (
+    <circle cx={i * STEP + STEP / 2} cy={H - n * STEP + STEP / 2} r="2.4" fill={i === last ? 'var(--brand)' : 'var(--field-top)'} />
+  ))}
+</svg>

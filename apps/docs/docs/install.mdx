@@ -1,0 +1,45 @@
+---
+title: Install
+description: Deploy seoagentmcp to your own Cloudflare account in one click and claim it.
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Install
+
+seoagentmcp runs on your Cloudflare account, on the Workers Paid plan ($5 a month). Your data stays in your D1 database; nothing is sent to a hosted service.
+
+## Deploy
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/agentfirsthq/seoagentmcp)
+
+The button forks the repository into your GitHub account and creates one Worker with its D1 database and queue. The form asks for nothing. When the build finishes, Cloudflare shows the Worker address, `https://seoagentmcp.<your-subdomain>.workers.dev`. You can add a custom domain later in the Worker settings.
+
+From a clone instead:
+
+```bash
+pnpm i
+pnpm run deploy
+```
+
+## Claim it
+
+Open the Worker address **within an hour** of the deploy. Until someone claims it, the install accepts exactly one owner.
+
+<Shot
+  name="claim"
+  alt="Claim screen with email and password fields and a Make it mine button"
+  caption="The first screen of a new install. Pick an email and a password of at least 8 characters and press Make it mine; the install is yours from then on."
+/>
+
+The email and password are your sign-in on any other computer. If you forget the password, ask your agent for a login link (`login_link`); it signs you in once and is valid 10 minutes.
+
+:::warning Claim window
+The hour counts from the latest deploy of the Worker. If it passes, deploy again (push any commit to your fork, or run `pnpm run deploy`) and claim within the new hour. Once an owner exists, a second claim is refused.
+:::
+
+## What happens next
+
+After the claim the app opens onboarding: connect an agent, let it connect Search Console, pick the sites. The app never shows an empty screen; until a site is added, every page leads back to the next setup step.
+
+Next: [Connect your agent](./connect-agent.mdx).

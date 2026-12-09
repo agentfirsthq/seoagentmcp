@@ -1,0 +1,62 @@
+---
+import { line, nice, tickAnchor } from '@seoagentmcp/ui/charts';
+// Forecast chart in the app's glow-line style: dotted grid, the history in muted gray,
+// then two futures from today: "as is" dashed gray and the fix in accent with a glow
+// and a pulsing endpoint.
+import type { GlowSpec } from '../../data/figures';
+
+interface Props {
+  spec: GlowSpec;
+  id: string;
+}
+const { spec: c, id } = Astro.props;
+const W = 560,
+  H = 176,
+  T = 22,
+  B = 22,
+  R = 44,
+  iw = W - R;
+const cut = c.past.length - 1,
+  n = cut + c.up.length;
+const all = [...c.past, ...c.up, ...c.flat],
+  st = nice(Math.max(...all) - Math.min(...all));
+const lo = Math.floor(Math.min(...all) / st) * st - st,
+  hi = Math.ceil(Math.max(...all) / st) * st;
+const x = (i: number) => (i / (n - 1)) * iw;
+const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+const past = line(c.past.map((v, i) => [x(i), y(v)]));
+const upPts = c.up.map((v, k) => [x(cut + k), y(v)] as [number, number]);
+const up = line(upPts);
+const flat = line(c.flat.map((v, k) => [x(cut + k), y(v)]));
+const ex = x(n - 1),
+  ea = y(c.up.at(-1)!),
+  ef = y(c.flat.at(-1)!),
+  tx = x(cut);
+---
+<svg class="ach glow" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={c.label}>
+  <defs>
+    <pattern id={`${id}-d`} width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" style="fill:var(--faint)" /></pattern>
+    <linearGradient id={`${id}-f`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.22" /><stop offset="1" style="stop-color:var(--accent);stop-opacity:0" /></linearGradient>
+    <filter id={`${id}-g`} x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5" /></filter>
+  </defs>
+  <rect x="0" y={T} width={iw} height={H - T - B} fill={`url(#${id}-d)`} />
+  <line x1={tx} x2={tx} y1={T - 14} y2={H - B} style="stroke:var(--foreground)" stroke-width="1" />
+  <text x={tx + 6} y={T - 6} style="fill:var(--foreground)">Today</text>
+  <path class="fade" d={`${up}L${ex},${H - B}L${tx},${H - B}Z`} fill={`url(#${id}-f)`} />
+  <path class="draw" pathLength="1" d={past} fill="none" style="stroke:var(--muted)" stroke-width="2" stroke-linejoin="round" />
+  <path class="fade" d={flat} fill="none" style="stroke:var(--muted)" stroke-width="2" stroke-dasharray="4 4" />
+  <path class="draw late" pathLength="1" d={up} fill="none" style="stroke:var(--accent)" stroke-width="6" opacity=".35" filter={`url(#${id}-g)`} />
+  <path class="draw late" pathLength="1" d={up} fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round" />
+  <g class="pop">
+    <circle cx={ex} cy={ea} r="4" style="fill:var(--accent)"><animate attributeName="r" values="4;13" dur="1.8s" repeatCount="indefinite" /><animate attributeName="opacity" values=".45;0" dur="1.8s" repeatCount="indefinite" /></circle>
+    <circle cx={ex} cy={ea} r="4.5" style="fill:var(--accent);stroke:var(--card)" stroke-width="2" />
+    <circle cx={ex} cy={ef} r="4" style="fill:var(--muted);stroke:var(--card)" stroke-width="2" />
+    <text x={ex + 10} y={ea + 4} style="fill:var(--foreground)">{c.up.at(-1)}</text>
+    <text x={ex + 10} y={ef + 4}>{c.flat.at(-1)}</text>
+    <text x={ex - 8} y={ea - 10} text-anchor="end" style="fill:var(--accent)">{c.upLabel}</text>
+    <text x={ex - 8} y={ef + 16} text-anchor="end">{c.flatLabel}</text>
+  </g>
+  {c.x.map((t) => (
+    <text x={x(t.i)} y={H - 6} text-anchor={tickAnchor(t.i, n)}>{t.label}</text>
+  ))}
+</svg>

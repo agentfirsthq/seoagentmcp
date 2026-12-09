@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ag_claude_code",
+    "name": "Claude Code",
+    "kind": "claude",
+    "sites": [],
+    "rights": {
+      "read": true,
+      "tasks": true,
+      "build": true
+    },
+    "status": "active",
+    "last_call_at": "2026-11-20T07:04:00.000Z",
+    "connected_at": "2026-10-02T09:12:00.000Z"
+  },
+  {
+    "id": "ag_cursor",
+    "name": "Cursor",
+    "kind": "cursor",
+    "sites": [
+      "trailgear.example",
+      "fleetbook.example"
+    ],
+    "rights": {
+      "read": true,
+      "tasks": true,
+      "build": false
+    },
+    "status": "active",
+    "last_call_at": "2026-11-19T18:20:00.000Z",
+    "connected_at": "2026-10-20T11:30:00.000Z"
+  },
+  {
+    "id": "ag_codex",
+    "name": "Codex",
+    "kind": "codex",
+    "sites": [
+      "bakery-notes.example",
+      "trailgear.example"
+    ],
+    "rights": {
+      "read": true,
+      "tasks": true,
+      "build": false
+    },
+    "status": "active",
+    "last_call_at": "2026-11-20T06:48:00.000Z",
+    "connected_at": "2026-11-03T08:45:00.000Z"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "name": "@seoagentmcp/docs",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "docusaurus start --port 3100",
+    "build": "node scripts/gen-tools.mts && docusaurus build",
+    "serve": "docusaurus serve --port 3100",
+    "shots": "node scripts/shots.mts",
+    "deploy": "pnpm build && wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/faster": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@easyops-cn/docusaurus-search-local": "0.55.3",
+    "@fontsource-variable/inter": "^5",
+    "clsx": "^2.1.1",
+    "prism-react-renderer": "^2.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "3.10.2",
+    "@docusaurus/tsconfig": "3.10.2",
+    "@docusaurus/types": "3.10.2",
+    "@playwright/test": "^1.65.1",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.166.0"
+  }
+}

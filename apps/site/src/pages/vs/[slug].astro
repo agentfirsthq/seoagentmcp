@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import Closing from '../../components/Closing.astro';
+import Dont from '../../components/Dont.astro';
+import ClickField from '../../components/ds/ClickField.astro';
+import { UPDATED } from '../../data/date';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const pages = (await getCollection('vs')).sort((a, b) => a.data.order - b.data.order);
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page, all: pages } }));
+}
+
+const { page, all } = Astro.props;
+const d = page.data;
+const { Content } = await render(page);
+const others = all.filter((p) => p.id !== page.id);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const ld = [
+  {
+    '@type': 'WebPage',
+    name: d.title,
+    description: d.description,
+    url,
+    dateModified: UPDATED.iso,
+    about: { '@type': 'SoftwareApplication', name: 'seoagentmcp', url: 'https://seoagentmcp.com/' },
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: d.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base title={d.title} description={d.description} ld={ld}>
+  <div class="fp-hero">
+    <ClickField />
+    <div class="wrap">
+      <div class="eyebrow">Compare · seoagentmcp vs {d.rival}</div>
+      <h1>{d.h1}</h1>
+      <p class="fp-answer" set:html={d.answer} />
+      <p class="upd">Facts checked <time datetime={UPDATED.iso}>{UPDATED.label}</time> · <a href="/pricing/">Free and open source</a>, runs on your Cloudflare</p>
+    </div>
+  </div>
+
+  <article class="wrap doc">
+    <Content />
+  </article>
+
+  <Dont current={page.id} />
+
+  <section class="fp-faq">
+    <div class="wrap doc">
+      <h2>Questions about this</h2>
+      {d.faq.map(({ q, a }) => <div class="qa"><h3>{q}</h3><p>{a}</p></div>)}
+    </div>
+  </section>
+
+  <section class="fp-rel">
+    <div class="wrap">
+      <h2>Other comparisons</h2>
+      <div class="rel">
+        {others.map((p) => (
+          <a class="tile" href={`/vs/${p.id}/`}>
+            <h3>seoagentmcp vs {p.data.rival}</h3>
+            <p>{p.data.card}</p>
+          </a>
+        ))}
+        <a class="tile" href="/features/">
+          <h3>What can seoagentmcp answer?</h3>
+          <p>Ten questions, one page each, with the data behind every answer.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Closing />
+</Base>

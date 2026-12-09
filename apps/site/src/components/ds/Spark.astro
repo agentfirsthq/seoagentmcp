@@ -1,0 +1,13 @@
+---
+// Tiny trend line for rows and site tiles: the product's Spark with a landing tone.
+import { Spark } from '@seoagentmcp/ui/charts';
+
+interface Props {
+  values: number[];
+  tone?: string | undefined;
+}
+const { values, tone } = Astro.props;
+const color =
+  tone === 'bad' ? 'var(--danger)' : tone === 'good' ? 'var(--success)' : 'var(--faint)';
+---
+<Spark className="ds-spark" values={values} h={24} color={color} />

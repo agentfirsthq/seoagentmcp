@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import Closing from '../../components/Closing.astro';
+import Blocks from '../../components/ds/Blocks.astro';
+import { UPDATED } from '../../data/date';
+import { FIGURES } from '../../data/figures';
+import Base from '../../layouts/Base.astro';
+
+const pages = await getCollection('features');
+const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
+
+// Each feature gets a short name, the data it reads and the figure block shown in its tile.
+const META: Record<string, { name: string; uses: string; block: number }> = {
+  'why-did-my-traffic-drop': {
+    name: 'Traffic drop diagnosis',
+    uses: 'Search Console, GA4, change log',
+    block: 0,
+  },
+  'page-not-indexed': { name: 'Index watch', uses: 'Search Console URL Inspection', block: 1 },
+  'search-console-history': { name: 'Search Console history', uses: 'Search Console', block: 0 },
+  'seo-quick-wins': { name: 'Quick wins', uses: 'Search Console', block: 0 },
+  'did-my-seo-change-work': {
+    name: 'Change verdicts',
+    uses: 'Search Console, change log',
+    block: 0,
+  },
+  'search-traffic-alerts': { name: 'Traffic alerts', uses: 'Search Console, GA4', block: 0 },
+  'ai-visibility': {
+    name: 'AI visibility',
+    uses: 'GA4, Bing Webmaster Tools, Cloudflare',
+    block: 1,
+  },
+  'google-search-console-mcp': { name: 'Search Console MCP', uses: 'Search Console', block: 0 },
+  integrations: {
+    name: 'Data sources',
+    uses: 'Search Console, GA4, Bing, Umami, Cloudflare',
+    block: 1,
+  },
+  'seo-for-agencies': { name: 'Agencies', uses: 'All sources, per client', block: 0 },
+};
+
+const GROUPS = [
+  {
+    title: 'Get more traffic, then prove it worked',
+    lead: 'The pages one fix away from more clicks, a verdict on every change, and the visitors AI answers send.',
+    ids: ['seo-quick-wins', 'did-my-seo-change-work', 'ai-visibility'],
+  },
+  {
+    title: 'Keep the traffic you have',
+    lead: 'Why clicks fell, which page left Google, and an alert the day it happens.',
+    ids: ['why-did-my-traffic-drop', 'page-not-indexed', 'search-traffic-alerts'],
+  },
+  {
+    title: 'Connect once, ask anywhere',
+    lead: 'One MCP URL for your agent, years of Search Console history, every client site.',
+    ids: [
+      'google-search-console-mcp',
+      'search-console-history',
+      'integrations',
+      'seo-for-agencies',
+    ],
+  },
+];
+
+// How people phrase these questions to their agent; each bubble opens its feature.
+const ASKS = [
+  { q: 'How do I get more clicks from Google?', id: 'seo-quick-wins' },
+  { q: 'Which pages are one fix from page one?', id: 'seo-quick-wins' },
+  { q: 'Did the new title on /pricing work?', id: 'did-my-seo-change-work' },
+  { q: 'Why did my traffic drop last week?', id: 'why-did-my-traffic-drop' },
+];
+
+const ordered = GROUPS.flatMap((g) => g.ids.map((id) => byId[id]));
+
+const title = 'seoagentmcp features: grow search traffic with your AI agent';
+const description = `${pages.length} features for growing search traffic with your AI agent: what to fix first, did a change work, AI visibility, traffic drops, indexing and alerts.`;
+const ld = [
+  {
+    '@type': 'ItemList',
+    name: title,
+    itemListElement: ordered.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `https://seoagentmcp.com/${p.id}/`,
+      name: p.data.h1,
+    })),
+  },
+];
+---
+<Base title={title} description={description} ld={ld}>
+  <div class="fp-hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="eyebrow">Features</div>
+      <h1>How do you grow search traffic with seoagentmcp?</h1>
+      <p class="fp-answer">seoagentmcp connects ChatGPT, Claude or Cursor to your Search Console and analytics. Your agent finds the pages one fix away from more clicks, ranks the fixes by clicks a week, checks whether each one worked, and tells you the day traffic slips. It is open source and runs on your own Cloudflare account.</p>
+      <div class="fx-asks">
+        {ASKS.map((a, i) => (
+          <a class="msg-user fx-ask seq" href={`/${a.id}/`} style={`--d:${0.3 + i * 0.12}s`}>{a.q}</a>
+        ))}
+      </div>
+      <p class="upd">Updated <time datetime={UPDATED.iso}>{UPDATED.label}</time></p>
+    </div>
+  </div>
+
+  {GROUPS.map((g) => (
+    <section class="fx-group">
+      <div class="wrap">
+        <div class="fx-head rv">
+          <h2>{g.title}</h2>
+          <p>{g.lead}</p>
+        </div>
+        <div class={`fx-grid n${g.ids.length}`}>
+          {g.ids.map((id, i) => {
+            const p = byId[id]
+            const m = META[id]
+            const block = FIGURES[id]?.blocks[m.block]
+            return (
+              <a class="tile fx-tile rv" href={`/${id}/`} style={`transition-delay:${i * 0.08}s`}>
+                <div class="copy">
+                  <div class="fx-meta"><span class="fx-name">{m.name}</span></div>
+                  <h3>{p.data.h1}</h3>
+                  <p>{p.data.card}</p>
+                </div>
+                {block && (
+                  <div class="fx-art" data-md="skip" aria-hidden="true">
+                    <Blocks block={block} id={`fx-${id}`} delay={0.2} />
+                  </div>
+                )}
+              </a>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="fx-group">
+    <div class="wrap">
+      <div class="doc fx-table">
+        <h2>All features at a glance</h2>
+        <table>
+          <thead><tr><th>Feature</th><th>What you get</th><th>Data it reads</th></tr></thead>
+          <tbody>
+            {ordered.map((p) => (
+              <tr>
+                <td><a href={`/${p.id}/`}>{META[p.id].name}</a></td>
+                <td>{p.data.card}</td>
+                <td>{META[p.id].uses}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <Closing />
+</Base>

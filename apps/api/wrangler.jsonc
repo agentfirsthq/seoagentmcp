@@ -1,0 +1,37 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "seoagentmcp-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seoagentmcp",
+      // Local only: tests, `pnpm db:migrate` and Node scripts. The deployed Worker is apps/web.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations"
+    }
+  ],
+  "queues": {
+    "producers": [{ "binding": "COLLECT", "queue": "seoagentmcp-collect" }],
+    "consumers": [
+      {
+        "queue": "seoagentmcp-collect",
+        "max_batch_size": 1,
+        "max_retries": 5,
+        "dead_letter_queue": "seoagentmcp-collect-dlq"
+      }
+    ]
+  },
+  "workflows": [
+    { "name": "seoagentmcp-backfill", "binding": "BACKFILL", "class_name": "Backfill" },
+    { "name": "seoagentmcp-verdict", "binding": "VERDICT", "class_name": "Verdict" }
+  ],
+  "worker_loaders": [{ "binding": "LOADER" }],
+  "version_metadata": { "binding": "VERSION_META" },
+  "analytics_engine_datasets": [{ "binding": "TOOL_CALLS", "dataset": "seoagentmcp_tool_calls" }],
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["15 * * * *"] },
+  "vars": { "VERSION": "0.0.0-dev" }
+}

@@ -1,0 +1,25 @@
+---
+import { DEPLOY, REPO } from '../data/links';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+---
+<nav class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="seoagentmcp home"><Logo /></a>
+    <div class="links">
+      <a href="/#how">How it works</a>
+      <a href="/features/">Features</a>
+      <a href="/ai-visibility/">AI visibility</a>
+      <a href="/skills/">Skills</a>
+      <a href="/blog/">Blog</a>
+      <a href="/pricing/">Self-host</a>
+      <a href="/#faq">FAQ</a>
+    </div>
+    <div class="sp"></div>
+    <div class="right">
+      <ThemeToggle />
+      <a class="btn ghost sm hide-sm" href={REPO}>GitHub</a>
+      <a class="btn primary sm" href={DEPLOY}>Deploy</a>
+    </div>
+  </div>
+</nav>

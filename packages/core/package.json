@@ -1,0 +1,25 @@
+{
+  "name": "@seoagentmcp/core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./queries": "./src/db/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "kysely": "0.29.9",
+    "vitest": "^4.1.11",
+    "yaml": "2.9.1",
+    "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "@seoagentmcp/contracts": "workspace:*",
+    "@seoagentmcp/db": "workspace:*",
+    "drizzle-orm": "^0.45.4"
+  }
+}

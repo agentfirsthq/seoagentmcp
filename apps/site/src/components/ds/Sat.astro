@@ -1,0 +1,26 @@
+---
+// Satellite card that straddles the agent window: a push alert or a day-14 verdict.
+import type { SatSpec } from '../../data/figures';
+
+interface Props {
+  sat: SatSpec;
+  d: string;
+  class?: string;
+}
+const { sat, d, class: cls = '' } = Astro.props;
+---
+{sat.kind === 'alert' ? (
+  <div class={`sat alert seq ${cls}`} style={`--d:${d}`}>
+    <div class="ic"><b></b></div>
+    <div style="flex:1;min-width:0">
+      <div class="t"><span>seoagent.mcp{sat.t && ` · ${sat.t}`}</span><span>now</span></div>
+      <div class="m">{sat.m}</div>
+    </div>
+  </div>
+) : (
+  <div class={`sat verdict seq ${cls}`} style={`--d:${d}`}>
+    <div class="k">{sat.k}</div>
+    <div class="v"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></i>{sat.v}</div>
+    <div class="s">{sat.s}</div>
+  </div>
+)}

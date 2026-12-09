@@ -1,0 +1,164 @@
+[
+  {
+    "site": "trailgear.example",
+    "query": "hiking boots for wide feet",
+    "path": "/guides/how-to-choose-hiking-boots",
+    "position": 8.6,
+    "impressions": 2081,
+    "clicks": 21,
+    "potential_clicks": 208
+  },
+  {
+    "site": "trailgear.example",
+    "query": "hiking boots vs trail runners",
+    "path": "/guides/how-to-choose-hiking-boots",
+    "position": 10.4,
+    "impressions": 1514,
+    "clicks": 24,
+    "potential_clicks": 143
+  },
+  {
+    "site": "trailgear.example",
+    "query": "how to measure foot for hiking boots",
+    "path": "/guides/how-to-choose-hiking-boots",
+    "position": 8.9,
+    "impressions": 1324,
+    "clicks": 27,
+    "potential_clicks": 119
+  },
+  {
+    "site": "trailgear.example",
+    "query": "are waterproof hiking boots worth it",
+    "path": "/guides/how-to-choose-hiking-boots",
+    "position": 10,
+    "impressions": 1135,
+    "clicks": 19,
+    "potential_clicks": 106
+  },
+  {
+    "site": "trailgear.example",
+    "query": "best daypack for hiking",
+    "path": "/guides/best-daypack-for-hiking",
+    "position": 8.6,
+    "impressions": 1148,
+    "clicks": 25,
+    "potential_clicks": 101
+  },
+  {
+    "site": "bakery-notes.example",
+    "query": "sourdough bread recipe",
+    "path": "/recipes/no-knead-sourdough-bread",
+    "position": 8.4,
+    "impressions": 1092,
+    "clicks": 25,
+    "potential_clicks": 95
+  },
+  {
+    "site": "bakery-notes.example",
+    "query": "cinnamon rolls recipe",
+    "path": "/recipes/overnight-cinnamon-rolls",
+    "position": 11.7,
+    "impressions": 858,
+    "clicks": 11,
+    "potential_clicks": 83
+  },
+  {
+    "site": "bakery-notes.example",
+    "query": "sourdough for beginners",
+    "path": "/recipes/no-knead-sourdough-bread",
+    "position": 8.4,
+    "impressions": 765,
+    "clicks": 18,
+    "potential_clicks": 66
+  },
+  {
+    "site": "bakery-notes.example",
+    "query": "banana bread recipe",
+    "path": "/recipes/banana-bread-moist",
+    "position": 10.7,
+    "impressions": 702,
+    "clicks": 11,
+    "potential_clicks": 66
+  },
+  {
+    "site": "bakery-notes.example",
+    "query": "make ahead cinnamon rolls",
+    "path": "/recipes/overnight-cinnamon-rolls",
+    "position": 6.7,
+    "impressions": 687,
+    "clicks": 23,
+    "potential_clicks": 53
+  },
+  {
+    "site": "fleetbook.example",
+    "query": "fleet preventive maintenance checklist",
+    "path": "/blog/preventive-maintenance-checklist-for-fleets",
+    "position": 7.3,
+    "impressions": 646,
+    "clicks": 18,
+    "potential_clicks": 53
+  },
+  {
+    "site": "fleetbook.example",
+    "query": "vehicle maintenance checklist template",
+    "path": "/blog/preventive-maintenance-checklist-for-fleets",
+    "position": 11.1,
+    "impressions": 485,
+    "clicks": 7,
+    "potential_clicks": 46
+  },
+  {
+    "site": "fleetbook.example",
+    "query": "vehicle maintenance tracking software",
+    "path": "/",
+    "position": 14.1,
+    "impressions": 388,
+    "clicks": 1,
+    "potential_clicks": 42
+  },
+  {
+    "site": "fleetbook.example",
+    "query": "preventive maintenance schedule for fleet vehicles",
+    "path": "/features/maintenance-schedules",
+    "position": 13.2,
+    "impressions": 377,
+    "clicks": 4,
+    "potential_clicks": 37
+  },
+  {
+    "site": "fleetbook.example",
+    "query": "how often should fleet vehicles be serviced",
+    "path": "/blog/how-often-to-service-fleet-vehicles",
+    "position": 9.9,
+    "impressions": 388,
+    "clicks": 7,
+    "potential_clicks": 36
+  },
+  {
+    "site": "cityrunners.example",
+    "query": "spring 10k 2027",
+    "path": "/events/spring-10k-2027",
+    "position": 6.5,
+    "impressions": 168,
+    "clicks": 6,
+    "potential_clicks": 12
+  },
+  {
+    "site": "cityrunners.example",
+    "query": "running club near me",
+    "path": "/",
+    "position": 13.2,
+    "impressions": 105,
+    "clicks": 1,
+    "potential_clicks": 11
+  },
+  {
+    "site": "cityrunners.example",
+    "query": "riverside 5k loop route",
+    "path": "/routes/riverside-5k-loop",
+    "position": 6.8,
+    "impressions": 126,
+    "clicks": 4,
+    "potential_clicks": 10
+  }
+]

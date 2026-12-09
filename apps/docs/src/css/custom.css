@@ -1,0 +1,251 @@
+/* Colours, type and radii mirror packages/ui/src/styles/tokens.css so the docs read as part of the app. */
+@import '@fontsource-variable/inter';
+
+:root {
+  --bg: oklch(0.955 0 0);
+  --fg: oklch(0.2 0 0);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.49 0 0);
+  --subtle: oklch(0.93 0 0);
+  --border: oklch(0.885 0 0);
+  --border-strong: oklch(0.82 0 0);
+  --accent: oklch(0.58 0.17 258);
+  --success: oklch(0.52 0.15 150);
+  --warning: oklch(0.55 0.12 75);
+  --danger: oklch(0.54 0.21 27);
+  --coral: #ff5a4e;
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.05);
+
+  --ifm-font-family-base: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --ifm-font-family-monospace: ui-monospace, SFMono-Regular, 'JetBrains Mono', monospace;
+  --ifm-font-size-base: 15px;
+  --ifm-line-height-base: 1.65;
+  --ifm-heading-font-weight: 600;
+  --ifm-h1-font-size: 2rem;
+  --ifm-h2-font-size: 1.4rem;
+  --ifm-h3-font-size: 1.1rem;
+  --ifm-code-font-size: 88%;
+  --ifm-global-radius: 8px;
+  --ifm-code-border-radius: 6px;
+  --ifm-pre-border-radius: 10px;
+  --ifm-card-border-radius: 12px;
+
+  --ifm-color-primary: oklch(0.58 0.17 258);
+  --ifm-color-primary-dark: oklch(0.54 0.17 258);
+  --ifm-color-primary-darker: oklch(0.51 0.17 258);
+  --ifm-color-primary-darkest: oklch(0.45 0.16 258);
+  --ifm-color-primary-light: oklch(0.62 0.17 258);
+  --ifm-color-primary-lighter: oklch(0.65 0.16 258);
+  --ifm-color-primary-lightest: oklch(0.7 0.15 258);
+
+  --ifm-background-color: var(--bg);
+  --ifm-background-surface-color: var(--card);
+  --ifm-font-color-base: var(--fg);
+  --ifm-heading-color: var(--fg);
+  --ifm-color-emphasis-300: var(--border);
+  --ifm-toc-border-color: var(--border);
+  --ifm-hr-border-color: var(--border);
+  --ifm-table-border-color: var(--border);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: var(--subtle);
+  --ifm-code-background: var(--subtle);
+  --ifm-navbar-background-color: var(--card);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-height: 56px;
+  --ifm-menu-color: var(--muted);
+  --ifm-menu-color-active: var(--fg);
+  --ifm-menu-color-background-active: var(--subtle);
+  --ifm-menu-color-background-hover: var(--subtle);
+  --ifm-footer-background-color: var(--card);
+  --ifm-link-decoration: none;
+  --doc-sidebar-width: 272px;
+  --docusaurus-highlighted-code-line-bg: oklch(1 0 0 / 0.08);
+}
+
+[data-theme='dark'] {
+  --bg: oklch(0.17 0 0);
+  --fg: oklch(0.95 0 0);
+  --card: oklch(0.216 0 0);
+  --muted: oklch(0.71 0 0);
+  --subtle: oklch(0.255 0 0);
+  --border: oklch(0.31 0 0);
+  --border-strong: oklch(0.42 0 0);
+  --accent: oklch(0.68 0.16 258);
+  --success: oklch(0.74 0.18 150);
+  --warning: oklch(0.82 0.15 75);
+  --danger: oklch(0.68 0.21 27);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.3);
+
+  --ifm-color-primary: oklch(0.68 0.16 258);
+  --ifm-color-primary-dark: oklch(0.64 0.16 258);
+  --ifm-color-primary-darker: oklch(0.61 0.16 258);
+  --ifm-color-primary-darkest: oklch(0.56 0.16 258);
+  --ifm-color-primary-light: oklch(0.72 0.15 258);
+  --ifm-color-primary-lighter: oklch(0.75 0.14 258);
+  --ifm-color-primary-lightest: oklch(0.8 0.12 258);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+.navbar {
+  border-bottom: 1px solid var(--border);
+}
+.navbar__link {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.theme-doc-sidebar-container {
+  border-right-color: var(--border) !important;
+}
+.menu {
+  font-size: 14px;
+}
+.menu__link {
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 500;
+}
+.menu__list-item-collapsible .menu__link--sublist,
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.markdown h1 {
+  letter-spacing: -0.02em;
+}
+.markdown h2 {
+  letter-spacing: -0.01em;
+  margin-top: 2.4rem;
+}
+.markdown > p:first-of-type {
+  font-size: 1.08rem;
+  color: var(--muted);
+}
+.markdown a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--accent) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.markdown a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--card);
+  font-size: 14px;
+}
+.markdown table th,
+.markdown table td {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.markdown table tr:last-child td {
+  border-bottom: 0;
+}
+.markdown table th {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+code {
+  border: 1px solid var(--border);
+  padding: 0.1em 0.35em;
+}
+pre code,
+a code {
+  border: 0;
+}
+.theme-code-block {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.alert {
+  border-radius: 10px;
+  border-left-width: 3px;
+  box-shadow: none;
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--fg);
+}
+.alert--info {
+  border-left-color: var(--accent);
+}
+.alert--success {
+  border-left-color: var(--success);
+}
+.alert--warning,
+.alert--caution {
+  border-left-color: var(--warning);
+}
+.alert--danger {
+  border-left-color: var(--danger);
+}
+
+.tabs {
+  border-bottom: 1px solid var(--border);
+}
+.tabs__item {
+  padding: 6px 12px;
+  border-radius: 6px 6px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pagination-nav__link,
+.card {
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.footer__title {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  vertical-align: 1px;
+}
+.tag--write {
+  color: var(--accent);
+  border-color: color-mix(in oklch, var(--accent) 35%, transparent);
+}
+.tag--paid {
+  color: var(--warning);
+  border-color: color-mix(in oklch, var(--warning) 35%, transparent);
+}

@@ -1,0 +1,22 @@
+---
+import AiVisibility from '../components/AiVisibility.astro';
+import Closing from '../components/Closing.astro';
+import Faq from '../components/Faq.astro';
+import Features from '../components/Features.astro';
+import Hero from '../components/Hero.astro';
+import How from '../components/How.astro';
+import Pricing from '../components/Pricing.astro';
+import Start from '../components/Start.astro';
+import { app, DESCRIPTION, faqPage } from '../data/ld';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Grow your search traffic with ChatGPT, Claude or Cursor" description={DESCRIPTION} ld={[app, faqPage]}>
+  <Hero />
+  <How />
+  <Features />
+  <AiVisibility />
+  <Start />
+  <Pricing />
+  <Faq />
+  <Closing />
+</Base>

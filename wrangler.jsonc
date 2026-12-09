@@ -1,0 +1,41 @@
+{
+  "$schema": "apps/web/node_modules/wrangler/config-schema.json",
+  // Deploy to Cloudflare reads this file from the repo root. One Worker serves the app, the api, the MCP endpoint, the queue and the cron, so Deploy to
+  // Cloudflare or `pnpm run deploy` installs everything at once. `wrangler deploy` creates the D1
+  // database and the queues on the first run; `preview_database_id` keeps the local D1 file shared
+  // with apps/api (tests, `pnpm db:migrate`, Node scripts).
+  "name": "seoagentmcp",
+  "main": "apps/web/src/server.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seoagentmcp",
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "packages/db/migrations"
+    }
+  ],
+  "queues": {
+    "producers": [{ "binding": "COLLECT", "queue": "seoagentmcp-collect" }],
+    "consumers": [
+      {
+        "queue": "seoagentmcp-collect",
+        "max_batch_size": 1,
+        "max_retries": 5,
+        "dead_letter_queue": "seoagentmcp-collect-dlq"
+      }
+    ]
+  },
+  "workflows": [
+    { "name": "seoagentmcp-backfill", "binding": "BACKFILL", "class_name": "Backfill" },
+    { "name": "seoagentmcp-verdict", "binding": "VERDICT", "class_name": "Verdict" }
+  ],
+  "worker_loaders": [{ "binding": "LOADER" }],
+  "version_metadata": { "binding": "VERSION_META" },
+  "analytics_engine_datasets": [{ "binding": "TOOL_CALLS", "dataset": "seoagentmcp_tool_calls" }],
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["15 * * * *"] },
+  // `DATA_SOURCE=db pnpm dev` switches the screens from fixtures to /api/* (apps/web/vite.config.ts).
+  "vars": { "VERSION": "0.0.0-dev", "DATA_SOURCE": "fixtures" }
+}

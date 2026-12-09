@@ -1,0 +1,52 @@
+# seoagentmcp
+
+> seoagentmcp connects ChatGPT, Claude and Cursor to Google Search Console, GA4, Bing Webmaster Tools, Umami and Cloudflare. The agent finds the pages one fix away from more clicks (9 kinds of fixes, ranked by clicks a week), ships and logs each fix, gives a verdict on day 14 and day 28 against a forecast from the rest of the site, explains traffic drops by 12 causes, watches important pages and their indexing every day, and tracks AI visibility (visitors and citations from ChatGPT, Perplexity, Copilot). Alerts go to Telegram and email, with a weekly digest on Monday. Free and open source: it deploys to your own Cloudflare account in one click, with unlimited sites.
+
+## Pages
+
+- [Home](https://seoagentmcp.com/index.md): what it does, data sources, AI visibility, FAQ
+- [Self-host](https://seoagentmcp.com/pricing/index.md): one-click deploy to Cloudflare, what it costs ($0, open source; optional market data on your own DataForSEO or treg.to key at provider prices)
+- [Features](https://seoagentmcp.com/features/index.md): every question the agent answers
+- [Agentic SEO Skills](https://seoagentmcp.com/skills/index.md): 30 free, open-source SEO and AI search skills for Claude Code, Codex, Cursor and Gemini CLI
+
+## Questions
+
+- [How do I increase my website traffic from Google?](https://seoagentmcp.com/seo-quick-wins/index.md): fixes ranked by the clicks a week each should add
+- [Why did my website traffic drop?](https://seoagentmcp.com/why-did-my-traffic-drop/index.md): the 12 causes and the data that confirms each
+- [How do I know if an SEO change worked?](https://seoagentmcp.com/did-my-seo-change-work/index.md): day 14 and day 28 verdicts against a forecast from the rest of the site
+- [How do I track traffic and citations from ChatGPT, Perplexity and Copilot?](https://seoagentmcp.com/ai-visibility/index.md): AI referrals, Copilot citations, AI crawlers and AI answers
+- [Is there a Google Search Console MCP server for Claude and ChatGPT?](https://seoagentmcp.com/google-search-console-mcp/index.md): open source, on your own Cloudflare account
+- [How do I keep Search Console data longer than 16 months?](https://seoagentmcp.com/search-console-history/index.md)
+- [Why is my page not indexed by Google?](https://seoagentmcp.com/page-not-indexed/index.md): URL Inspection on important pages
+- [How do I get an alert when my Google traffic drops?](https://seoagentmcp.com/search-traffic-alerts/index.md): email, Telegram, Slack and webhooks
+- [Which data sources does seoagentmcp connect?](https://seoagentmcp.com/integrations/index.md): Search Console, GA4, Bing, Umami, Cloudflare, Chrome UX Report, DataForSEO and treg.to
+- [How do agencies track SEO across many client sites?](https://seoagentmcp.com/seo-for-agencies/index.md)
+
+## Comparisons
+
+- [All comparisons](https://seoagentmcp.com/vs/index.md): seoagentmcp next to SEO suites and AI tools
+- [seoagentmcp vs Ahrefs](https://seoagentmcp.com/vs/ahrefs/index.md): market data from $129 vs verdicts on your own changes, free and self-hosted
+- [seoagentmcp vs Semrush](https://seoagentmcp.com/vs/semrush/index.md): $139 for 5 sites vs free and self-hosted for unlimited sites
+- [seoagentmcp vs SE Ranking](https://seoagentmcp.com/vs/se-ranking/index.md): rank tracking and audits vs Search Console history and verdicts
+- [seoagentmcp vs FounderData](https://seoagentmcp.com/vs/founderdata/index.md): broad founder analytics vs deep search verdicts, both on Cloudflare
+- [seoagentmcp vs OpenSEO](https://seoagentmcp.com/vs/openseo/index.md): 87-tool research toolkit vs change log and verdicts
+- [seoagentmcp vs Peec AI](https://seoagentmcp.com/vs/peec/index.md): AI share of voice from $95 vs search and AI traffic, free and self-hosted
+
+## Blog
+
+- [Agentic SEO: what it is and how to do it in 2026](https://seoagentmcp.com/blog/agentic-seo/index.md): AI agents doing SEO on Search Console data, getting cited by ChatGPT and AI Overviews, llms.txt and AI crawlers, with sources
+- [Google algorithm updates in 2025 and 2026](https://seoagentmcp.com/blog/google-algorithm-updates-2025-2026/index.md): every confirmed update with start date and rollout time, from Google's Search Status Dashboard
+- [Google Search Console data limits](https://seoagentmcp.com/blog/search-console-data-limits/index.md): row limits, API quotas, anonymized queries and data freshness, each with Google's source
+- [Search Console impressions up, clicks down: five causes](https://seoagentmcp.com/blog/impressions-up-clicks-down/index.md): AI Overviews, new low-ranking queries, lost top positions, snippet changes and the num=100 cleanup, and how to tell which one hit you
+- [How long do SEO changes take to show results?](https://seoagentmcp.com/blog/how-long-seo-changes-take/index.md): Google's typical and slowest times for crawling, indexing and each kind of change, and when to judge a change
+- [Search Console clicks vs GA4 sessions: why they don't match](https://seoagentmcp.com/blog/search-console-vs-ga4/index.md): the 8 reasons Google gives for the gap, which number each lowers, and how to compare fairly
+- [AI Overviews and AI Mode in Search Console](https://seoagentmcp.com/blog/ai-overviews-ai-mode-search-console/index.md): how clicks, impressions and position are counted, and what the Generative AI report shows
+
+## For agents
+
+- [SKILL.md](https://seoagentmcp.com/SKILL.md): how an agent should use the seoagentmcp tools
+
+## Optional
+
+- [Privacy](https://seoagentmcp.com/privacy/index.md)
+- [Terms](https://seoagentmcp.com/terms/index.md)

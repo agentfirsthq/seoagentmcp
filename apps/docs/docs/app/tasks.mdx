@@ -1,0 +1,41 @@
+---
+title: Tasks
+description: The task board where monitoring files work, the agent ships it and verdicts close it.
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Tasks
+
+Tasks are the work queue the agent reads with `list_opportunities`. Monitoring creates them from your data; you can hand any card to an agent from here.
+
+<Shot
+  name="tasks"
+  alt="Task board with columns Needs you, With agent, Measuring and Done"
+  caption="The board across all sites. Each card names the page, the kind of work and the expected clicks a week."
+/>
+
+| Column | What is in it | How a card gets there |
+|---|---|---|
+| **Needs you** | New tasks from monitoring, changes that hurt, broken sources | Hourly collection and the weekly task run |
+| **With agent** | Tasks an agent claimed or you handed over | `claim_task`, or **Copy prompt** on the card |
+| **Measuring** | Shipped changes waiting for their verdict | `ship_task` or `log_change` |
+| **Done** | Changes with a 28-day verdict: helped, hurt or no effect | The verdict, at day 28 |
+
+Cards are sorted by expected clicks a week, so the top of **Needs you** is what the agent picks first. Each column shows up to eight cards; the **more** link under it opens the rest.
+
+## A task
+
+Click a card to open its panel: what to change, the evidence behind it and its timeline.
+
+<Shot
+  name="task"
+  alt="Task panel showing the change to make, the evidence chart and a timeline"
+  caption="A snippet task. The title gets fewer clicks than its position predicts; the panel shows the queries, the evidence and a prompt to hand it to an agent."
+/>
+
+- **Copy prompt** puts a ready instruction for your agent on the clipboard, with the task id. The agent claims it, ships the change and calls `ship_task`.
+- **Evidence** is the data the task was built from: daily clicks, the queries, the CTR the position should have.
+- **Timeline** lists what happened: created, claimed, shipped, verdicts at day 14 and 28.
+
+The kinds of task and what each one asks for are in [Task kinds](../concepts/task-kinds.mdx).

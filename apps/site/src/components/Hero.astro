@@ -1,0 +1,132 @@
+---
+import { LANDING } from '../data/figures';
+import { DEPLOY } from '../data/links';
+import CopyButton from './CopyButton.astro';
+import Blocks from './ds/Blocks.astro';
+import ClickField from './ds/ClickField.astro';
+import Sat from './ds/Sat.astro';
+
+const up = (t: string) => `<strong style="color:var(--success)">${t}</strong>`;
+const down = (t: string) => `<strong style="color:var(--danger)">${t}</strong>`;
+const scenes = [
+  {
+    tab: 'More clicks',
+    side: 'Where can I get more clicks?',
+    q: 'Where can I get more clicks this month?',
+    lead: `<strong>/blog/pricing-guide</strong> ranks 6th for 14 queries, but only 1.8% of searchers click it. A clearer title could add about ${up('120 clicks a week')}. Four more pages are close behind.`,
+    block: LANDING.hero,
+    acts: ['Rewrite the title', 'Show all 5 fixes'],
+  },
+  {
+    tab: 'Did my fix work?',
+    side: 'Did the new title work?',
+    q: 'Did the new title on /blog/pricing-guide work?',
+    lead: `Yes. Since the title changed on Nov 12, the page gets ${up('18% more clicks')} than the rest of your site predicted, well above the usual range.`,
+    block: LANDING.verdict,
+    acts: ['Log the next fix', 'Check again on day 28'],
+  },
+  {
+    tab: 'Why did traffic drop?',
+    side: 'Why did /pricing drop?',
+    q: 'Why did /pricing lose traffic this week?',
+    lead: `<strong>/pricing</strong> lost ${down('23% of clicks')}. Positions held and no Google update ran, so the likely cause is the title you changed on Nov 12 (82% likely).`,
+    block: LANDING.causes,
+    acts: ['Restore the old title', 'Show the evidence'],
+  },
+  {
+    tab: 'Weekly review',
+    side: 'Weekly review',
+    q: 'What changed on my site this week?',
+    lead: `Three pages moved up. <strong>/blog/mcp-guide</strong> reached page 1 and should bring about ${up('420 more clicks a month')}.`,
+    block: LANDING.wins,
+    acts: ['Show next fixes', 'Send this every Monday'],
+  },
+];
+---
+<div class="hero">
+  <ClickField />
+  <div class="wrap">
+    <a class="announce seq" href="/pricing/"><span class="tag">Open source</span>Runs on your own Cloudflare account<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+    <h1 class="seq">Grow your <br class="m" />search traffic<span class="dot">.</span></h1>
+    <p class="sub seq" style="--d:.08s">Your AI agent finds the fixes worth the most clicks, then checks on day 14 that each one worked.</p>
+    <div class="ctas seq" style="--d:.16s">
+      <a class="btn primary" href={DEPLOY}>Deploy to Cloudflare</a>
+      <CopyButton class="btn ghost" label="Copy prompt for your agent" icon />
+    </div>
+    <div class="fine seq" style="--d:.2s">Open source · one-click deploy · unlimited sites · your data stays in your account</div>
+  </div>
+
+  <div class="stage">
+    <div class="scen seq" style="--d:.24s" role="tablist" aria-label="Example questions">
+      {scenes.map((x, i) => <button type="button" role="tab" class={i === 0 ? 'on' : ''} aria-selected={i === 0 ? 'true' : 'false'} data-scene={i} data-side={x.side}>{x.tab}</button>)}
+    </div>
+    <Sat sat={{ kind: 'alert', m: '/pricing lost 23% of clicks this week' }} d="1.9s" />
+    <Sat sat={{ kind: 'verdict', k: 'Day 14 verdict', v: 'Fix worked', s: '+18% clicks vs. forecast' }} d="2.5s" />
+
+    <div class="crop">
+      <div class="win seq" style="--d:.3s">
+        <div class="chrome"><i></i><i></i><i></i><span class="title">Agent</span></div>
+        <div class="cols">
+          <aside class="side" aria-hidden="true">
+            <div class="new"><span class="bar" style="width:70%"></span></div>
+            <div class="item on" data-side-on>Where can I get more clicks?</div>
+            <div class="item"><span class="bar" style="width:80%"></span></div>
+            <div class="item"><span class="bar" style="width:62%"></span></div>
+            <div class="item"><span class="bar" style="width:74%"></span></div>
+            <div class="item"><span class="bar" style="width:54%"></span></div>
+            <div class="item"><span class="bar" style="width:68%"></span></div>
+          </aside>
+          <div>
+            <div class="chat">
+              {scenes.map((x, i) => (
+                <div class={`thread ${i === 0 ? '' : 'off'}`} data-thread={i} aria-hidden={i === 0 ? undefined : 'true'}>
+                  <div class="msg-user seq" style={`--d:${i === 0 ? '.55s' : '0s'}`}>{x.q}</div>
+                  <div class="msg-agent seq" style={`--d:${i === 0 ? '.9s' : '.2s'}`}>
+                    <div class="av"><b></b></div>
+                    <div class="body">
+                      <p class="lead" set:html={x.lead} />
+                      <Blocks block={x.block} id={`g-hero-${i}`} delay={i === 0 ? 1.2 : 0.4} />
+                      <div class="actions seq" style={`--d:${i === 0 ? '2.7s' : '1.4s'}`}><span class="main">{x.acts[0]}</span><span>{x.acts[1]}</span></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="composer" aria-hidden="true"><span class="bar" style="width:40%"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="proof rv">
+      <div><b>9</b><span>kinds of fixes, ranked by the clicks each should bring</span></div>
+      <div><b>12</b><span>causes checked when traffic drops, each with evidence</span></div>
+      <div><b>14<small>days</small></b><span>to a verdict on each fix, against a forecast from the rest of your site</span></div>
+      <div><b>$0</b><span>open source, unlimited sites, on your Cloudflare</span></div>
+    </div>
+    <div class="strip rv">
+      <div><span class="sl">Works in</span><span>ChatGPT</span><span>Claude</span><span>Cursor</span><span>Codex</span><span>Windsurf</span><span class="sl">and any MCP app</span></div>
+      <div><a href="/integrations/">All sources and how to connect them</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.hero .scen [data-scene]')
+  const threads = document.querySelectorAll<HTMLElement>('.hero [data-thread]')
+  const side = document.querySelector<HTMLElement>('.hero [data-side-on]')
+  tabs.forEach((tab) => tab.addEventListener('click', () => {
+    const n = tab.dataset.scene
+    tabs.forEach((t) => { t.classList.toggle('on', t === tab); t.setAttribute('aria-selected', String(t === tab)) })
+    threads.forEach((th) => {
+      const show = th.dataset.thread === n
+      th.classList.toggle('off', !show)
+      if (show) {
+        th.removeAttribute('aria-hidden')
+        th.getAnimations({ subtree: true }).forEach((a) => { a.cancel(); a.play() })
+      } else th.setAttribute('aria-hidden', 'true')
+    })
+    if (side) side.textContent = tab.dataset.side ?? ''
+  }))
+</script>

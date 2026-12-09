@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Privacy policy | seoagentmcp" description="seoagentmcp runs on your own Cloudflare account. Your Search Console, GA4 and other data stay in your own D1 database and never reach us.">
+  <article class="legal">
+    <h1>Privacy policy</h1>
+    <p class="upd">Draft. Updated Nov 22, 2026.</p>
+    <h2>Your data stays in your account</h2>
+    <p>seoagentmcp is open source software you deploy to your own Cloudflare account. It reads Search Console, GA4, Bing Webmaster Tools, Umami and Cloudflare data for the sites you connect and stores it in your own D1 database. We do not run a server that receives it, and we cannot see it.</p>
+    <h2>What the software reads</h2>
+    <p>Search Console performance and index status, GA4 reports, Bing Webmaster Tools data, Umami and Cloudflare analytics. Google sign-in asks only for the read-only Search Console scope (webmasters.readonly). Access is read-only: it never changes your site or your account settings. Country and device breakdowns are not stored.</p>
+    <h2>Third parties you choose</h2>
+    <p>Market data calls go to DataForSEO or treg.to on your own key, alerts go through the email, Telegram, Slack or webhook you set up. Each one sees only what you send it.</p>
+    <h2>Deletion</h2>
+    <p>Remove a site in your install to delete its data, or run <code>pnpm uninstall</code> to delete the Worker and the database. Google access ends when you remove the app in your Google account permissions, or, if you used a service account instead, when you remove that service account from your property.</p>
+    <h2>This website</h2>
+    <p>seoagentmcp.com is a static site. It sets no tracking cookies.</p>
+    <h2>Contact</h2>
+    <p>Questions about privacy: privacy@seoagentmcp.com.</p>
+  </article>
+</Base>

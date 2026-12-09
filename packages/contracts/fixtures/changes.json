@@ -1,0 +1,369 @@
+[
+  {
+    "id": "df88aec1-f045-5ba7-9835-17dc0a10356c",
+    "site": "trailgear.example",
+    "date": "2026-11-15",
+    "title": "Linked the hiking boots collection from 6 guides",
+    "note": "Anchor text uses the guide topic, not \"click here\"",
+    "paths": [
+      "/collections/hiking-boots"
+    ],
+    "source": "agent",
+    "commit": "a41c9e7",
+    "created_by": "ag_claude_code",
+    "verdict": "measuring"
+  },
+  {
+    "id": "b3e4d26c-4533-5d79-9427-95a22c7eca83",
+    "site": "trailgear.example",
+    "date": "2026-11-12",
+    "title": "New intro and H1 on the boot guide: fit first, waterproofing second",
+    "note": null,
+    "paths": [
+      "/guides/how-to-choose-hiking-boots"
+    ],
+    "source": "agent",
+    "commit": "7be2d10",
+    "created_by": "ag_claude_code",
+    "verdict": "measuring"
+  },
+  {
+    "id": "09b2ab43-752f-5eb1-9bb3-06cb199b9dbb",
+    "site": "trailgear.example",
+    "date": "2026-11-10",
+    "title": "auto: title “Hiking Boot Sizing: Find Your Fit | TrailGear” → “Hiking Boot Size Chart and Fit Guide | TrailGear”",
+    "note": null,
+    "paths": [
+      "/guides/hiking-boot-sizing"
+    ],
+    "source": "page_watch",
+    "commit": null,
+    "created_by": "system",
+    "verdict": null
+  },
+  {
+    "id": "04a8f4e4-5361-57e9-b0e5-08b1f0427be5",
+    "site": "trailgear.example",
+    "date": "2026-11-09",
+    "title": "auto: description “Learn how to choose hiking boots for any trail.” → “Fit, support, waterproofing and sizing: how to choose hiking boots that last, with a size chart.”",
+    "note": null,
+    "paths": [
+      "/guides/how-to-choose-hiking-boots"
+    ],
+    "source": "page_watch",
+    "commit": null,
+    "created_by": "system",
+    "verdict": null
+  },
+  {
+    "id": "2390b793-d1f3-52a1-8e1b-8d047c71d92f",
+    "site": "trailgear.example",
+    "date": "2026-11-06",
+    "title": "Rewrote the daypack guide title around “best daypack for hiking”",
+    "note": null,
+    "paths": [
+      "/guides/best-daypack-for-hiking"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "measuring"
+  },
+  {
+    "id": "2d7d5b68-b49b-5412-8c93-53e28c88ff4c",
+    "site": "trailgear.example",
+    "date": "2026-11-03",
+    "title": "Added a comparison table of 6 tents to the beginner tents guide",
+    "note": null,
+    "paths": [
+      "/guides/best-tents-for-beginners"
+    ],
+    "source": "agent",
+    "commit": "c0d52f8",
+    "created_by": "ag_cursor",
+    "verdict": "inconclusive"
+  },
+  {
+    "id": "b19976f6-033a-5132-b4a5-d5964abd1217",
+    "site": "trailgear.example",
+    "date": "2026-10-29",
+    "title": "Internal links to the boot guide from 4 collection pages",
+    "note": null,
+    "paths": [
+      "/guides/how-to-choose-hiking-boots",
+      "/collections/hiking-boots"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "no_effect"
+  },
+  {
+    "id": "538934d8-c34a-580e-9662-c69f1293dab0",
+    "site": "trailgear.example",
+    "date": "2026-10-24",
+    "title": "Sitemap resubmitted in Search Console after the collection restructure",
+    "note": null,
+    "paths": [],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": null
+  },
+  {
+    "id": "2b55fa41-78dd-547d-ab59-7d33a7b05602",
+    "site": "trailgear.example",
+    "date": "2026-10-19",
+    "title": "Rewrote the trekking pole length title: “Trekking Pole Length: Chart by Height”",
+    "note": null,
+    "paths": [
+      "/guides/trekking-pole-length"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "helped"
+  },
+  {
+    "id": "ff57b866-7f30-5f2e-ab3a-f302b053d341",
+    "site": "trailgear.example",
+    "date": "2026-10-12",
+    "title": "Added FAQ schema to the tents collection",
+    "note": null,
+    "paths": [
+      "/collections/tents"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "inconclusive"
+  },
+  {
+    "id": "56858178-8864-50e8-aedd-35938b295938",
+    "site": "trailgear.example",
+    "date": "2026-10-08",
+    "title": "Added a size chart and fit table to the boot guide",
+    "note": "Table in grams and inches, with a width row for narrow, regular and wide",
+    "paths": [
+      "/guides/how-to-choose-hiking-boots"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "helped"
+  },
+  {
+    "id": "dc24d673-fac7-561d-ac15-c69687a87b65",
+    "site": "trailgear.example",
+    "date": "2026-10-02",
+    "title": "Shortened the backpacks collection title to “Backpacks | TrailGear”",
+    "note": null,
+    "paths": [
+      "/collections/backpacks"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "hurt"
+  },
+  {
+    "id": "48396e1d-90da-5ea8-84f4-f73b4c69cd2e",
+    "site": "trailgear.example",
+    "date": "2026-09-30",
+    "title": "Product schema on all /products/ pages",
+    "note": null,
+    "paths": [
+      "/products/summit-30-daypack",
+      "/products/ridgeline-trekking-poles",
+      "/products/alpine-2-tent"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": null
+  },
+  {
+    "id": "1f8a9744-be24-57eb-ab26-0e562b89b45f",
+    "site": "trailgear.example",
+    "date": "2026-09-28",
+    "title": "Rewrote the boot guide intro",
+    "note": null,
+    "paths": [
+      "/guides/how-to-choose-hiking-boots"
+    ],
+    "source": "import",
+    "commit": null,
+    "created_by": "import:claude",
+    "verdict": null
+  },
+  {
+    "id": "58c2847a-e000-52dd-9ff1-c7c3c0d492e9",
+    "site": "bakery-notes.example",
+    "date": "2026-11-14",
+    "title": "Added internal links from 5 bread recipes to the sourdough guide",
+    "note": null,
+    "paths": [
+      "/recipes/no-knead-sourdough-bread"
+    ],
+    "source": "agent",
+    "commit": "f3a77b1",
+    "created_by": "ag_codex",
+    "verdict": "measuring"
+  },
+  {
+    "id": "19ce3746-aa90-596d-b0b0-b6bee2bc9bb3",
+    "site": "bakery-notes.example",
+    "date": "2026-11-09",
+    "title": "Recipe structured data (cook time, yield, ratings) on 12 posts",
+    "note": null,
+    "paths": [
+      "/recipes/banana-bread-moist",
+      "/recipes/focaccia-with-rosemary"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "measuring"
+  },
+  {
+    "id": "073e3dfd-1d73-59e4-bfdf-d689cf6e1a03",
+    "site": "bakery-notes.example",
+    "date": "2026-11-04",
+    "title": "auto: title “Cinnamon Rolls” → “Overnight Cinnamon Rolls: Soft, Gooey, Make-Ahead”",
+    "note": null,
+    "paths": [
+      "/recipes/overnight-cinnamon-rolls"
+    ],
+    "source": "page_watch",
+    "commit": null,
+    "created_by": "system",
+    "verdict": null
+  },
+  {
+    "id": "7759fb53-499f-5491-a29e-cc3fe5dc2ad5",
+    "site": "bakery-notes.example",
+    "date": "2026-10-17",
+    "title": "Moved the recipe card above the story on the no-knead bread post",
+    "note": null,
+    "paths": [
+      "/recipes/no-knead-sourdough-bread"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "helped"
+  },
+  {
+    "id": "a52dead9-903d-59a1-ab06-e92b870cddda",
+    "site": "bakery-notes.example",
+    "date": "2026-10-13",
+    "title": "Rewrote the meta description of the cinnamon rolls post",
+    "note": null,
+    "paths": [
+      "/recipes/overnight-cinnamon-rolls"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "no_effect"
+  },
+  {
+    "id": "c1fafcd4-3b1f-5acf-962a-855277bdd367",
+    "site": "bakery-notes.example",
+    "date": "2026-09-29",
+    "title": "Merged two banana bread posts into one",
+    "note": null,
+    "paths": [
+      "/recipes/banana-bread-moist"
+    ],
+    "source": "import",
+    "commit": null,
+    "created_by": "import:claude",
+    "verdict": null
+  },
+  {
+    "id": "5fb31a91-4704-50bb-9e46-e1eb1f408054",
+    "site": "fleetbook.example",
+    "date": "2026-11-10",
+    "title": "New homepage hero: “Service schedules for fleets of 5 to 50 vehicles”",
+    "note": null,
+    "paths": [
+      "/"
+    ],
+    "source": "agent",
+    "commit": "b82d4e3",
+    "created_by": "ag_cursor",
+    "verdict": "measuring"
+  },
+  {
+    "id": "8c804dee-323a-5425-a024-76bc167c58a3",
+    "site": "fleetbook.example",
+    "date": "2026-11-16",
+    "title": "Requested indexing for /integrations/quickbooks in Search Console",
+    "note": null,
+    "paths": [
+      "/integrations/quickbooks"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": null
+  },
+  {
+    "id": "cc4acf09-ec2a-516a-b924-aa4a6b9c5107",
+    "site": "fleetbook.example",
+    "date": "2026-10-21",
+    "title": "Added a plan comparison table to the pricing page",
+    "note": null,
+    "paths": [
+      "/pricing"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "helped"
+  },
+  {
+    "id": "15981c7b-4972-5538-9623-d5a08275bbab",
+    "site": "fleetbook.example",
+    "date": "2026-10-07",
+    "title": "Published integration pages for QuickBooks and Xero",
+    "note": null,
+    "paths": [
+      "/integrations/quickbooks",
+      "/integrations/xero"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": null
+  },
+  {
+    "id": "533beb85-d9f9-5cff-958f-218578c9f897",
+    "site": "cityrunners.example",
+    "date": "2026-10-14",
+    "title": "Added the 2027 race calendar to the home page",
+    "note": null,
+    "paths": [
+      "/"
+    ],
+    "source": "manual",
+    "commit": null,
+    "created_by": "me",
+    "verdict": "inconclusive"
+  },
+  {
+    "id": "0a8d9ef7-b36b-554d-886f-f95acad2993d",
+    "site": "cityrunners.example",
+    "date": "2026-11-05",
+    "title": "auto: title “City Runners” → “City Runners: Group Runs, Races and Beginner Plans”",
+    "note": null,
+    "paths": [
+      "/"
+    ],
+    "source": "page_watch",
+    "commit": null,
+    "created_by": "system",
+    "verdict": null
+  }
+]

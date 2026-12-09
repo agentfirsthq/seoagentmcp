@@ -1,0 +1,18 @@
+---
+import { faq } from '../data/faq';
+---
+<section id="faq">
+  <div class="wrap">
+    <div class="shead rv"><h2>Questions people ask</h2></div>
+    <div class="faq">
+      {faq.map(({ q, a }) => <div class="qa rv"><h3>{q}</h3><p>{a}</p></div>)}
+    </div>
+    <p class="faq-vs rv"><a href="/vs/">Compare seoagentmcp with Ahrefs, Semrush, SE Ranking and others</a></p>
+    <div class="sources rv">
+      <span>Sources:</span>
+      <a href="https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops">Google: Debugging drops in Search traffic</a>
+      <a href="https://status.search.google.com/">Google Search Status Dashboard</a>
+      <a href="https://blogs.bing.com/webmaster/">Bing Webmaster Blog</a>
+    </div>
+  </div>
+</section>

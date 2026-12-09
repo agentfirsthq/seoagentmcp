@@ -1,0 +1,64 @@
+---
+title: For agents
+description: What an agent connected to seoagentmcp should read, the call order, the rules, and the ready-made skills.
+---
+
+# For agents
+
+If you are an agent connected to seoagentmcp, fetch the skill file before quoting tools or the workflow from memory:
+
+```text
+https://seoagentmcp.com/SKILL.md
+```
+
+It is complete only if its last line is `END SKILL v1`. The same guide is available from the server itself with `read_product_guide`.
+
+## Call order
+
+1. `setup_status` on a new install; then `list_sites`, always, and use each domain exactly as returned.
+2. `get_summary`: quote the baseline before proposing anything.
+3. `list_alerts`: name or fix a broken source before reading its traffic.
+4. `list_opportunities`, then `claim_task` on the top task.
+5. Ship one change. Verify it is live.
+6. `ship_task` (for a task) or `log_change` (for your own change), with `idempotency_key`.
+7. `get_verdict` at day 14 and 28, report it, then `review_change`.
+
+## Rules
+
+- Read `rules_never`, `rules_ask` and `rules_alone` from `get_site_context` before acting. `never` is absolute; `ask` means create a task for the owner.
+- Empty data on a new install is `backfilling`, not a failure. Say "still loading" and call again later.
+- The last 2–3 days are always missing from Search Console. Never call that a drop.
+- Ask the price of a paid tool first: call it without `max_cost`, tell the owner, spend after they agree.
+- Before day 14 a change is `measuring`. Do not report a verdict you do not have.
+- Quote only numbers that came from a response, and name the tool each came from.
+- Never ask for keys in chat. `connect_source` returns the page where the owner enters them.
+
+## Skills
+
+Four ready-made workflows built on these tools. Each ends in a shipped change and `ship_task` or `log_change`, or in one line saying nothing needs doing.
+
+| Skill | Use when | Ends with |
+|---|---|---|
+| `diagnose-drop` | Clicks fell on a site or a page | The cause with its confidence, one fix logged |
+| `quick-wins` | The owner wants more traffic soon | 3 pages to protect, 3 to push, the first one shipped |
+| `did-it-work` | A logged change reached day 14 or 28 | The verdict and `review_change` |
+| `weekly-review` | Once a week | One line per site, due verdicts closed, at most 3 changes to approve |
+
+Any agent that reads `SKILL.md`:
+
+```bash
+npx skills add agentfirsthq/seoagentmcp
+```
+
+Claude Code, as a plugin:
+
+```text
+/plugin marketplace add agentfirsthq/seoagentmcp
+/plugin install seoagentmcp@seoagentmcp
+```
+
+Or copy a folder from [`skills/`](https://github.com/agentfirsthq/seoagentmcp/tree/main/skills) into your agent's skills directory.
+
+## Run it on a schedule
+
+The loop works best unattended: a scheduled agent in a sandbox with an API key, running `weekly-review` once a week and `did-it-work` when verdicts are due. Give it a **read and write** key scoped to the sites it may touch, and set the rules in the site context so it knows what to ask about.

@@ -1,0 +1,50 @@
+---
+import { LANDING } from '../data/figures';
+import Blocks from './ds/Blocks.astro';
+---
+<section id="how">
+  <div class="wrap">
+    <div class="shead rv">
+      <div class="eyebrow">How it works</div>
+      <h2>Find the clicks you are missing. Fix. Measure.</h2>
+      <p>No dashboards to read. Your agent reads your Search Console and analytics, picks the fixes worth the most clicks, checks each one against a forecast and explains any drop.</p>
+    </div>
+    <div class="beats">
+      <div class="tile rv">
+        <div class="copy">
+          <div class="num"><b>1</b>Find</div>
+          <h3>Fixes ranked by clicks a week</h3>
+          <p>Titles that don’t earn the click, pages stuck on page 2 or 3, fading content, queries with no page. Each fix shows the clicks it should add.</p>
+        </div>
+        <div class="art">
+          <div class="causes"><Blocks block={LANDING.find} id="g-find" /></div>
+        </div>
+      </div>
+
+      <div class="tile rv" style="transition-delay:.08s">
+        <div class="copy">
+          <div class="num"><b>2</b>Prove</div>
+          <h3>Did the SEO change work?</h3>
+          <p>Each change is logged when it ships. On day 14 and day 28 the page is compared with what the rest of your site predicted, so updates and seasons cancel out. Title edits are judged by CTR.</p>
+        </div>
+        <div class="art">
+          <div class="verdict-art">
+            <div class="big"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><div>Worked<small>+18% vs. forecast</small></div></div>
+            <Blocks block={LANDING.verdict} id="g-verdict" />
+          </div>
+        </div>
+      </div>
+
+      <div class="tile rv" style="transition-delay:.16s">
+        <div class="copy">
+          <div class="num"><b>3</b>Explain</div>
+          <h3>When traffic drops, the cause</h3>
+          <p>12 causes checked: a Google update from Google’s own status page, lost positions, AI answers taking the click, your own change, a page out of the index, a season. Each comes with evidence.</p>
+        </div>
+        <div class="art">
+          <div class="causes"><Blocks block={LANDING.causes} id="g-causes" /><div class="cause"><b>Title changed Nov 12</b><span>82% likely</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

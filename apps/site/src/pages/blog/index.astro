@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Closing from '../../components/Closing.astro';
+import ClickField from '../../components/ds/ClickField.astro';
+import { fmtDate, isoDate } from '../../data/author';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.published - +a.data.published);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const title = 'SEO blog: Google updates, Search Console, AI search data';
+const description =
+  'Reference pages on Search Console, Google updates and AI search, built from Google’s own docs and status dashboard. Every number links to its source.';
+
+const ld = [
+  {
+    '@type': 'Blog',
+    name: 'seoagentmcp blog',
+    description,
+    url,
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.data.h1,
+      url: new URL(`/blog/${p.id}/`, Astro.site).href,
+      datePublished: isoDate(p.data.published),
+      dateModified: isoDate(p.data.updated),
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: url },
+    ],
+  },
+];
+---
+<Base title={title} description={description} ld={ld}>
+  <div class="fp-hero">
+    <ClickField />
+    <div class="wrap">
+      <div class="eyebrow">Blog</div>
+      <h1>Search Console and Google updates, by the numbers</h1>
+      <p class="fp-answer">Reference pages built from Google’s own documentation and status dashboard. Every number links to its source and the date we read it, and each page is rechecked when Google changes a limit or ships an update.</p>
+    </div>
+  </div>
+
+  <section class="wrap blog-list">
+    {posts.map((p, i) => (
+      <a class:list={['tile', { lead: i === 0 }]} href={`/blog/${p.id}/`}>
+        <Image class="cover" src={p.data.cover} alt="" widths={[480, 960]} sizes={i === 0 ? '(max-width: 760px) 100vw, 520px' : '(max-width: 760px) 100vw, 472px'} loading={i === 0 ? 'eager' : 'lazy'} />
+        <div class="body">
+          <span class="meta">Updated <time datetime={isoDate(p.data.updated)}>{fmtDate(p.data.updated)}</time></span>
+          <h2>{p.data.h1}</h2>
+          <p>{p.data.card}</p>
+        </div>
+      </a>
+    ))}
+  </section>
+
+  <Closing />
+</Base>

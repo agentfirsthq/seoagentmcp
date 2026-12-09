@@ -1,0 +1,56 @@
+---
+title: Sites, pages and queries
+description: "The data screens in seoagentmcp: sites, one site, one page, pages, queries and period comparison."
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Sites, pages and queries
+
+These screens show the same numbers the agent reads through `list_sites`, `get_summary`, `get_page`, `get_pages` and `get_queries`. Every number covers the last 28 days against the 28 before, unless a period picker says otherwise.
+
+## Sites
+
+<Shot
+  name="sites"
+  alt="Sites table with 28-day clicks, change and open tasks per site"
+  caption="All tracked sites with their 28-day clicks, the change against the previous 28 days and how many tasks are open."
+/>
+
+## One site
+
+<Shot
+  name="site"
+  alt="Site overview with clicks, impressions, CTR and position, a daily clicks chart, tasks and recent changes"
+  caption="A site at a glance: the four totals, clicks per day, what needs attention, recent changes with their verdicts, top pages and the health of each source."
+/>
+
+**Health** lists each connected source with its last sync and last error. If a number looks wrong, check here first: a broken source shows up as a task in **Needs you** too.
+
+The context block holds what the agent and you have written about the site with `set_site_context`: product, audience, money pages, and the rules for what the agent may do alone, must ask about, or must never do.
+
+## One page
+
+<Shot
+  name="page"
+  alt="Page detail with totals, top queries, changes on the page and AI visits"
+  caption="One page: clicks, impressions, CTR and position, the queries it ranks for, the changes logged on it, and visits from AI assistants and AI crawlers when Umami or Cloudflare is connected."
+/>
+
+## Pages and queries
+
+<Shot
+  name="queries"
+  alt="Queries table with clicks, impressions, CTR, position and change"
+  caption="Queries across all sites. Filter by site, sort by any column, open a query to see the pages that rank for it."
+/>
+
+**Pages** is the same table by URL. Both show what `get_pages` and `get_queries` return to the agent.
+
+## Data
+
+<Shot
+  name="data"
+  alt="Data screen comparing two periods with clicks per day and clicks against impressions"
+  caption="Period comparison for one site: totals for two date ranges, clicks per day and clicks against impressions. The agent gets the same with compare_periods."
+/>

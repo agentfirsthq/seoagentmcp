@@ -1,0 +1,125 @@
+---
+import { DotMatrix, VerdictChart } from '@seoagentmcp/ui/charts';
+// Renders one design-system block: chart card, KPI strip, ranked bars, status rows, site tiles,
+// or one of the app-style charts (unit squares, verdict, dot matrix, glow line).
+import type { Block } from '../../data/figures';
+import Chart from './Chart.astro';
+import GlowLine from './GlowLine.astro';
+import Spark from './Spark.astro';
+import Units from './Units.astro';
+
+interface Props {
+  block: Block;
+  id: string;
+  delay?: number;
+}
+const { block: b, id, delay } = Astro.props;
+// Verdict and dot matrix are the product's own React charts, rendered to static SVG at build time.
+const addDays = (start: string, offset: number) => {
+  const d = new Date(`${start}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+};
+const arrow = {
+  good: 'M7 17L17 7M9 7h8v8',
+  bad: 'M7 7l10 10M17 9v8H9',
+};
+---
+{(b.type === 'chart' || b.type === 'glow') && (
+  <div class="chart-card ds-card">
+    {b.head && (
+      <div class="head">
+        <span class="v">{b.head.v}</span>
+        <span class="k">{b.head.k}</span>
+        <span style="flex:1"></span>
+        {b.head.pill && (
+          <span class={`pill ${b.head.pill.tone}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d={arrow[b.head.pill.tone]} /></svg>
+            {b.head.pill.text}
+          </span>
+        )}
+      </div>
+    )}
+    {b.type === 'chart' ? <Chart spec={b} id={id} delay={delay} /> : <GlowLine spec={b} id={id} />}
+  </div>
+)}
+
+{b.type === 'units' && <Units spec={b} />}
+{b.type === 'verdict' && (
+  <VerdictChart
+    className="ach"
+    width={320}
+    pre={b.pre}
+    post={b.post}
+    date={addDays(b.start, b.pre.length)}
+    label={b.label}
+    metric={b.m ?? 'Clicks'}
+    span={b.span ?? 14}
+    alert={b.alert ?? false}
+  />
+)}
+{b.type === 'dots' && (
+  <DotMatrix
+    className="ach"
+    width={320}
+    label={b.label}
+    points={b.values.map((value, i) => ({ date: addDays(b.start, i), value }))}
+    partialFrom={addDays(b.start, b.values.length - (b.hollow ?? 2))}
+    {...(b.mark && { mark: { date: addDays(b.start, b.mark.i), label: b.mark.label } })}
+  />
+)}
+
+{b.type === 'kpis' && (
+  <div class="ds-kpis">
+    {b.items.map((k) => (
+      <div class={`ds-kpi ${k.tone ?? ''}`}>
+        <span class="k">{k.k}</span>
+        <span class="v">{k.v}</span>
+        {k.d && <span class="d">{k.d}</span>}
+      </div>
+    ))}
+  </div>
+)}
+
+{b.type === 'bars' && (
+  <div class={`ds-card ds-list ${b.stack ? 'stack' : ''}`}>
+    {b.title && <div class="ds-title">{b.title}</div>}
+    {b.items.map((r, i) => (
+      <div class={`ds-bar ${r.tone ?? ''}`}>
+        <div class="ds-txt"><b>{r.label}</b>{r.meta && <span>{r.meta}</span>}</div>
+        <div class="track"><i style={`--p:${r.p}%;--d:${0.4 + i * 0.08}s`}></i></div>
+        <div class="val">{r.v}</div>
+      </div>
+    ))}
+  </div>
+)}
+
+{b.type === 'rows' && (
+  <div class="ds-card ds-list">
+    {b.title && <div class="ds-title">{b.title}</div>}
+    {b.items.map((r) => (
+      <div class="ds-row">
+        <i class={`ds-st ${r.tone ?? 'muted'}`}></i>
+        <div class="ds-txt"><b>{r.label}</b>{r.meta && <span>{r.meta}</span>}</div>
+        {r.spark && <Spark values={r.spark} tone={r.tone} />}
+        <span class={`chip ${r.tone ?? ''}`}>{r.chip}</span>
+      </div>
+    ))}
+  </div>
+)}
+
+{b.type === 'sites' && (
+  <div class="ds-sites-wrap">
+    {b.title && <div class="ds-title">{b.title}</div>}
+    <div class="ds-sites">
+      {b.items.map((s) => (
+        <div class={`ds-site ${s.tone}`}>
+          <div class="n"><i class={`ds-st ${s.tone}`}></i>{s.name}</div>
+          <div class="v">{s.v}</div>
+          <div class="d">{s.d}</div>
+          <Spark values={s.spark} tone={s.tone} />
+        </div>
+      ))}
+    </div>
+  </div>
+)}

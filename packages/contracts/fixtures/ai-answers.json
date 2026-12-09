@@ -1,0 +1,226 @@
+[
+  {
+    "site": "fleetbook.example",
+    "window_days": 28,
+    "answers": 96,
+    "headline": {
+      "non_brand": {
+        "runs": 72,
+        "ok": 66,
+        "coverage": 0.917,
+        "mentioned": 17,
+        "cited": 13,
+        "mention_share": 0.258,
+        "cited_share": 0.197,
+        "visible_share": 0.318,
+        "recommended_share": 0.182
+      },
+      "brand": {
+        "runs": 24,
+        "ok": 24,
+        "coverage": 1.0,
+        "mentioned": 23,
+        "cited": 21,
+        "mention_share": 0.958,
+        "cited_share": 0.875,
+        "visible_share": 1.0,
+        "recommended_share": 0.833
+      }
+    },
+    "engines": [
+      {
+        "engine": "chatgpt",
+        "collectors": [
+          "agent"
+        ],
+        "models": [
+          "gpt-demo"
+        ],
+        "latest": {
+          "date": "2026-11-14",
+          "prompts": 6,
+          "hits": 2
+        },
+        "previous": {
+          "date": "2026-11-12",
+          "prompts": 6,
+          "hits": 1
+        },
+        "gained": [
+          "best mileage tracker for freelancers"
+        ],
+        "lost": [],
+        "competitors": [
+          {
+            "host": "rival-one.example",
+            "answers": 4
+          },
+          {
+            "host": "review-site.example",
+            "answers": 3
+          },
+          {
+            "host": "forum.example",
+            "answers": 2
+          }
+        ]
+      },
+      {
+        "engine": "perplexity",
+        "collectors": [
+          "agent"
+        ],
+        "models": [],
+        "latest": {
+          "date": "2026-11-14",
+          "prompts": 6,
+          "hits": 3
+        },
+        "previous": {
+          "date": "2026-11-12",
+          "prompts": 6,
+          "hits": 3
+        },
+        "gained": [],
+        "lost": [
+          "mileage tracker vs spreadsheet"
+        ],
+        "competitors": [
+          {
+            "host": "rival-one.example",
+            "answers": 5
+          },
+          {
+            "host": "rival-two.example",
+            "answers": 3
+          }
+        ]
+      },
+      {
+        "engine": "google_ai_mode",
+        "collectors": [
+          "provider"
+        ],
+        "models": [],
+        "latest": {
+          "date": "2026-11-14",
+          "prompts": 6,
+          "hits": 1
+        },
+        "previous": null,
+        "gained": [],
+        "lost": [],
+        "competitors": [
+          {
+            "host": "review-site.example",
+            "answers": 4
+          }
+        ]
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "text": "best mileage tracker for freelancers",
+        "intent": "choose",
+        "origin": "generated",
+        "brand": false,
+        "query": "mileage tracker freelancer",
+        "demand": 1840,
+        "result": {
+          "chatgpt": "cited",
+          "perplexity": "recommended",
+          "google_ai_mode": "absent"
+        }
+      },
+      {
+        "id": "p2",
+        "text": "mileage tracker vs spreadsheet",
+        "intent": "compare",
+        "origin": "generated",
+        "brand": false,
+        "query": "mileage log spreadsheet",
+        "demand": 960,
+        "result": {
+          "chatgpt": "absent",
+          "perplexity": "absent",
+          "google_ai_mode": "absent"
+        }
+      },
+      {
+        "id": "p3",
+        "text": "alternatives to rival-one",
+        "intent": "alternatives",
+        "origin": "generated",
+        "brand": false,
+        "query": null,
+        "demand": null,
+        "result": {
+          "chatgpt": "mentioned",
+          "perplexity": "mentioned",
+          "google_ai_mode": "signed_out"
+        }
+      },
+      {
+        "id": "p4",
+        "text": "how do I log business miles for taxes",
+        "intent": "how",
+        "origin": "observed",
+        "brand": false,
+        "query": "how do i log business miles for taxes",
+        "demand": 2410,
+        "result": {
+          "chatgpt": "absent",
+          "perplexity": "cited",
+          "google_ai_mode": "cited"
+        }
+      },
+      {
+        "id": "p5",
+        "text": "is the app worth it",
+        "intent": "brand",
+        "origin": "generated",
+        "brand": true,
+        "query": null,
+        "demand": null,
+        "result": {
+          "chatgpt": "recommended",
+          "perplexity": "recommended",
+          "google_ai_mode": "mentioned"
+        }
+      },
+      {
+        "id": "p6",
+        "text": "best automatic mileage tracking app",
+        "intent": "choose",
+        "origin": "observed",
+        "brand": false,
+        "query": "automatic mileage tracking app",
+        "demand": 3120,
+        "result": {
+          "chatgpt": "absent",
+          "perplexity": "absent",
+          "google_ai_mode": "absent"
+        }
+      }
+    ],
+    "cited_pages": [
+      {
+        "path": "/guides/business-mileage-log",
+        "cited": "2026-11-03",
+        "cited_answers": 9,
+        "oai_search_bot": "2026-10-28",
+        "chatgpt_user": "2026-11-03",
+        "bing": "2026-10-30"
+      },
+      {
+        "path": "/pricing",
+        "cited": "2026-11-08",
+        "cited_answers": 3,
+        "oai_search_bot": null,
+        "chatgpt_user": null,
+        "bing": "2026-10-12"
+      }
+    ]
+  }
+]

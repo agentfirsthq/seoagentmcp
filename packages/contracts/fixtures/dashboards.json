@@ -1,0 +1,248 @@
+[
+  {
+    "id": "trailgear-weekly",
+    "title": "TrailGear weekly",
+    "site": "trailgear.example",
+    "created_by": "ag_claude_code",
+    "prompt": "Build me a weekly view for TrailGear: the four numbers, what is dropping, what we shipped and whether it helped.",
+    "widgets": [
+      {
+        "type": "metric",
+        "title": "Clicks",
+        "span": 3,
+        "measure": "clicks"
+      },
+      {
+        "type": "metric",
+        "title": "Impressions",
+        "span": 3,
+        "measure": "impressions"
+      },
+      {
+        "type": "metric",
+        "title": "Avg position",
+        "span": 3,
+        "measure": "position"
+      },
+      {
+        "type": "metric",
+        "title": "Open tasks",
+        "span": 3,
+        "measure": "tasks"
+      },
+      {
+        "type": "trend",
+        "title": "Clicks vs impressions",
+        "span": 8,
+        "metrics": [
+          "clicks",
+          "impressions"
+        ],
+        "days": 28
+      },
+      {
+        "type": "outcomes",
+        "title": "Did our changes help",
+        "span": 4
+      },
+      {
+        "type": "table",
+        "title": "Dropping queries",
+        "span": 6,
+        "object": "queries",
+        "view": "dropping",
+        "limit": 8
+      },
+      {
+        "type": "table",
+        "title": "Top pages",
+        "span": 6,
+        "object": "pages",
+        "view": "top",
+        "limit": 8
+      },
+      {
+        "type": "changes",
+        "title": "What we shipped",
+        "span": 12,
+        "limit": 8
+      }
+    ],
+    "created_at": "2026-11-09T09:14:00.000Z",
+    "updated_at": "2026-11-16T08:02:00.000Z"
+  },
+  {
+    "id": "all-sites-monday",
+    "title": "All sites · Monday check",
+    "site": null,
+    "created_by": "ag_claude_code",
+    "prompt": "Every Monday: how all my sites did against the week before, and what is waiting for me.",
+    "widgets": [
+      {
+        "type": "metric",
+        "title": "Clicks",
+        "span": 3,
+        "measure": "clicks"
+      },
+      {
+        "type": "metric",
+        "title": "Impressions",
+        "span": 3,
+        "measure": "impressions"
+      },
+      {
+        "type": "metric",
+        "title": "CTR",
+        "span": 3,
+        "measure": "ctr"
+      },
+      {
+        "type": "metric",
+        "title": "Open tasks",
+        "span": 3,
+        "measure": "tasks"
+      },
+      {
+        "type": "trend",
+        "title": "Clicks, all sites",
+        "span": 12,
+        "metrics": [
+          "clicks"
+        ],
+        "days": 28
+      },
+      {
+        "type": "sites",
+        "title": "Clicks by site",
+        "span": 8,
+        "limit": 10
+      },
+      {
+        "type": "tasks",
+        "title": "Waits for you",
+        "span": 4,
+        "limit": 6
+      }
+    ],
+    "created_at": "2026-10-05T07:30:00.000Z",
+    "updated_at": "2026-11-17T07:02:00.000Z"
+  },
+  {
+    "id": "bakery-notes-recovery",
+    "title": "Bakery Notes recovery",
+    "site": "bakery-notes.example",
+    "created_by": "ag_codex",
+    "prompt": "Is Bakery Notes recovering after the November core update? Show what is dropping and which queries sit on page 2.",
+    "widgets": [
+      {
+        "type": "metric",
+        "title": "Clicks",
+        "span": 6,
+        "measure": "clicks"
+      },
+      {
+        "type": "metric",
+        "title": "Avg position",
+        "span": 6,
+        "measure": "position"
+      },
+      {
+        "type": "trend",
+        "title": "Clicks per day",
+        "span": 12,
+        "metrics": [
+          "clicks"
+        ],
+        "days": 90
+      },
+      {
+        "type": "table",
+        "title": "Dropping recipes",
+        "span": 6,
+        "object": "pages",
+        "view": "dropping",
+        "limit": 8
+      },
+      {
+        "type": "table",
+        "title": "Page 2 queries",
+        "span": 6,
+        "object": "queries",
+        "view": "page2",
+        "limit": 8
+      }
+    ],
+    "created_at": "2026-11-12T10:20:00.000Z",
+    "updated_at": "2026-11-18T09:41:00.000Z"
+  },
+  {
+    "id": "fleetbook-growth",
+    "title": "Fleetbook growth",
+    "site": "fleetbook.example",
+    "created_by": "ag_cursor",
+    "prompt": "Which Fleetbook pages are growing and which queries sit on page 2 where a push would pay off?",
+    "widgets": [
+      {
+        "type": "metric",
+        "title": "Clicks",
+        "span": 6,
+        "measure": "clicks"
+      },
+      {
+        "type": "metric",
+        "title": "CTR",
+        "span": 6,
+        "measure": "ctr"
+      },
+      {
+        "type": "trend",
+        "title": "Clicks per day",
+        "span": 12,
+        "metrics": [
+          "clicks"
+        ],
+        "days": 28
+      },
+      {
+        "type": "table",
+        "title": "Growing pages",
+        "span": 6,
+        "object": "pages",
+        "view": "growing",
+        "limit": 8
+      },
+      {
+        "type": "table",
+        "title": "Page 2 queries",
+        "span": 6,
+        "object": "queries",
+        "view": "page2",
+        "limit": 8
+      }
+    ],
+    "created_at": "2026-11-03T13:05:00.000Z",
+    "updated_at": "2026-11-18T12:48:00.000Z"
+  },
+  {
+    "id": "change-verdicts",
+    "title": "Change verdicts",
+    "site": null,
+    "created_by": "ag_claude_code",
+    "prompt": null,
+    "widgets": [
+      {
+        "type": "outcomes",
+        "title": "Verdicts",
+        "span": 4
+      },
+      {
+        "type": "changes",
+        "title": "Latest changes",
+        "span": 8,
+        "limit": 8
+      }
+    ],
+    "created_at": "2026-10-12T08:00:00.000Z",
+    "updated_at": "2026-11-12T08:00:00.000Z"
+  }
+]

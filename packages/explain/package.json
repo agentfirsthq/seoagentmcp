@@ -1,0 +1,22 @@
+{
+  "name": "@seoagentmcp/explain",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@seoagentmcp/contracts": "workspace:*",
+    "@seoagentmcp/core": "workspace:*",
+    "@seoagentmcp/db": "workspace:*",
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.11"
+  }
+}

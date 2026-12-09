@@ -1,0 +1,1347 @@
+[
+  {
+    "id": "T-2",
+    "site": "trailgear.example",
+    "title": "Shortened the backpacks collection title to “Backpacks | TrailGear”",
+    "why": "Clicks −37% vs expected, z -2.48. The change is still live.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Shortened the backpacks collection title to “Backpacks | TrailGear”"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-02"
+      },
+      {
+        "label": "Pages",
+        "value": "/collections/backpacks"
+      }
+    ],
+    "evidence": [],
+    "change_id": "dc24d673-fac7-561d-ac15-c69687a87b65",
+    "outcome": "hurt",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-02T07:00:00.000Z",
+        "text": "Shipped to /collections/backpacks."
+      },
+      {
+        "who": "system",
+        "at": "2026-10-17T06:00:00.000Z",
+        "text": "Verdict: hurt. Clicks −37% against expected."
+      }
+    ],
+    "created_at": "2026-10-02T07:00:00.000Z",
+    "updated_at": "2026-10-17T06:00:00.000Z"
+  },
+  {
+    "id": "T-3",
+    "site": "bakery-notes.example",
+    "title": "Moved the recipe card above the story on the no-knead bread post",
+    "why": "Clicks +19% vs expected, z 2.84. The change is still live.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Moved the recipe card above the story on the no-knead bread post"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-17"
+      },
+      {
+        "label": "Pages",
+        "value": "/recipes/no-knead-sourdough-bread"
+      }
+    ],
+    "evidence": [],
+    "change_id": "7759fb53-499f-5491-a29e-cc3fe5dc2ad5",
+    "outcome": "helped",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-17T07:00:00.000Z",
+        "text": "Shipped to /recipes/no-knead-sourdough-bread."
+      },
+      {
+        "who": "system",
+        "at": "2026-11-01T06:00:00.000Z",
+        "text": "Verdict: helped. Clicks +19% against expected."
+      }
+    ],
+    "created_at": "2026-10-17T07:00:00.000Z",
+    "updated_at": "2026-11-01T06:00:00.000Z"
+  },
+  {
+    "id": "T-4",
+    "site": "cityrunners.example",
+    "title": "Added the 2027 race calendar to the home page",
+    "why": "Not enough signal: 11 clicks before, 19 after, z 0.58.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Added the 2027 race calendar to the home page"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-14"
+      },
+      {
+        "label": "Pages",
+        "value": "/"
+      }
+    ],
+    "evidence": [],
+    "change_id": "533beb85-d9f9-5cff-958f-218578c9f897",
+    "outcome": "inconclusive",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-14T07:00:00.000Z",
+        "text": "Shipped to /."
+      },
+      {
+        "who": "system",
+        "at": "2026-10-29T06:00:00.000Z",
+        "text": "Verdict: inconclusive. Clicks +14% against expected."
+      }
+    ],
+    "created_at": "2026-10-14T07:00:00.000Z",
+    "updated_at": "2026-10-29T06:00:00.000Z"
+  },
+  {
+    "id": "T-5",
+    "site": "trailgear.example",
+    "title": "Added FAQ schema to the tents collection",
+    "why": "Not enough signal: 21 clicks before, 19 after, z -0.73.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Added FAQ schema to the tents collection"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-12"
+      },
+      {
+        "label": "Pages",
+        "value": "/collections/tents"
+      }
+    ],
+    "evidence": [],
+    "change_id": "ff57b866-7f30-5f2e-ab3a-f302b053d341",
+    "outcome": "inconclusive",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-12T07:00:00.000Z",
+        "text": "Shipped to /collections/tents."
+      },
+      {
+        "who": "system",
+        "at": "2026-10-27T06:00:00.000Z",
+        "text": "Verdict: inconclusive. Clicks −15% against expected."
+      }
+    ],
+    "created_at": "2026-10-12T07:00:00.000Z",
+    "updated_at": "2026-10-27T06:00:00.000Z"
+  },
+  {
+    "id": "T-6",
+    "site": "trailgear.example",
+    "title": "Rewrote the trekking pole length title: “Trekking Pole Length: Chart by Height”",
+    "why": "CTR +25% vs expected, z 8.98. The change is still live.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Rewrote the trekking pole length title: “Trekking Pole Length: Chart by Height”"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-19"
+      },
+      {
+        "label": "Pages",
+        "value": "/guides/trekking-pole-length"
+      }
+    ],
+    "evidence": [],
+    "change_id": "2b55fa41-78dd-547d-ab59-7d33a7b05602",
+    "outcome": "helped",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-19T07:00:00.000Z",
+        "text": "Shipped to /guides/trekking-pole-length."
+      },
+      {
+        "who": "system",
+        "at": "2026-11-03T06:00:00.000Z",
+        "text": "Verdict: helped. CTR +25% against expected."
+      }
+    ],
+    "created_at": "2026-10-19T07:00:00.000Z",
+    "updated_at": "2026-11-03T06:00:00.000Z"
+  },
+  {
+    "id": "T-7",
+    "site": "trailgear.example",
+    "title": "Added a size chart and fit table to the boot guide",
+    "why": "Clicks +22% vs expected, z 3.58. The change is still live.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Added a size chart and fit table to the boot guide"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-08"
+      },
+      {
+        "label": "Pages",
+        "value": "/guides/how-to-choose-hiking-boots"
+      }
+    ],
+    "evidence": [],
+    "change_id": "56858178-8864-50e8-aedd-35938b295938",
+    "outcome": "helped",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-08T07:00:00.000Z",
+        "text": "Shipped to /guides/how-to-choose-hiking-boots."
+      },
+      {
+        "who": "system",
+        "at": "2026-10-23T06:00:00.000Z",
+        "text": "Verdict: helped. Clicks +22% against expected."
+      }
+    ],
+    "created_at": "2026-10-08T07:00:00.000Z",
+    "updated_at": "2026-10-23T06:00:00.000Z"
+  },
+  {
+    "id": "T-8",
+    "site": "bakery-notes.example",
+    "title": "Rewrote the meta description of the cinnamon rolls post",
+    "why": "No clear effect: clicks +9% vs expected, z 0.87.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Rewrote the meta description of the cinnamon rolls post"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-13"
+      },
+      {
+        "label": "Pages",
+        "value": "/recipes/overnight-cinnamon-rolls"
+      }
+    ],
+    "evidence": [],
+    "change_id": "a52dead9-903d-59a1-ab06-e92b870cddda",
+    "outcome": "no_effect",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-13T07:00:00.000Z",
+        "text": "Shipped to /recipes/overnight-cinnamon-rolls."
+      },
+      {
+        "who": "system",
+        "at": "2026-10-28T06:00:00.000Z",
+        "text": "Verdict: no effect. Clicks +9% against expected."
+      }
+    ],
+    "created_at": "2026-10-13T07:00:00.000Z",
+    "updated_at": "2026-10-28T06:00:00.000Z"
+  },
+  {
+    "id": "T-9",
+    "site": "trailgear.example",
+    "title": "Added a comparison table of 6 tents to the beginner tents guide",
+    "why": "Not enough signal: 49 clicks before, 54 after, z 1.02.",
+    "status": "done",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": "ag_cursor",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Added a comparison table of 6 tents to the beginner tents guide"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-11-03"
+      },
+      {
+        "label": "Pages",
+        "value": "/guides/best-tents-for-beginners"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_evaedoto6hsjb",
+        "kind": "rows",
+        "label": "Page /guides/best-tents-for-beginners, 28 days"
+      }
+    ],
+    "change_id": "2d7d5b68-b49b-5412-8c93-53e28c88ff4c",
+    "outcome": "inconclusive",
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-10-30T07:00:00.000Z",
+        "text": "Found on page 2 with steady impressions."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-02T09:12:00.000Z",
+        "text": "Handed to Cursor."
+      },
+      {
+        "who": "ag_cursor",
+        "at": "2026-11-02T09:20:00.000Z",
+        "text": "Read 2 evidence items. Drafting a comparison table of 6 tents."
+      },
+      {
+        "who": "ag_cursor",
+        "at": "2026-11-03T13:40:00.000Z",
+        "text": "Shipped c0d52f8 to /guides/best-tents-for-beginners."
+      },
+      {
+        "who": "system",
+        "at": "2026-11-18T06:00:00.000Z",
+        "text": "Verdict: inconclusive. Clicks +15% against expected."
+      }
+    ],
+    "created_at": "2026-10-30T07:00:00.000Z",
+    "updated_at": "2026-11-18T06:00:00.000Z"
+  },
+  {
+    "id": "T-10",
+    "site": "fleetbook.example",
+    "title": "Added a plan comparison table to the pricing page",
+    "why": "Clicks +39% vs expected, z 2.78. The change is still live.",
+    "status": "done",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Added a plan comparison table to the pricing page"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-10-21"
+      },
+      {
+        "label": "Pages",
+        "value": "/pricing"
+      }
+    ],
+    "evidence": [],
+    "change_id": "cc4acf09-ec2a-516a-b924-aa4a6b9c5107",
+    "outcome": "helped",
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-10-21T07:00:00.000Z",
+        "text": "Shipped to /pricing."
+      },
+      {
+        "who": "system",
+        "at": "2026-11-05T06:00:00.000Z",
+        "text": "Verdict: helped. Clicks +39% against expected."
+      }
+    ],
+    "created_at": "2026-10-21T07:00:00.000Z",
+    "updated_at": "2026-11-05T06:00:00.000Z"
+  },
+  {
+    "id": "T-12",
+    "site": "trailgear.example",
+    "title": "“hiking boots for wide feet” to page 1",
+    "why": "Position 8.6, 2,081 impressions in 28 days. One step from page 1. CTR 1.0%; with a snippet that wins a top-3 spot it adds about 52 clicks a week.",
+    "status": "new",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "Query",
+        "value": "hiking boots for wide feet"
+      },
+      {
+        "label": "Page",
+        "value": "/guides/how-to-choose-hiking-boots"
+      },
+      {
+        "label": "Position",
+        "value": "8.6"
+      },
+      {
+        "label": "CTR",
+        "value": "1.0%"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_nsq4w3fidtm5l",
+        "kind": "rows",
+        "label": "Query “hiking boots for wide feet”, 28 days"
+      },
+      {
+        "id": "ev_series_fx4heesiyt44c",
+        "kind": "series",
+        "label": "Position, 90 days"
+      },
+      {
+        "id": "ev_change_rop6azyq7dtnd",
+        "kind": "change",
+        "label": "Change 2026-10-08: Added a size chart and fit table to the boot guide"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-17T07:00:00.000Z",
+        "text": "Found on page 2 with steady impressions."
+      },
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-19T16:10:00.000Z",
+        "text": "Checked the results for “hiking boots for wide feet”: 7 of 10 titles say “wide”, ours does not."
+      },
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-19T16:12:00.000Z",
+        "text": "Proposed a “Wide fit” section under the size chart and “wide feet” in the H1. Waiting for you to hand it over."
+      }
+    ],
+    "created_at": "2026-11-17T07:00:00.000Z",
+    "updated_at": "2026-11-19T16:12:00.000Z"
+  },
+  {
+    "id": "T-14",
+    "site": "trailgear.example",
+    "title": "Create /guides/how-to-break-in-hiking-boots",
+    "why": "3 queries, 4,500 searches a month (keyword_metrics), no impressions yet and no page about them.",
+    "status": "new",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "New page",
+        "value": "/guides/how-to-break-in-hiking-boots"
+      },
+      {
+        "label": "Lands on",
+        "value": "/guides/how-to-choose-hiking-boots"
+      },
+      {
+        "label": "Queries",
+        "value": "how to break in hiking boots (2,900/mo); break in hiking boots fast (880/mo); how long to break in hiking boots (720/mo)"
+      },
+      {
+        "label": "Searches a month",
+        "value": "4,500"
+      },
+      {
+        "label": "Demand source",
+        "value": "market"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_uulbg4tuducon",
+        "kind": "rows",
+        "label": "Page /guides/how-to-choose-hiking-boots, 28 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-18T07:00:00.000Z",
+        "text": "Found in the site data."
+      }
+    ],
+    "created_at": "2026-11-18T07:00:00.000Z",
+    "updated_at": "2026-11-18T07:00:00.000Z"
+  },
+  {
+    "id": "T-15",
+    "site": "bakery-notes.example",
+    "title": "Pick one page for \"cinnamon rolls recipe\"",
+    "why": "2 pages take turns ranking for \"cinnamon rolls recipe\": the leading page changed 5 times in 28 days, so Google splits the clicks. Merge them, or make one the clear target with internal links and a canonical.",
+    "status": "new",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "Query",
+        "value": "cinnamon rolls recipe"
+      },
+      {
+        "label": "Pages",
+        "value": "/recipes/overnight-cinnamon-rolls (858 impr.), /recipes/soft-cinnamon-rolls (532 impr.)"
+      },
+      {
+        "label": "Impressions, 28 days",
+        "value": "1,390"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_tzwhkrbmpa5ln",
+        "kind": "rows",
+        "label": "Page /recipes/overnight-cinnamon-rolls, 28 days"
+      },
+      {
+        "id": "ev_rows_tqcejojif7dae",
+        "kind": "rows",
+        "label": "Page /recipes/soft-cinnamon-rolls, 28 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-18T07:00:00.000Z",
+        "text": "Found in the site data."
+      }
+    ],
+    "created_at": "2026-11-18T07:00:00.000Z",
+    "updated_at": "2026-11-18T07:00:00.000Z"
+  },
+  {
+    "id": "T-16",
+    "site": "bakery-notes.example",
+    "title": "Rewrite the title and description of /recipes/chocolate-chip-cookies-brown-butter",
+    "why": "Position 9.4, CTR 1.7% against 1.9% expected there. A snippet that earns it adds about 2 clicks a week.",
+    "status": "new",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "Page",
+        "value": "/recipes/chocolate-chip-cookies-brown-butter"
+      },
+      {
+        "label": "Clicks, 28 days",
+        "value": "108"
+      },
+      {
+        "label": "Position",
+        "value": "9.4"
+      },
+      {
+        "label": "CTR",
+        "value": "1.7%"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_hlt5od4acdeja",
+        "kind": "rows",
+        "label": "Page /recipes/chocolate-chip-cookies-brown-butter, 28 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-17T07:00:00.000Z",
+        "text": "Found in the site data."
+      }
+    ],
+    "created_at": "2026-11-17T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-18",
+    "site": "trailgear.example",
+    "title": "Approve $0.39 of keyword research",
+    "why": "keyword_metrics on 150 keywords would cost about $0.39, over the $0.25 per-call limit. Nothing was spent.",
+    "status": "new",
+    "kind": "spend",
+    "created_by": "ag_claude_code",
+    "assignee": null,
+    "action": "Review and approve",
+    "facts": [
+      {
+        "label": "Tool",
+        "value": "keyword_metrics"
+      },
+      {
+        "label": "Keywords",
+        "value": "150"
+      },
+      {
+        "label": "Estimate",
+        "value": "$0.39"
+      },
+      {
+        "label": "Per-call limit",
+        "value": "$0.25"
+      }
+    ],
+    "evidence": [],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-19T16:12:00.000Z",
+        "text": "Asked for keyword_metrics on 150 boot and daypack keywords: estimate $0.39, held for approval."
+      },
+      {
+        "who": "system",
+        "at": "2026-11-19T16:12:00.000Z",
+        "text": "Held: over the per-call limit of $0.25."
+      }
+    ],
+    "created_at": "2026-11-19T16:12:00.000Z",
+    "updated_at": "2026-11-19T16:12:00.000Z"
+  },
+  {
+    "id": "T-19",
+    "site": "trailgear.example",
+    "title": "Link to /guides/ultralight-backpacking-gear-list from 3 pages",
+    "why": "/guides/ultralight-backpacking-gear-list is live and no page links to it yet. These pages get impressions for its queries; a link from each helps Google find the new page and see what it is about.",
+    "status": "agent",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": "ag_cursor",
+    "action": null,
+    "facts": [
+      {
+        "label": "New page",
+        "value": "/guides/ultralight-backpacking-gear-list"
+      },
+      {
+        "label": "Donors",
+        "value": "/guides/how-to-pack-a-backpack, /collections/backpacks, /guides/winter-camping-checklist"
+      },
+      {
+        "label": "Links needed",
+        "value": "3"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_biqnjszbqsuze",
+        "kind": "rows",
+        "label": "Page /guides/ultralight-backpacking-gear-list, 28 days"
+      },
+      {
+        "id": "ev_rows_ioc5kscmresrn",
+        "kind": "rows",
+        "label": "Page /guides/how-to-pack-a-backpack, 28 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-16T07:00:00.000Z",
+        "text": "Found in the site data."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-19T09:12:00.000Z",
+        "text": "Handed to Cursor."
+      },
+      {
+        "who": "ag_cursor",
+        "at": "2026-11-20T06:50:00.000Z",
+        "text": "Read 2 evidence items. Opening the three donor pages to add links."
+      }
+    ],
+    "created_at": "2026-11-16T07:00:00.000Z",
+    "updated_at": "2026-11-20T06:50:00.000Z"
+  },
+  {
+    "id": "T-21",
+    "site": "trailgear.example",
+    "title": "Lift /guides/camping-stove-guide to page 1",
+    "why": "Position 14.0, 1,640 impressions in 28 days. At position 3 it gets about 33 more clicks a week.",
+    "status": "agent",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": "ag_claude_code",
+    "action": null,
+    "facts": [
+      {
+        "label": "Page",
+        "value": "/guides/camping-stove-guide"
+      },
+      {
+        "label": "Clicks, 28 days",
+        "value": "16"
+      },
+      {
+        "label": "Position",
+        "value": "14.0"
+      },
+      {
+        "label": "Impressions, 28 days",
+        "value": "1,640"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_dfsnqvi23sl6b",
+        "kind": "rows",
+        "label": "Page /guides/camping-stove-guide, 28 days"
+      },
+      {
+        "id": "ev_series_g6ocujfwlhwjk",
+        "kind": "series",
+        "label": "Position, 90 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-16T07:00:00.000Z",
+        "text": "Found in the site data."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-20T09:12:00.000Z",
+        "text": "Handed to Claude Code."
+      },
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-20T07:05:00.000Z",
+        "text": "Read 2 evidence items. Comparing the page against the top 3 results before editing."
+      }
+    ],
+    "created_at": "2026-11-16T07:00:00.000Z",
+    "updated_at": "2026-11-20T07:05:00.000Z"
+  },
+  {
+    "id": "T-23",
+    "site": "fleetbook.example",
+    "title": "Get /integrations/xero back into Google's index",
+    "why": "URL Inspection on 2026-11-16: Crawled, currently not indexed. 5 clicks in the last 28 days are at stake.",
+    "status": "new",
+    "kind": "index",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "Page",
+        "value": "/integrations/xero"
+      },
+      {
+        "label": "Coverage",
+        "value": "Crawled, currently not indexed"
+      },
+      {
+        "label": "Clicks, 28 days",
+        "value": "5"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_tqfrgfwidit2i",
+        "kind": "rows",
+        "label": "Page /integrations/xero, 28 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-16T07:00:00.000Z",
+        "text": "URL Inspection: crawled, currently not indexed."
+      }
+    ],
+    "created_at": "2026-11-16T07:00:00.000Z",
+    "updated_at": "2026-11-16T07:00:00.000Z"
+  },
+  {
+    "id": "T-24",
+    "site": "trailgear.example",
+    "title": "Put \"hardshell vs rain jacket\" in the title of /guides/waterproof-vs-water-resistant-jackets",
+    "why": "\"hardshell vs rain jacket\" brings 8.0% of the page's impressions and neither its title nor H1 has the query's words, so a title that does should earn about 6 more clicks a week.",
+    "status": "new",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "Query",
+        "value": "hardshell vs rain jacket"
+      },
+      {
+        "label": "Share of impressions",
+        "value": "8.0%"
+      },
+      {
+        "label": "Position",
+        "value": "12.4"
+      },
+      {
+        "label": "Clicks",
+        "value": "6"
+      },
+      {
+        "label": "Current title",
+        "value": "Waterproof vs Water-Resistant Jackets: What the Ratings Mean | TrailGear"
+      },
+      {
+        "label": "Proposed title",
+        "value": "Hardshell vs Rain Jacket vs Water-Resistant: Which to Buy | TrailGear (62 chars, ~540 px)"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_iwp5v74ab3ixa",
+        "kind": "rows",
+        "label": "Query “hardshell vs rain jacket”, 28 days"
+      },
+      {
+        "id": "ev_rows_uqk6ycn6bkcqn",
+        "kind": "rows",
+        "label": "Page /guides/waterproof-vs-water-resistant-jackets, 28 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-18T07:00:00.000Z",
+        "text": "Found in the site data."
+      }
+    ],
+    "created_at": "2026-11-18T07:00:00.000Z",
+    "updated_at": "2026-11-18T07:00:00.000Z"
+  },
+  {
+    "id": "T-25",
+    "site": "trailgear.example",
+    "title": "Revert “Shortened the backpacks collection title to “Backpacks | TrailGear””",
+    "why": "The change on 2026-10-02 hurt clicks: −37% against expected. Undo it or try another version.",
+    "status": "new",
+    "kind": "change",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "Page",
+        "value": "/collections/backpacks"
+      },
+      {
+        "label": "Change",
+        "value": "dc24d673-fac7-561d-ac15-c69687a87b65"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_cjvnp25zburbl",
+        "kind": "rows",
+        "label": "Page /collections/backpacks, 28 days"
+      },
+      {
+        "id": "ev_change_3wt3gdabcrxac",
+        "kind": "change",
+        "label": "Change 2026-10-02: Shortened the backpacks collection title to “Backpacks | TrailGear”"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-10-17T07:00:00.000Z",
+        "text": "Verdict hurt: the change is still live."
+      }
+    ],
+    "created_at": "2026-10-17T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-26",
+    "site": "trailgear.example",
+    "title": "Win back clicks on /guides/best-hiking-socks",
+    "why": "Clicks −42% against the previous 28 days. About 4 clicks a week lost.",
+    "status": "new",
+    "kind": "drop",
+    "created_by": "system",
+    "assignee": null,
+    "action": "Hand to agent",
+    "facts": [
+      {
+        "label": "Page",
+        "value": "/guides/best-hiking-socks"
+      },
+      {
+        "label": "Clicks, 28 days",
+        "value": "20"
+      },
+      {
+        "label": "Position",
+        "value": "11.0"
+      },
+      {
+        "label": "Clicks, previous 28 days",
+        "value": "34"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_6o6giqmaldlen",
+        "kind": "rows",
+        "label": "Page /guides/best-hiking-socks, 28 days"
+      },
+      {
+        "id": "ev_series_37ghwgonk74yl",
+        "kind": "series",
+        "label": "Position, 90 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-17T07:00:00.000Z",
+        "text": "Clicks fell below 70% of the previous window."
+      }
+    ],
+    "created_at": "2026-11-17T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-28",
+    "site": "bakery-notes.example",
+    "title": "Win back clicks on /recipes/banana-bread-moist",
+    "why": "Clicks −26% against the previous 28 days. About 18 clicks a week lost.",
+    "status": "agent",
+    "kind": "drop",
+    "created_by": "system",
+    "assignee": "ag_codex",
+    "action": null,
+    "facts": [
+      {
+        "label": "Page",
+        "value": "/recipes/banana-bread-moist"
+      },
+      {
+        "label": "Clicks, 28 days",
+        "value": "208"
+      },
+      {
+        "label": "Position",
+        "value": "6.8"
+      },
+      {
+        "label": "Clicks, previous 28 days",
+        "value": "281"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_flzlimbi3ed4c",
+        "kind": "rows",
+        "label": "Page /recipes/banana-bread-moist, 28 days"
+      },
+      {
+        "id": "ev_series_u7v474iqmju7b",
+        "kind": "series",
+        "label": "Position, 90 days"
+      }
+    ],
+    "change_id": null,
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-17T07:00:00.000Z",
+        "text": "Clicks fell below 70% of the previous window."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-20T09:12:00.000Z",
+        "text": "Handed to Codex."
+      },
+      {
+        "who": "ag_codex",
+        "at": "2026-11-20T06:45:00.000Z",
+        "text": "Read 2 evidence items. “banana bread recipe” slipped from 6.4 to 10.7 after Nov 10; comparing with the pages that moved up."
+      }
+    ],
+    "created_at": "2026-11-17T07:00:00.000Z",
+    "updated_at": "2026-11-20T06:45:00.000Z"
+  },
+  {
+    "id": "T-30",
+    "site": "trailgear.example",
+    "title": "Rewrote the daypack guide title around “best daypack for hiking”",
+    "why": "Clicks +4% vs expected so far, day 11 of 14.",
+    "status": "measuring",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Rewrote the daypack guide title around “best daypack for hiking”"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-11-06"
+      },
+      {
+        "label": "Pages",
+        "value": "/guides/best-daypack-for-hiking"
+      }
+    ],
+    "evidence": [],
+    "change_id": "2390b793-d1f3-52a1-8e1b-8d047c71d92f",
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-11-06T07:00:00.000Z",
+        "text": "Shipped to /guides/best-daypack-for-hiking."
+      }
+    ],
+    "created_at": "2026-11-06T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-31",
+    "site": "trailgear.example",
+    "title": "New intro and H1 on the boot guide: fit first, waterproofing second",
+    "why": "Clicks +10% vs expected so far, day 5 of 14.",
+    "status": "measuring",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": "ag_claude_code",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "New intro and H1 on the boot guide: fit first, waterproofing second"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-11-12"
+      },
+      {
+        "label": "Pages",
+        "value": "/guides/how-to-choose-hiking-boots"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_uulbg4tuducon",
+        "kind": "rows",
+        "label": "Page /guides/how-to-choose-hiking-boots, 28 days"
+      }
+    ],
+    "change_id": "b3e4d26c-4533-5d79-9427-95a22c7eca83",
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-09T07:00:00.000Z",
+        "text": "Found on page 2 with steady impressions."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-12T09:12:00.000Z",
+        "text": "Handed to Claude Code."
+      },
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-12T13:05:00.000Z",
+        "text": "Read 3 evidence items. Rewriting the intro and H1 to lead with fit."
+      },
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-12T13:40:00.000Z",
+        "text": "Shipped 7be2d10 to /guides/how-to-choose-hiking-boots."
+      }
+    ],
+    "created_at": "2026-11-09T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-32",
+    "site": "bakery-notes.example",
+    "title": "Added internal links from 5 bread recipes to the sourdough guide",
+    "why": "Clicks +1% vs expected so far, day 3 of 14.",
+    "status": "measuring",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": "ag_codex",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Added internal links from 5 bread recipes to the sourdough guide"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-11-14"
+      },
+      {
+        "label": "Pages",
+        "value": "/recipes/no-knead-sourdough-bread"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_dvsvc2dryng5m",
+        "kind": "rows",
+        "label": "Page /recipes/no-knead-sourdough-bread, 28 days"
+      }
+    ],
+    "change_id": "58c2847a-e000-52dd-9ff1-c7c3c0d492e9",
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-11T07:00:00.000Z",
+        "text": "Clicks fell below 70% of the previous window."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-14T09:12:00.000Z",
+        "text": "Handed to Codex."
+      },
+      {
+        "who": "ag_codex",
+        "at": "2026-11-14T10:02:00.000Z",
+        "text": "Read 2 evidence items. Adding contextual links from the other bread recipes."
+      },
+      {
+        "who": "ag_codex",
+        "at": "2026-11-14T13:40:00.000Z",
+        "text": "Shipped f3a77b1 to /recipes/no-knead-sourdough-bread."
+      }
+    ],
+    "created_at": "2026-11-11T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-33",
+    "site": "fleetbook.example",
+    "title": "New homepage hero: “Service schedules for fleets of 5 to 50 vehicles”",
+    "why": "Clicks +10% vs expected so far, day 7 of 14.",
+    "status": "measuring",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": "ag_cursor",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "New homepage hero: “Service schedules for fleets of 5 to 50 vehicles”"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-11-10"
+      },
+      {
+        "label": "Pages",
+        "value": "/"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_j7avm25ju5lxn",
+        "kind": "rows",
+        "label": "Page /, 28 days"
+      }
+    ],
+    "change_id": "5fb31a91-4704-50bb-9e46-e1eb1f408054",
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-06T07:00:00.000Z",
+        "text": "Found in the site data."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-10T09:12:00.000Z",
+        "text": "Handed to Cursor."
+      },
+      {
+        "who": "ag_cursor",
+        "at": "2026-11-10T11:48:00.000Z",
+        "text": "Read 2 evidence items. Rewriting the hero around fleet size."
+      },
+      {
+        "who": "ag_cursor",
+        "at": "2026-11-10T13:40:00.000Z",
+        "text": "Shipped b82d4e3 to /."
+      }
+    ],
+    "created_at": "2026-11-06T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-35",
+    "site": "bakery-notes.example",
+    "title": "Recipe structured data (cook time, yield, ratings) on 12 posts",
+    "why": "Clicks −6% vs expected so far, day 8 of 14.",
+    "status": "measuring",
+    "kind": "change",
+    "created_by": "me",
+    "assignee": "me",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Recipe structured data (cook time, yield, ratings) on 12 posts"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-11-09"
+      },
+      {
+        "label": "Pages",
+        "value": "/recipes/banana-bread-moist, /recipes/focaccia-with-rosemary"
+      }
+    ],
+    "evidence": [],
+    "change_id": "19ce3746-aa90-596d-b0b0-b6bee2bc9bb3",
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "me",
+        "at": "2026-11-09T07:00:00.000Z",
+        "text": "Shipped to /recipes/banana-bread-moist."
+      }
+    ],
+    "created_at": "2026-11-09T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  },
+  {
+    "id": "T-36",
+    "site": "trailgear.example",
+    "title": "Linked the hiking boots collection from 6 guides",
+    "why": "Clicks +4% vs expected so far, day 2 of 14.",
+    "status": "measuring",
+    "kind": "opportunity",
+    "created_by": "system",
+    "assignee": "ag_claude_code",
+    "action": null,
+    "facts": [
+      {
+        "label": "Change",
+        "value": "Linked the hiking boots collection from 6 guides"
+      },
+      {
+        "label": "Shipped",
+        "value": "2026-11-15"
+      },
+      {
+        "label": "Pages",
+        "value": "/collections/hiking-boots"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev_rows_v55odsba5ay7p",
+        "kind": "rows",
+        "label": "Page /collections/hiking-boots, 28 days"
+      }
+    ],
+    "change_id": "df88aec1-f045-5ba7-9835-17dc0a10356c",
+    "outcome": null,
+    "timeline": [
+      {
+        "who": "system",
+        "at": "2026-11-13T07:00:00.000Z",
+        "text": "Found in the site data."
+      },
+      {
+        "who": "me",
+        "at": "2026-11-15T09:12:00.000Z",
+        "text": "Handed to Claude Code."
+      },
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-15T13:10:00.000Z",
+        "text": "Read 2 evidence items. Adding links from 6 guides to the collection."
+      },
+      {
+        "who": "ag_claude_code",
+        "at": "2026-11-15T13:40:00.000Z",
+        "text": "Shipped a41c9e7 to /collections/hiking-boots."
+      }
+    ],
+    "created_at": "2026-11-13T07:00:00.000Z",
+    "updated_at": "2026-11-17T07:00:00.000Z"
+  }
+]

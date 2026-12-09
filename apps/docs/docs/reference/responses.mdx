@@ -1,0 +1,68 @@
+---
+title: Responses and errors
+description: The response envelope every seoagentmcp tool returns, data_status values and error codes.
+sidebar_position: 2
+---
+
+# Responses and errors
+
+Every tool returns the same envelope:
+
+```json
+{
+  "site": "trailgear.example",
+  "summary": "Clicks 4,210 in the last 28 days, up 12% on the 28 before.",
+  "data": { },
+  "evidence": [{ "id": "ev_3k9…" }],
+  "next_actions": [
+    { "tool": "list_opportunities", "args": { "site": "trailgear.example" }, "why": "3 open tasks worth ~140 clicks a week" }
+  ],
+  "data_status": "ok",
+  "cursor": "40",
+  "tokens": 612
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `site` | The domain the answer is about |
+| `summary` | One line saying what the data shows. Read it first |
+| `data` | The payload. May be short or empty while a source is backfilling |
+| `evidence` | Ids (`ev_…`) that `get_evidence` expands into daily points or rows. They expire with the conversation |
+| `next_actions` | The next tool to call, its arguments and why |
+| `data_status` | How complete the data is, see below |
+| `cursor` | Present when there are more rows; pass it back to get the next page |
+| `tokens` | Estimated size of the response. Long lists are paged at about 4,000 tokens; use `cursor` for the rest |
+| `cost_usd` | What a paid call spent |
+| `error` | Present on failure, see below |
+
+## data_status
+
+| Value | Meaning |
+|---|---|
+| `ok` | Complete |
+| `partial` | Some sources are missing; `summary` names them |
+| `backfilling` | History is still loading, up to about 2 hours on a new site. Call again later |
+| `stale` | The source has not synced recently; check `whoami` |
+| `no_data` | Nothing to return, also the status of every error |
+
+## Errors
+
+An error keeps the envelope, with `data: null` and `error: { code, message }`.
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `scope_missing` | A write tool on a read-only key | Ask the owner for a read and write key; don't retry |
+| `site_not_found` | The domain is not tracked | Use a domain from `list_sites` |
+| `site_ambiguous` | No `site` and the key reads several | Pass `site`; `candidates` lists them |
+| `forbidden_site` | The key does not cover this site | Use a key scoped to it |
+| `context_locked` | The owner locked that context key | Ask the owner to change it |
+| `source_broken` | The source failed its last sync | Name it to the owner; `whoami` has the last error |
+| `cost_estimate` | A paid tool called without `max_cost` | Show the price, ask, call again with `max_cost` |
+| `held_for_approval` | The cost is above a budget limit | The owner approves it on the task board; `approve_url` links there |
+| `insufficient_balance` | The treg.to balance is too low | The owner tops it up |
+| `conflict` | Another run holds the task | Pick another task |
+| `rate_limited` | The market data provider is throttling paid calls | Wait and retry |
+| `not_configured` | The source or channel has no key | `connect_source` |
+| `not_found`, `evidence_not_found` | The id does not exist or expired | Re-run the call that produced it |
+| `invalid_input`, `unsupported_format` | The arguments do not match the schema | See the [tool reference](./tools.md) |

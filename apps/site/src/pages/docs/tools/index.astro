@@ -1,0 +1,47 @@
+---
+import Closing from '../../../components/Closing.astro';
+import { GROUPS, TOOLS } from '../../../data/tools';
+import Base from '../../../layouts/Base.astro';
+
+const title = `seoagentmcp MCP tools: all ${TOOLS.length} with inputs and prices`;
+const description =
+  'Every tool the seoagentmcp MCP server gives your agent: Search Console reads, opportunities, change logging and verdicts. Inputs, write scope and prices.';
+const ld = [
+  {
+    '@type': 'ItemList',
+    name: title,
+    itemListElement: TOOLS.map((t, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `https://seoagentmcp.com/docs/tools/${t.name}/`,
+      name: t.name,
+    })),
+  },
+];
+---
+<Base title={title} description={description} ld={ld}>
+  <div class="fp-hero">
+    <div class="wrap">
+      <div class="eyebrow">Docs · MCP tools</div>
+      <h1>What can an agent do with seoagentmcp?</h1>
+      <p class="fp-answer"><strong>{TOOLS.length} tools</strong> over your own Search Console, analytics and index data: read the numbers, find what to fix first, log the change and get a verdict at day 14 and 28. Read tools are free. Write tools need the <code>write</code> scope; two market tools are paid per call. The call order is in <a href="/SKILL.md">SKILL.md</a>.</p>
+    </div>
+  </div>
+  {GROUPS.map((g) => (
+    <section class="fp-rel">
+      <div class="wrap">
+        <h2>{g}</h2>
+        <div class="rel">
+          {TOOLS.filter((t) => t.group === g).map((t) => (
+            <a class="tile" href={`/docs/tools/${t.name}/`}>
+              <h3><code>{t.name}</code></h3>
+              <p>{t.description}</p>
+              <p>{[t.write ? 'write' : 'read', t.price].filter(Boolean).join(' · ')}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+  <Closing />
+</Base>

@@ -1,0 +1,27 @@
+---
+import { LANDING } from '../data/figures';
+import Blocks from './ds/Blocks.astro';
+---
+<section id="ai-visibility">
+  <div class="wrap aiv">
+    <div class="aiv-copy rv">
+      <div class="eyebrow">AI visibility</div>
+      <h2>See where AI answers send you traffic.</h2>
+      <p>Search is no longer only ten blue links. seoagentmcp shows which AI assistants send you visitors, which pages they cite, and which bots read your site. <a href="/ai-visibility/">What each signal means</a></p>
+      <ul class="ticks">
+        <li>Visitors from ChatGPT, Perplexity, Gemini and Copilot, per page</li>
+        <li>Copilot citations from Bing Webmaster Tools</li>
+        <li>AI crawler visits: GPTBot, ClaudeBot, PerplexityBot</li>
+        <li>Which of your queries show an AI Overview in Google</li>
+      </ul>
+    </div>
+    <div class="aiv-card rv" style="transition-delay:.08s">
+      <div class="ah"><b>AI visibility</b><span class="muted">acme.com · last 28 days</span></div>
+      <Blocks block={LANDING.aiv} id="g-aiv" />
+      <div class="anote">
+        <span class="av"></span>
+        <p><b>Agent:</b> after your /pricing rewrite on Nov 7, ChatGPT referrals to it grew 38%. The comparison table is the part being cited.</p>
+      </div>
+    </div>
+  </div>
+</section>

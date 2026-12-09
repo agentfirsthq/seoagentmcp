@@ -1,0 +1,109 @@
+---
+title: Connect your agent
+description: Add the seoagentmcp MCP server to Claude Code, Cursor, Codex or ChatGPT with OAuth or an API key.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import Shot from '@site/src/components/Shot';
+
+# Connect your agent
+
+The MCP endpoint is `https://<your-worker>/mcp`. Onboarding prints the exact command for your client with your address filled in; the commands below are the same with a placeholder.
+
+<Shot
+  name="onboarding-agent"
+  alt="Connect your agent step with client tabs and a copyable command"
+  caption="Onboarding, step one. Pick the client, copy the command, run it. The screen turns green when the agent makes its first call."
+/>
+
+## OAuth (default)
+
+The command carries only the URL. The first time the agent connects, your browser opens the install's sign-in page and you approve access.
+
+<Tabs groupId="client">
+<TabItem value="claude" label="Claude Code">
+
+```bash
+claude mcp add --transport http seoagentmcp https://<your-worker>/mcp
+```
+
+Then run `/mcp` in Claude Code and pick **Authenticate**.
+
+</TabItem>
+<TabItem value="cursor" label="Cursor">
+
+Onboarding has an **Add to Cursor** button. By hand, in `~/.cursor/mcp.json`:
+
+```json
+{ "mcpServers": { "seoagentmcp": { "url": "https://<your-worker>/mcp" } } }
+```
+
+Cursor asks you to sign in when it first connects.
+
+</TabItem>
+<TabItem value="codex" label="Codex">
+
+```bash
+codex mcp add seoagentmcp --url https://<your-worker>/mcp
+```
+
+```bash
+codex mcp login seoagentmcp
+```
+
+The second command opens the browser to approve access.
+
+</TabItem>
+<TabItem value="chatgpt" label="ChatGPT">
+
+**Settings → Connectors → Add**, paste `https://<your-worker>/mcp`. ChatGPT opens the sign-in page; approve access there. ChatGPT supports OAuth only.
+
+</TabItem>
+</Tabs>
+
+## API key (headless agents)
+
+For CI, scheduled runs and sandboxes with no browser, create a key in **Settings → API keys** or in onboarding with **API key** selected. The key is shown once. Put it in the environment as `SEOAGENTMCP_KEY`:
+
+<Tabs groupId="client">
+<TabItem value="claude" label="Claude Code">
+
+```bash
+claude mcp add --transport http seoagentmcp https://<your-worker>/mcp --header "Authorization: Bearer $SEOAGENTMCP_KEY"
+```
+
+</TabItem>
+<TabItem value="cursor" label="Cursor">
+
+```json
+{ "mcpServers": { "seoagentmcp": { "url": "https://<your-worker>/mcp", "headers": { "Authorization": "Bearer ${env:SEOAGENTMCP_KEY}" } } } }
+```
+
+</TabItem>
+<TabItem value="codex" label="Codex">
+
+```bash
+codex mcp add seoagentmcp --url https://<your-worker>/mcp --bearer-token-env-var SEOAGENTMCP_KEY
+```
+
+</TabItem>
+</Tabs>
+
+A key reads either all sites or the ones you pick, and is **read only** or **read and write**. Write tools (`ship_task`, `log_change`, `claim_task` and others marked write in the [reference](./reference/tools.md)) answer `scope_missing` on a read-only key.
+
+## Hand over setup
+
+Once connected, send the agent this prompt. It connects Search Console, shows you the properties and adds only the sites you pick:
+
+```text
+Set up seoagentmcp for me: call setup_status, then walk me through the next steps and ask before you change anything.
+```
+
+<Shot
+  name="onboarding-connected"
+  alt="Onboarding after the agent's first call, showing the connected agent and the setup prompt"
+  caption="After the first call. The app shows which agent connected and the prompt that hands setup to it."
+/>
+
+Next: [Sources](./sources.mdx).

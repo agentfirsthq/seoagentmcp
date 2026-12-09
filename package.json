@@ -1,0 +1,67 @@
+{
+  "name": "seoagentmcp",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Open-source agentic SEO platform and MCP server, self-hosted on Cloudflare: Search Console, Bing, GA4 and AI search data for Claude Code, Cursor, Codex and ChatGPT, with a verdict for every change.",
+  "keywords": [
+    "seo",
+    "agentic-seo",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "google-search-console",
+    "ai-seo",
+    "geo",
+    "generative-engine-optimization",
+    "ai-search",
+    "cloudflare-workers",
+    "cloudflare-d1",
+    "self-hosted",
+    "claude-code",
+    "cursor",
+    "codex",
+    "chatgpt"
+  ],
+  "homepage": "https://seoagentmcp.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/agentfirsthq/seoagentmcp.git"
+  },
+  "bugs": "https://github.com/agentfirsthq/seoagentmcp/issues",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @seoagentmcp/web dev",
+    "check": "biome check . && pnpm typecheck && pnpm -r test",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck && tsc -p scripts",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "db:reset": "rm -rf apps/api/.wrangler/state/v3/d1 && pnpm db:migrate && pnpm db:import-example",
+    "db:migrate": "pnpm --filter @seoagentmcp/api db:migrate",
+    "db:generate": "pnpm --filter @seoagentmcp/db generate",
+    "deploy": "pnpm --filter @seoagentmcp/web run deploy",
+    "db:import-example": "node scripts/import-example.ts",
+    "api-key": "node scripts/api-key.ts",
+    "set-owner": "node scripts/owner.ts",
+    "gsc-collect": "node scripts/gsc-collect.ts",
+    "umami-collect": "node scripts/umami-collect.ts",
+    "cloudflare-collect": "node scripts/cloudflare-collect.ts",
+    "e2e": "pnpm --filter @seoagentmcp/web e2e",
+    "shots": "pnpm --filter @seoagentmcp/web shots"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.8",
+    "@seoagentmcp/contracts": "workspace:*",
+    "@seoagentmcp/core": "workspace:*",
+    "@seoagentmcp/db": "workspace:*",
+    "@types/node": "^26.4.1",
+    "better-auth": "1.7.27",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  }
+}

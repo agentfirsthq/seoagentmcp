@@ -1,0 +1,81 @@
+---
+import { getCollection, render } from 'astro:content';
+import Closing from '../components/Closing.astro';
+import AgentShot from '../components/ds/AgentShot.astro';
+import ClickField from '../components/ds/ClickField.astro';
+import { UPDATED } from '../data/date';
+import { FIGURES } from '../data/figures';
+import Base from '../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('features');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page, all: pages } }));
+}
+
+const { page, all } = Astro.props;
+const d = page.data;
+const { Content } = await render(page);
+const related = d.related.map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+
+const ld = [
+  {
+    '@type': 'WebPage',
+    name: d.title,
+    description: d.description,
+    url,
+    dateModified: UPDATED.iso,
+    about: { '@type': 'SoftwareApplication', name: 'seoagentmcp', url: 'https://seoagentmcp.com/' },
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: d.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base title={d.title} description={d.description} ld={ld}>
+  <div class="fp-hero">
+    <ClickField />
+    <div class="wrap">
+      <div class="eyebrow"><a href="/features/">Features</a> · {d.eyebrow}</div>
+      <h1>{d.h1}</h1>
+      <p class="fp-answer" set:html={d.answer} />
+      <p class="upd">Updated <time datetime={UPDATED.iso}>{UPDATED.label}</time> · Open source, <a href="/pricing/">runs on your Cloudflare account</a></p>
+    </div>
+  </div>
+
+  <div class="wrap fp-demo">
+    <AgentShot slug={page.id} q={d.demo.q} a={d.demo.a} next={d.demo.next} figure={FIGURES[page.id]} />
+  </div>
+
+  <article class="wrap doc">
+    <Content />
+  </article>
+
+  <section class="fp-faq">
+    <div class="wrap doc">
+      <h2>Questions about this</h2>
+      {d.faq.map(({ q, a }) => <div class="qa"><h3>{q}</h3><p>{a}</p></div>)}
+    </div>
+  </section>
+
+  <section class="fp-rel">
+    <div class="wrap">
+      <h2>Related questions</h2>
+      <div class="rel">
+        {related.map((p) => (
+          <a class="tile" href={`/${p.id}/`}>
+            <h3>{p.data.h1}</h3>
+            <p>{p.data.card}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Closing />
+</Base>

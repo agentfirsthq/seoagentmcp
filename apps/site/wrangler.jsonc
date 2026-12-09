@@ -1,0 +1,17 @@
+{
+  "name": "seoagentmcp-site",
+  "main": "./worker.js",
+  "compatibility_date": "2026-11-01",
+  "routes": [
+    { "pattern": "seoagentmcp.com", "custom_domain": true },
+    { "pattern": "www.seoagentmcp.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/_astro/*"]
+  }
+}

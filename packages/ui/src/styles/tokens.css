@@ -1,0 +1,109 @@
+/* Every design constant lives here: scales in @theme (they also generate Tailwind utilities: text-xs, rounded-md, shadow-pop),
+   colours per theme under [data-theme], layout and layering in :root. Components and app layout use var(--…) only.
+   The :root knobs (--accent-h, --tint-*, --*-scale, --font-sans) are what Settings › Appearance overrides inline on <html>. */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme static {
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', monospace;
+
+  --text-*: initial;
+  --text-4xs: calc(9px * var(--font-scale));
+  --text-3xs: calc(10px * var(--font-scale));
+  --text-2xs: calc(11px * var(--font-scale));
+  --text-2xs--line-height: 1.45;
+  --text-xs: calc(12px * var(--font-scale));
+  --text-xs--line-height: 1.45;
+  --text-base: calc(13px * var(--font-scale));
+  --text-base--line-height: 1.45;
+  --text-md: calc(14px * var(--font-scale));
+  --text-lg: calc(15px * var(--font-scale));
+  --text-xl: calc(16px * var(--font-scale));
+  --text-2xl: calc(20px * var(--font-scale));
+  --text-3xl: calc(22px * var(--font-scale));
+  --text-4xl: calc(24px * var(--font-scale));
+  --text-5xl: calc(26px * var(--font-scale));
+  --text-6xl: calc(28px * var(--font-scale));
+
+  --radius-*: initial;
+  --radius-xs: calc(3px * var(--radius-scale));
+  --radius-sm: calc(6px * var(--radius-scale));
+  --radius-md: calc(8px * var(--radius-scale));
+  --radius-lg: calc(10px * var(--radius-scale));
+  --radius-xl: calc(12px * var(--radius-scale));
+  --radius-2xl: calc(16px * var(--radius-scale));
+  --radius-full: 9999px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-raised: var(--card-raised);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-on-solid: var(--on-solid);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --color-c4: var(--c4);
+  --color-c5: var(--c5);
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@layer base {
+[data-theme='light'] {
+  color-scheme: light;
+  --background: oklch(0.955 var(--tint-c) var(--tint-h)); --foreground: oklch(0.2 var(--tint-c) var(--tint-h));
+  --card: oklch(1 var(--tint-c) var(--tint-h)); --card-raised: oklch(1 var(--tint-c) var(--tint-h));
+  --muted: oklch(0.49 var(--tint-c) var(--tint-h)); --subtle: oklch(0.93 var(--tint-c) var(--tint-h)); --faint: oklch(0.8 var(--tint-c) var(--tint-h));
+  --primary: oklch(0.24 var(--tint-c) var(--tint-h)); --primary-fg: oklch(0.99 var(--tint-c) var(--tint-h)); --on-solid: oklch(1 0 0);
+  --accent: oklch(0.58 0.17 var(--accent-h));
+  --border: oklch(0.885 var(--tint-c) var(--tint-h)); --border-strong: oklch(0.82 var(--tint-c) var(--tint-h)); --input: oklch(0.82 var(--tint-c) var(--tint-h));
+  --c1: var(--accent); --c2: oklch(0.75 0.14 65); --c3: oklch(0.63 0.14 162); --c4: oklch(0.6 0.19 300); --c5: oklch(0.63 0.21 17);
+  --success: oklch(0.52 0.15 150); --warning: oklch(0.55 0.12 75); --danger: oklch(0.54 0.21 27);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.05);
+  --shadow-pop: 0 12px 32px oklch(0 0 0 / 0.14), 0 2px 6px oklch(0 0 0 / 0.06);
+  --overlay: oklch(0 0 0 / 0.28);
+  --code-bg: oklch(0.2 var(--tint-c) var(--tint-h));
+  --telegram-bg: oklch(0.86 0.04 160);
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: oklch(0.17 var(--tint-c) var(--tint-h)); --foreground: oklch(0.95 var(--tint-c) var(--tint-h));
+  --card: oklch(0.216 var(--tint-c) var(--tint-h)); --card-raised: oklch(0.27 var(--tint-c) var(--tint-h));
+  --muted: oklch(0.71 var(--tint-c) var(--tint-h)); --subtle: oklch(0.255 var(--tint-c) var(--tint-h)); --faint: oklch(0.36 var(--tint-c) var(--tint-h));
+  --primary: oklch(0.95 var(--tint-c) var(--tint-h)); --primary-fg: oklch(0.2 var(--tint-c) var(--tint-h)); --on-solid: oklch(1 0 0);
+  --accent: oklch(0.68 0.16 var(--accent-h));
+  --border: oklch(0.31 var(--tint-c) var(--tint-h)); --border-strong: oklch(0.42 var(--tint-c) var(--tint-h)); --input: oklch(0.38 var(--tint-c) var(--tint-h));
+  --c1: var(--accent); --c2: oklch(0.8 0.14 65); --c3: oklch(0.72 0.14 162); --c4: oklch(0.7 0.17 300); --c5: oklch(0.7 0.19 17);
+  --success: oklch(0.74 0.18 150); --warning: oklch(0.82 0.15 75); --danger: oklch(0.68 0.21 27);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.3); --shadow-pop: 0 16px 40px oklch(0 0 0 / 0.5);
+  --overlay: oklch(0 0 0 / 0.28);
+  --code-bg: oklch(0.14 var(--tint-c) var(--tint-h));
+  --telegram-bg: oklch(0.26 0.02 220);
+}
+:root {
+  --accent-h: 258; --tint-c: 0; --tint-h: 0; --radius-scale: 1; --font-scale: 1;
+  --code-fg: oklch(0.92 var(--tint-c) var(--tint-h)); --code-keyword: oklch(0.78 0.12 var(--accent-h)); --code-string: oklch(0.8 0.12 150); --code-comment: oklch(0.6 var(--tint-c) var(--tint-h)); --code-control: oklch(0.7 var(--tint-c) var(--tint-h));
+  --agent-claude: oklch(0.64 0.15 45); --agent-cursor: oklch(0.3 0 0); --agent-codex: oklch(0.55 0.12 170);
+  --gutter: 32px; --gap: 12px; --stack: 32px;
+  --sidebar: 228px; --control: 30px; --control-sm: 26px;
+  --z-sticky: 10; --z-panel: 20; --z-drawer: 30; --z-popover: 40; --z-toast: 60; --z-modal: 70;
+}
+@media (max-width: 760px) { :root { --gutter: 16px; --stack: 20px; } }
+}

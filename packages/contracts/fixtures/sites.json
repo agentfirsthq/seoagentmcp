@@ -1,0 +1,428 @@
+[
+  {
+    "id": "2ac2215c-b57d-5650-bc4c-bff6c2cecb59",
+    "domain": "trailgear.example",
+    "display_name": "TrailGear",
+    "tags": [
+      "shop"
+    ],
+    "is_default": true,
+    "status": "active",
+    "hosts": [
+      {
+        "host": "trailgear.example",
+        "role": "seo"
+      },
+      {
+        "host": "checkout.trailgear.example",
+        "role": "analytics"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "bing",
+        "status": "ok",
+        "external_id": null,
+        "last_success_at": "2026-11-15T05:31:12.237Z",
+        "last_error": null,
+        "backfill": null
+      },
+      {
+        "kind": "cloudflare",
+        "status": "ok",
+        "external_id": null,
+        "last_success_at": "2026-11-20T03:02:16.322Z",
+        "last_error": null,
+        "backfill": null
+      },
+      {
+        "kind": "crux",
+        "status": "ok",
+        "external_id": null,
+        "last_success_at": "2026-11-15T05:33:12.311Z",
+        "last_error": null,
+        "backfill": null
+      },
+      {
+        "kind": "gsc",
+        "status": "ok",
+        "external_id": "sc-domain:trailgear.example",
+        "last_success_at": "2026-11-20T03:00:10.100Z",
+        "last_error": null,
+        "backfill": null
+      },
+      {
+        "kind": "umami",
+        "status": "ok",
+        "external_id": null,
+        "last_success_at": "2026-11-20T03:04:22.544Z",
+        "last_error": null,
+        "backfill": null
+      }
+    ],
+    "context": [
+      {
+        "key": "about",
+        "value": "TrailGear is an online shop for hiking and backpacking gear: boots, packs, tents, sleeping bags and rain layers, plus buying guides that bring most of the search traffic.",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T10:07:09.912Z"
+      },
+      {
+        "key": "audience",
+        "value": "Weekend hikers and first-time backpackers in the US and Canada who research before they buy",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-02T11:07:09.912Z"
+      },
+      {
+        "key": "competitors",
+        "value": "summitoutfit.example, packlight.example",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-03T12:07:09.912Z"
+      },
+      {
+        "key": "dont_touch",
+        "value": "/checkout/*, /account/*",
+        "locked": true,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-04T13:07:09.912Z"
+      },
+      {
+        "key": "host:checkout.trailgear.example",
+        "value": "Cart and checkout, analytics only",
+        "locked": false,
+        "updated_by": "import",
+        "updated_at": "2026-11-05T14:07:09.912Z"
+      },
+      {
+        "key": "money_pages",
+        "value": "/collections/hiking-boots, /collections/backpacks, /collections/tents",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-06T15:07:09.912Z"
+      },
+      {
+        "key": "notes",
+        "value": "Product copy comes from suppliers and is reviewed by hand; guides can be rewritten freely",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-07T16:07:09.912Z"
+      },
+      {
+        "key": "product",
+        "value": "Hiking and backpacking gear shop with long-form buying guides",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T17:07:09.912Z"
+      },
+      {
+        "key": "targets",
+        "value": "Grow organic orders from guide traffic; win page 1 for boot, daypack and tent queries",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-02T10:07:09.912Z"
+      }
+    ],
+    "data_from": "2026-02-12",
+    "data_to": "2026-11-17",
+    "created_at": "2026-09-02T13:53:56.312Z"
+  },
+  {
+    "id": "4884a2cb-d1f9-5f24-8368-5fb62df12ddb",
+    "domain": "bakery-notes.example",
+    "display_name": "Bakery Notes",
+    "tags": [
+      "blog"
+    ],
+    "is_default": false,
+    "status": "active",
+    "hosts": [
+      {
+        "host": "bakery-notes.example",
+        "role": "seo"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "bing",
+        "status": "ok",
+        "external_id": null,
+        "last_success_at": "2026-11-15T05:32:17.237Z",
+        "last_error": null,
+        "backfill": null
+      },
+      {
+        "kind": "gsc",
+        "status": "ok",
+        "external_id": "sc-domain:bakery-notes.example",
+        "last_success_at": "2026-11-20T03:01:17.100Z",
+        "last_error": null,
+        "backfill": null
+      }
+    ],
+    "context": [
+      {
+        "key": "about",
+        "value": "Bakery Notes is a recipe blog about bread, rolls, cookies and seasonal bakes, with weighed ingredients and step photos.",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T10:07:09.912Z"
+      },
+      {
+        "key": "audience",
+        "value": "Home bakers who want reliable recipes with grams and clear timings",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-02T11:07:09.912Z"
+      },
+      {
+        "key": "competitors",
+        "value": "flourandbutter.example",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-03T12:07:09.912Z"
+      },
+      {
+        "key": "dont_touch",
+        "value": "/recipes/pumpkin-bread",
+        "locked": true,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-04T13:07:09.912Z"
+      },
+      {
+        "key": "money_pages",
+        "value": "/recipes/no-knead-sourdough-bread",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-05T14:07:09.912Z"
+      },
+      {
+        "key": "notes",
+        "value": "Ad slots are fixed by the network; do not move them without asking",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-06T15:07:09.912Z"
+      },
+      {
+        "key": "product",
+        "value": "Recipe blog with ad revenue and a small newsletter",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-07T16:07:09.912Z"
+      },
+      {
+        "key": "targets",
+        "value": "Recover traffic after the November core update; keep sourdough on page 1",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T17:07:09.912Z"
+      }
+    ],
+    "data_from": "2026-03-04",
+    "data_to": "2026-11-17",
+    "created_at": "2026-09-02T14:10:41.118Z"
+  },
+  {
+    "id": "9a420722-eda4-5bc3-adbf-06b1c0f2eb8f",
+    "domain": "fleetbook.example",
+    "display_name": "Fleetbook",
+    "tags": [
+      "saas"
+    ],
+    "is_default": false,
+    "status": "active",
+    "hosts": [
+      {
+        "host": "fleetbook.example",
+        "role": "seo"
+      },
+      {
+        "host": "app.fleetbook.example",
+        "role": "analytics"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "gsc",
+        "status": "ok",
+        "external_id": "sc-domain:fleetbook.example",
+        "last_success_at": "2026-11-20T03:02:24.100Z",
+        "last_error": null,
+        "backfill": null
+      },
+      {
+        "kind": "umami",
+        "status": "ok",
+        "external_id": null,
+        "last_success_at": "2026-11-20T03:03:27.211Z",
+        "last_error": null,
+        "backfill": null
+      }
+    ],
+    "context": [
+      {
+        "key": "about",
+        "value": "Fleetbook is fleet maintenance software: service schedules, inspections and cost tracking for fleets of 5 to 50 vehicles.",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T10:07:09.912Z"
+      },
+      {
+        "key": "audience",
+        "value": "Operations managers at small delivery, trades and rental fleets",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-02T11:07:09.912Z"
+      },
+      {
+        "key": "competitors",
+        "value": "garagepilot.example, wheelwise.example",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-03T12:07:09.912Z"
+      },
+      {
+        "key": "dont_touch",
+        "value": "/changelog",
+        "locked": true,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-04T13:07:09.912Z"
+      },
+      {
+        "key": "host:app.fleetbook.example",
+        "value": "The product app, analytics only",
+        "locked": false,
+        "updated_by": "import",
+        "updated_at": "2026-11-05T14:07:09.912Z"
+      },
+      {
+        "key": "money_pages",
+        "value": "/, /pricing, /features/maintenance-schedules",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-06T15:07:09.912Z"
+      },
+      {
+        "key": "notes",
+        "value": "Positioning is small fleets; avoid enterprise wording",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-07T16:07:09.912Z"
+      },
+      {
+        "key": "product",
+        "value": "B2B SaaS for fleet maintenance scheduling",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T17:07:09.912Z"
+      },
+      {
+        "key": "targets",
+        "value": "Grow trial signups from search; rank for fleet maintenance software and checklists",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-02T10:07:09.912Z"
+      }
+    ],
+    "data_from": "2026-07-30",
+    "data_to": "2026-11-17",
+    "created_at": "2026-09-23T09:02:17.540Z"
+  },
+  {
+    "id": "2304fbca-3938-5870-9b19-fa669646f193",
+    "domain": "cityrunners.example",
+    "display_name": "City Runners",
+    "tags": [
+      "community"
+    ],
+    "is_default": false,
+    "status": "active",
+    "hosts": [
+      {
+        "host": "cityrunners.example",
+        "role": "seo"
+      }
+    ],
+    "sources": [
+      {
+        "kind": "bing",
+        "status": "broken",
+        "external_id": null,
+        "last_success_at": "2026-11-08T05:36:12.402Z",
+        "last_error": "Bing Webmaster API key was rejected (401). Search Console keeps collecting.",
+        "backfill": null
+      },
+      {
+        "kind": "gsc",
+        "status": "ok",
+        "external_id": "sc-domain:cityrunners.example",
+        "last_success_at": "2026-11-20T03:03:31.100Z",
+        "last_error": null,
+        "backfill": null
+      }
+    ],
+    "context": [
+      {
+        "key": "about",
+        "value": "City Runners is a local running club: weekly group runs, a race calendar and beginner plans.",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T10:07:09.912Z"
+      },
+      {
+        "key": "audience",
+        "value": "Beginner and intermediate runners living near the city",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-02T11:07:09.912Z"
+      },
+      {
+        "key": "competitors",
+        "value": "riverrunclub.example",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-03T12:07:09.912Z"
+      },
+      {
+        "key": "dont_touch",
+        "value": "/members/*",
+        "locked": true,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-04T13:07:09.912Z"
+      },
+      {
+        "key": "money_pages",
+        "value": "/join",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-05T14:07:09.912Z"
+      },
+      {
+        "key": "notes",
+        "value": "The race calendar changes every autumn",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-06T15:07:09.912Z"
+      },
+      {
+        "key": "product",
+        "value": "Running club website with event signups",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-07T16:07:09.912Z"
+      },
+      {
+        "key": "targets",
+        "value": "More signups for the spring 10K and the beginner group",
+        "locked": false,
+        "updated_by": "import:claude",
+        "updated_at": "2026-11-01T17:07:09.912Z"
+      }
+    ],
+    "data_from": "2026-08-12",
+    "data_to": "2026-11-17",
+    "created_at": "2026-10-05T16:22:03.904Z"
+  }
+]

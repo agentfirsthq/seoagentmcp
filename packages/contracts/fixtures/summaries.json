@@ -1,0 +1,102 @@
+[
+  {
+    "site": "trailgear.example",
+    "period": {
+      "from": "2026-10-21",
+      "to": "2026-11-17"
+    },
+    "compare": {
+      "from": "2026-09-23",
+      "to": "2026-10-20"
+    },
+    "current": {
+      "clicks": 3691,
+      "impressions": 154891,
+      "ctr": 0.0238,
+      "position": 11.2
+    },
+    "previous": {
+      "clicks": 2961,
+      "impressions": 129920,
+      "ctr": 0.0228,
+      "position": 12.1
+    },
+    "data_status": "ok",
+    "partial_days": 2
+  },
+  {
+    "site": "bakery-notes.example",
+    "period": {
+      "from": "2026-10-21",
+      "to": "2026-11-17"
+    },
+    "compare": {
+      "from": "2026-09-23",
+      "to": "2026-10-20"
+    },
+    "current": {
+      "clicks": 2228,
+      "impressions": 77486,
+      "ctr": 0.0288,
+      "position": 9.6
+    },
+    "previous": {
+      "clicks": 2555,
+      "impressions": 85234,
+      "ctr": 0.03,
+      "position": 8.9
+    },
+    "data_status": "ok",
+    "partial_days": 2
+  },
+  {
+    "site": "fleetbook.example",
+    "period": {
+      "from": "2026-10-21",
+      "to": "2026-11-17"
+    },
+    "compare": {
+      "from": "2026-09-23",
+      "to": "2026-10-20"
+    },
+    "current": {
+      "clicks": 738,
+      "impressions": 39771,
+      "ctr": 0.0186,
+      "position": 14.1
+    },
+    "previous": {
+      "clicks": 465,
+      "impressions": 28197,
+      "ctr": 0.0165,
+      "position": 16
+    },
+    "data_status": "ok",
+    "partial_days": 2
+  },
+  {
+    "site": "cityrunners.example",
+    "period": {
+      "from": "2026-10-21",
+      "to": "2026-11-17"
+    },
+    "compare": {
+      "from": "2026-09-23",
+      "to": "2026-10-20"
+    },
+    "current": {
+      "clicks": 105,
+      "impressions": 4159,
+      "ctr": 0.0252,
+      "position": 11.1
+    },
+    "previous": {
+      "clicks": 68,
+      "impressions": 3309,
+      "ctr": 0.0206,
+      "position": 12.4
+    },
+    "data_status": "ok",
+    "partial_days": 2
+  }
+]

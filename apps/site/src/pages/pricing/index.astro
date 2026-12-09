@@ -1,0 +1,14 @@
+---
+import Closing from '../../components/Closing.astro';
+import Compare from '../../components/Compare.astro';
+import Faq from '../../components/Faq.astro';
+import Pricing from '../../components/Pricing.astro';
+import { app, faqPage } from '../../data/ld';
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Self-host seoagentmcp on Cloudflare: free and open source" description="seoagentmcp is open source and deploys to your own Cloudflare account in one click. Free with unlimited sites; market data is optional, on your own key." ld={[app, faqPage]}>
+  <Pricing h1 />
+  <Compare />
+  <Faq />
+  <Closing />
+</Base>

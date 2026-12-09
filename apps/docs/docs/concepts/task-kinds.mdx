@@ -1,0 +1,25 @@
+---
+title: Task kinds
+description: The kinds of task seoagentmcp finds in Search Console data and what each one asks the agent to do.
+---
+
+# Task kinds
+
+`list_opportunities` returns open tasks from your Search Console data, compared over the last 28 days against the 28 before, ranked by expected clicks a week.
+
+| Kind | Found when | The agent's job |
+|---|---|---|
+| `snippet` | Position 4–15 but CTR below what that position usually gets | Rewrite the title and description |
+| `content` | Position 10–30 for queries with real impressions | Expand or restructure the page to reach page one |
+| `decay` | Clicks under 70% of the previous window, at least 28 clicks before | Find the cause with `explain_change`, then refresh |
+| `revert` | A change got a `hurt` verdict | Undo it; comes first in the list |
+| `not_indexed` | An important page is out of Google's index or canonicalized elsewhere | Fix with `get_index_status` evidence |
+| `missing_page` | Queries with demand and no page about them; at most 3 per site | Write the page; facts carry the path, the queries and the demand source |
+| `cannibal` | Two or more pages take turns ranking for one query | Merge, or pick one target and point the others at it |
+| `query_title_mismatch` | One query brings most of a page's impressions but its words are not in the title or H1 | Put the query's words in the title and H1 |
+| `link_new_page` | A shipped new page that no page links to yet | Add links from up to 5 donor pages; the facts name the anchor and the paragraph |
+| `weak_new_page` | A new page with no impressions weeks after it was indexed | Rework the page |
+
+Demand for `missing_page` comes from two places: market volumes from `keyword_metrics`, and volumes the agent records from its own tools with `record_keyword_demand`.
+
+`link_new_page` closes only after `ship_task` and a day of checks on the donor pages.

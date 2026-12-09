@@ -1,0 +1,62 @@
+---
+import { DEPLOY } from '../data/links';
+
+const { h1 = false } = Astro.props;
+const H = h1 ? 'h1' : 'h2';
+const parts = [
+  {
+    name: 'seoagentmcp',
+    price: '$0',
+    unit: '',
+    for: 'Open source, every feature, on your Cloudflare',
+    cls: 'pro',
+    chip: 'Free',
+    items: [
+      'Unlimited sites',
+      'Every source, cause and verdict',
+      'Alerts by email, Telegram, Slack and webhook',
+      'Your data stays in your D1 database',
+    ],
+    cta: { label: 'Deploy to Cloudflare', href: DEPLOY },
+  },
+  {
+    name: 'Market data',
+    price: 'At cost',
+    unit: '',
+    for: 'Optional, through treg.to or your own DataForSEO key',
+    cls: '',
+    items: [
+      'Keyword volumes and live SERPs',
+      'Price quoted before every call',
+      'Daily spend limit you set',
+      'Repeat queries cached, no markup',
+    ],
+    cta: { label: 'treg.to prices', href: 'https://treg.to/pricing' },
+  },
+];
+---
+<section id="pricing">
+  <div class="wrap">
+    <div class="shead rv">
+      <div class="eyebrow">Self-host</div>
+      <H>Free and open source. Deploy it to your Cloudflare.</H>
+      <p>seoagentmcp runs on your own Cloudflare account. Search Console, GA4, Bing, Umami and Cloudflare data cost nothing to read.</p>
+    </div>
+    <div class="plans">
+      {parts.map((p, i) => (
+        <div class={`plan rv ${p.cls}`} style={`transition-delay:${i * 0.08}s`}>
+          <div class="name">{p.name}{p.chip && <span class="chip good">{p.chip}</span>}</div>
+          <div class="price">{p.price}<small>{p.unit}</small></div>
+          <div class="for">{p.for}</div>
+          <ul>
+            {p.items.map((t) => (
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>{t}</li>
+            ))}
+          </ul>
+          <a class={`btn ${p.cls === 'pro' ? 'primary' : 'ghost'}`} href={p.cta.href}>{p.cta.label}</a>
+        </div>
+      ))}
+    </div>
+    <div class="price-note">Updates: <code>git pull && pnpm deploy</code>, or redeploy from the Cloudflare dashboard. No hosted version yet.</div>
+  </div>
+</section>

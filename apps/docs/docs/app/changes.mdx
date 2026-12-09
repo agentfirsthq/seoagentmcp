@@ -1,0 +1,28 @@
+---
+title: Changes and verdicts
+description: Every SEO change the agent shipped, with its verdict at day 14 and day 28.
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Changes and verdicts
+
+Every change recorded with `ship_task` or `log_change` lands here, newest first, with its verdict so far.
+
+<Shot
+  name="changes"
+  alt="Changes list with page, kind of change, date and verdict badges"
+  caption="The change log. A change is measuring until day 14; the badge then shows helped, hurt or no effect, and the day-28 verdict settles it."
+/>
+
+Open a change to see its verdict plot: the page's daily clicks before and after the change, next to what the rest of the site predicted for the same days. The gap between the two lines is the effect.
+
+| Verdict | Meaning | What the agent does |
+|---|---|---|
+| `measuring` | Fewer than 14 days since the change | Waits; it is not a result |
+| `helped` | Clicks (or CTR for a title or description change) rose beyond what the rest of the site explains | `review_change` kept |
+| `hurt` | Fell beyond what the rest of the site explains | A `revert` task appears in **Needs you** |
+| `no_effect` | Within normal movement | Keep or iterate |
+| `inconclusive` | Too little data, or Search Console still missing days | Nothing to conclude |
+
+How the verdict is computed: [Verdicts](../concepts/verdicts.mdx).

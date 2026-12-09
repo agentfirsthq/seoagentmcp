@@ -1,0 +1,662 @@
+[
+  {
+    "site": "trailgear.example",
+    "path": "/guides/how-to-choose-hiking-boots",
+    "clicks": 545,
+    "impressions": 18921,
+    "ctr": 0.0288,
+    "position": 7.8,
+    "clicks_delta": 0.34,
+    "queries": 214
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/",
+    "clicks": 516,
+    "impressions": 11353,
+    "ctr": 0.0455,
+    "position": 5.9,
+    "clicks_delta": 0.05,
+    "queries": 160
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/collections/hiking-boots",
+    "clicks": 147,
+    "impressions": 10091,
+    "ctr": 0.0146,
+    "position": 11.6,
+    "clicks_delta": 0.18,
+    "queries": 130
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/best-daypack-for-hiking",
+    "clicks": 172,
+    "impressions": 8830,
+    "ctr": 0.0195,
+    "position": 9.8,
+    "clicks_delta": 0.27,
+    "queries": 120
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/collections/backpacks",
+    "clicks": 96,
+    "impressions": 8830,
+    "ctr": 0.0109,
+    "position": 13.4,
+    "clicks_delta": -0.06,
+    "queries": 96
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/sleeping-bag-temperature-ratings",
+    "clicks": 177,
+    "impressions": 6938,
+    "ctr": 0.0255,
+    "position": 8.4,
+    "clicks_delta": 0.09,
+    "queries": 88
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/waterproof-vs-water-resistant-jackets",
+    "clicks": 75,
+    "impressions": 6307,
+    "ctr": 0.0119,
+    "position": 12.9,
+    "clicks_delta": -0.18,
+    "queries": 84
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/trekking-pole-length",
+    "clicks": 207,
+    "impressions": 5676,
+    "ctr": 0.0365,
+    "position": 6.7,
+    "clicks_delta": 0.41,
+    "queries": 62
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/collections/tents",
+    "clicks": 45,
+    "impressions": 5550,
+    "ctr": 0.0081,
+    "position": 15.2,
+    "clicks_delta": 0.11,
+    "queries": 74
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/best-tents-for-beginners",
+    "clicks": 89,
+    "impressions": 5046,
+    "ctr": 0.0176,
+    "position": 10.4,
+    "clicks_delta": 0.22,
+    "queries": 66
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/how-to-pack-a-backpack",
+    "clicks": 103,
+    "impressions": 4793,
+    "ctr": 0.0215,
+    "position": 9.2,
+    "clicks_delta": -0.09,
+    "queries": 58
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/hiking-boot-sizing",
+    "clicks": 100,
+    "impressions": 4415,
+    "ctr": 0.0227,
+    "position": 8.9,
+    "clicks_delta": 0.02,
+    "queries": 54
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/how-to-waterproof-boots",
+    "clicks": 127,
+    "impressions": 4037,
+    "ctr": 0.0315,
+    "position": 7.3,
+    "clicks_delta": 0.15,
+    "queries": 44
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/collections/rain-jackets",
+    "clicks": 34,
+    "impressions": 3784,
+    "ctr": 0.009,
+    "position": 14.6,
+    "clicks_delta": -0.12,
+    "queries": 48
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/ultralight-backpacking-gear-list",
+    "clicks": 46,
+    "impressions": 3532,
+    "ctr": 0.013,
+    "position": 12.3,
+    "clicks_delta": null,
+    "queries": 36
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/products/summit-30-daypack",
+    "clicks": 89,
+    "impressions": 3280,
+    "ctr": 0.0271,
+    "position": 8.1,
+    "clicks_delta": 0.31,
+    "queries": 28
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/products/ridgeline-trekking-poles",
+    "clicks": 57,
+    "impressions": 2775,
+    "ctr": 0.0205,
+    "position": 9.5,
+    "clicks_delta": 0.12,
+    "queries": 22
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/products/alpine-2-tent",
+    "clicks": 38,
+    "impressions": 2649,
+    "ctr": 0.0143,
+    "position": 11.7,
+    "clicks_delta": 0.08,
+    "queries": 20
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/layering-for-cold-weather-hiking",
+    "clicks": 29,
+    "impressions": 2523,
+    "ctr": 0.0115,
+    "position": 13.1,
+    "clicks_delta": 0.05,
+    "queries": 31
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/collections/sleeping-bags",
+    "clicks": 16,
+    "impressions": 2397,
+    "ctr": 0.0067,
+    "position": 16.4,
+    "clicks_delta": -0.02,
+    "queries": 35
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/how-to-clean-a-tent",
+    "clicks": 90,
+    "impressions": 2144,
+    "ctr": 0.042,
+    "position": 6.2,
+    "clicks_delta": 0.5,
+    "queries": 24
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/winter-camping-checklist",
+    "clicks": 10,
+    "impressions": 1892,
+    "ctr": 0.0053,
+    "position": 18.2,
+    "clicks_delta": null,
+    "queries": 19
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/camping-stove-guide",
+    "clicks": 16,
+    "impressions": 1640,
+    "ctr": 0.0098,
+    "position": 14,
+    "clicks_delta": -0.05,
+    "queries": 22
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/products/trailhead-hiking-boots",
+    "clicks": 29,
+    "impressions": 1514,
+    "ctr": 0.0192,
+    "position": 9.9,
+    "clicks_delta": 0.1,
+    "queries": 15
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/gore-tex-explained",
+    "clicks": 10,
+    "impressions": 1388,
+    "ctr": 0.0072,
+    "position": 15.8,
+    "clicks_delta": -0.14,
+    "queries": 17
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/guides/best-hiking-socks",
+    "clicks": 20,
+    "impressions": 1261,
+    "ctr": 0.0159,
+    "position": 11,
+    "clicks_delta": -0.42,
+    "queries": 18
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/shipping-returns",
+    "clicks": 74,
+    "impressions": 1009,
+    "ctr": 0.0733,
+    "position": 4.2,
+    "clicks_delta": 0.02,
+    "queries": 9
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/about",
+    "clicks": 68,
+    "impressions": 631,
+    "ctr": 0.1078,
+    "position": 3.1,
+    "clicks_delta": 0,
+    "queries": 5
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/no-knead-sourdough-bread",
+    "clicks": 464,
+    "impressions": 10924,
+    "ctr": 0.0425,
+    "position": 5.4,
+    "clicks_delta": -0.22,
+    "queries": 190
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/overnight-cinnamon-rolls",
+    "clicks": 202,
+    "impressions": 8583,
+    "ctr": 0.0235,
+    "position": 7.9,
+    "clicks_delta": -0.09,
+    "queries": 170
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/soft-cinnamon-rolls",
+    "clicks": 51,
+    "impressions": 3902,
+    "ctr": 0.0131,
+    "position": 11.2,
+    "clicks_delta": -0.31,
+    "queries": 96
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/banana-bread-moist",
+    "clicks": 208,
+    "impressions": 7023,
+    "ctr": 0.0296,
+    "position": 6.8,
+    "clicks_delta": -0.26,
+    "queries": 150
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/focaccia-with-rosemary",
+    "clicks": 124,
+    "impressions": 5462,
+    "ctr": 0.0227,
+    "position": 8.1,
+    "clicks_delta": 0.12,
+    "queries": 110
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/chocolate-chip-cookies-brown-butter",
+    "clicks": 108,
+    "impressions": 6242,
+    "ctr": 0.0173,
+    "position": 9.4,
+    "clicks_delta": -0.05,
+    "queries": 130
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/sourdough-discard-pancakes",
+    "clicks": 115,
+    "impressions": 3121,
+    "ctr": 0.0368,
+    "position": 6,
+    "clicks_delta": 0.18,
+    "queries": 62
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/lemon-blueberry-muffins",
+    "clicks": 39,
+    "impressions": 2731,
+    "ctr": 0.0143,
+    "position": 10.6,
+    "clicks_delta": -0.12,
+    "queries": 58
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/easy-pizza-dough",
+    "clicks": 28,
+    "impressions": 2497,
+    "ctr": 0.0112,
+    "position": 12.2,
+    "clicks_delta": 0.04,
+    "queries": 48
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/buttermilk-biscuits",
+    "clicks": 38,
+    "impressions": 2341,
+    "ctr": 0.0162,
+    "position": 9.8,
+    "clicks_delta": 0.07,
+    "queries": 44
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/guides/baking-conversions-cups-to-grams",
+    "clicks": 95,
+    "impressions": 2341,
+    "ctr": 0.0406,
+    "position": 5.6,
+    "clicks_delta": 0.03,
+    "queries": 40
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/guides/how-to-feed-a-sourdough-starter",
+    "clicks": 48,
+    "impressions": 2185,
+    "ctr": 0.022,
+    "position": 8.2,
+    "clicks_delta": 0.14,
+    "queries": 38
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/guides/best-bread-flour",
+    "clicks": 14,
+    "impressions": 1561,
+    "ctr": 0.009,
+    "position": 13.7,
+    "clicks_delta": null,
+    "queries": 26
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/apple-galette",
+    "clicks": 11,
+    "impressions": 1405,
+    "ctr": 0.0078,
+    "position": 14.1,
+    "clicks_delta": -0.4,
+    "queries": 22
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes/pumpkin-bread",
+    "clicks": 48,
+    "impressions": 2029,
+    "ctr": 0.0237,
+    "position": 7.9,
+    "clicks_delta": 0.6,
+    "queries": 33
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/",
+    "clicks": 177,
+    "impressions": 2731,
+    "ctr": 0.0648,
+    "position": 4,
+    "clicks_delta": 0.02,
+    "queries": 41
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/about",
+    "clicks": 50,
+    "impressions": 390,
+    "ctr": 0.1282,
+    "position": 2.2,
+    "clicks_delta": 0,
+    "queries": 4
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/recipes",
+    "clicks": 6,
+    "impressions": 1170,
+    "ctr": 0.0051,
+    "position": 17,
+    "clicks_delta": -0.05,
+    "queries": 18
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/",
+    "clicks": 128,
+    "impressions": 6464,
+    "ctr": 0.0198,
+    "position": 8.9,
+    "clicks_delta": 0.6,
+    "queries": 96
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/pricing",
+    "clicks": 100,
+    "impressions": 3232,
+    "ctr": 0.0309,
+    "position": 6.8,
+    "clicks_delta": 0.9,
+    "queries": 44
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/features/maintenance-schedules",
+    "clicks": 51,
+    "impressions": 3770,
+    "ctr": 0.0135,
+    "position": 11.2,
+    "clicks_delta": 0.5,
+    "queries": 52
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/blog/preventive-maintenance-checklist-for-fleets",
+    "clicks": 103,
+    "impressions": 5386,
+    "ctr": 0.0191,
+    "position": 9.1,
+    "clicks_delta": 0.7,
+    "queries": 88
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/blog/how-often-to-service-fleet-vehicles",
+    "clicks": 49,
+    "impressions": 3232,
+    "ctr": 0.0152,
+    "position": 10.5,
+    "clicks_delta": 0.4,
+    "queries": 56
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/blog/fleet-maintenance-kpis",
+    "clicks": 22,
+    "impressions": 2155,
+    "ctr": 0.0102,
+    "position": 13,
+    "clicks_delta": null,
+    "queries": 30
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/blog/dvir-inspection-checklist",
+    "clicks": 30,
+    "impressions": 2693,
+    "ctr": 0.0111,
+    "position": 12.4,
+    "clicks_delta": 1.1,
+    "queries": 40
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/integrations/xero",
+    "clicks": 5,
+    "impressions": 323,
+    "ctr": 0.0155,
+    "position": 11,
+    "clicks_delta": -0.58,
+    "queries": 6
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/integrations/quickbooks",
+    "clicks": 7,
+    "impressions": 808,
+    "ctr": 0.0087,
+    "position": 14,
+    "clicks_delta": 0.2,
+    "queries": 10
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/compare/fleetbook-vs-spreadsheets",
+    "clicks": 28,
+    "impressions": 1616,
+    "ctr": 0.0173,
+    "position": 9.6,
+    "clicks_delta": 0.3,
+    "queries": 28
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/blog/fleet-maintenance-cost-calculator",
+    "clicks": 46,
+    "impressions": 1885,
+    "ctr": 0.0244,
+    "position": 7.9,
+    "clicks_delta": 0.45,
+    "queries": 32
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/features/inspections",
+    "clicks": 14,
+    "impressions": 1347,
+    "ctr": 0.0104,
+    "position": 12.9,
+    "clicks_delta": 0.3,
+    "queries": 24
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/changelog",
+    "clicks": 16,
+    "impressions": 323,
+    "ctr": 0.0495,
+    "position": 5,
+    "clicks_delta": 0,
+    "queries": 4
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/blog/telematics-vs-manual-mileage-logs",
+    "clicks": 7,
+    "impressions": 970,
+    "ctr": 0.0072,
+    "position": 15.5,
+    "clicks_delta": -0.1,
+    "queries": 14
+  },
+  {
+    "site": "cityrunners.example",
+    "path": "/",
+    "clicks": 33,
+    "impressions": 1052,
+    "ctr": 0.0314,
+    "position": 7.2,
+    "clicks_delta": 0.3,
+    "queries": 14
+  },
+  {
+    "site": "cityrunners.example",
+    "path": "/events/spring-10k-2027",
+    "clicks": 17,
+    "impressions": 842,
+    "ctr": 0.0202,
+    "position": 9.5,
+    "clicks_delta": null,
+    "queries": 10
+  },
+  {
+    "site": "cityrunners.example",
+    "path": "/routes/riverside-5k-loop",
+    "clicks": 14,
+    "impressions": 631,
+    "ctr": 0.0222,
+    "position": 8.8,
+    "clicks_delta": 0.1,
+    "queries": 9
+  },
+  {
+    "site": "cityrunners.example",
+    "path": "/join",
+    "clicks": 12,
+    "impressions": 316,
+    "ctr": 0.038,
+    "position": 6.5,
+    "clicks_delta": 0.2,
+    "queries": 5
+  },
+  {
+    "site": "cityrunners.example",
+    "path": "/blog/beginner-running-plan-5k",
+    "clicks": 7,
+    "impressions": 526,
+    "ctr": 0.0133,
+    "position": 12.4,
+    "clicks_delta": 0.5,
+    "queries": 12
+  },
+  {
+    "site": "cityrunners.example",
+    "path": "/events",
+    "clicks": 4,
+    "impressions": 210,
+    "ctr": 0.019,
+    "position": 10.2,
+    "clicks_delta": 0,
+    "queries": 4
+  }
+]

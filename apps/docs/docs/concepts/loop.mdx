@@ -1,0 +1,33 @@
+---
+title: How the loop works
+description: The seoagentmcp loop from data to verdict, what the agent does at each step and what the owner sees.
+---
+
+# How the loop works
+
+seoagentmcp does not write content and does not run an agent of its own. It gives your agent three things it cannot get on its own: history, causes and verdicts. The agent does the work.
+
+| Step | The agent calls | What comes back |
+|---|---|---|
+| 1. Baseline | `list_sites`, `get_summary` | 28-day clicks, impressions, CTR and position against the 28 days before |
+| 2. What broke | `list_alerts` | Drops and spikes with z ≥ 2, broken sources |
+| 3. What to do | `list_opportunities` | Open tasks ranked by expected clicks a week |
+| 4. Take it | `claim_task` | The task is held for 6 hours; a second run gets a conflict naming the holder |
+| 5. Ship | (edits your site) | — |
+| 6. Record | `ship_task` or `log_change` | A change id; the task moves to **Measuring** |
+| 7. Judge | `get_verdict` at day 14 and 28 | `helped`, `hurt`, `no_effect` or `inconclusive` |
+| 8. Close | `review_change` | Kept, reverted or iterated |
+
+Two detours: when you ask why traffic moved, the agent calls `explain_change`, which ranks causes (its own change, a Google update, rankings, CTR, demand, indexing, a site-wide shift, seasonality) with confidence and evidence. When you ask about one page, it calls `get_page`, and `get_index_status` if the page is missing from Google.
+
+## What you see
+
+You set the goal, approve what the rules say to ask about, and read the verdicts. In the app:
+
+- **Needs you** on the [task board](../app/tasks.mdx) holds new work, changes that hurt and broken sources.
+- The [change log](../app/changes.mdx) shows each shipped change and its verdict.
+- Alerts reach you on Telegram or by email, at most once a week per event.
+
+## Rules for the agent
+
+What the agent may do alone is yours to set, per site, with three lists in the site context: `rules_alone`, `rules_ask`, `rules_never`. The agent reads them with `get_site_context` before acting. `never` is absolute; `ask` means the agent creates a task for you instead of acting.

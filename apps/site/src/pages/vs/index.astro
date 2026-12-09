@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Closing from '../../components/Closing.astro';
+import Dont from '../../components/Dont.astro';
+import { UPDATED } from '../../data/date';
+import Base from '../../layouts/Base.astro';
+
+const pages = (await getCollection('vs')).sort((a, b) => a.data.order - b.data.order);
+const title = 'seoagentmcp vs Ahrefs, Semrush, SE Ranking: alternatives';
+const description =
+  'seoagentmcp vs Ahrefs, Semrush, SE Ranking, FounderData, OpenSEO and Peec AI: price, Search Console history, change verdicts and AI visibility.';
+const ld = [
+  {
+    '@type': 'ItemList',
+    name: title,
+    itemListElement: pages.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `https://seoagentmcp.com/vs/${p.id}/`,
+      name: p.data.h1,
+    })),
+  },
+];
+---
+<Base title={title} description={description} ld={ld}>
+  <div class="fp-hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="eyebrow">Compare</div>
+      <h1>How does seoagentmcp compare with Ahrefs, Semrush and other SEO tools?</h1>
+      <p class="fp-answer">Ahrefs, Semrush and SE Ranking sell market data from <strong>$109 to $139 a month</strong>: backlinks, keyword volumes and rank tracking. seoagentmcp is <strong>free and open source</strong>, runs on your own Cloudflare account with unlimited sites, and answers a different question: did your change work, judged from your own Search Console and GA4 data. Each page below has a table with sources, when the other tool is the better choice, and how to switch.</p>
+      <p class="upd">Facts checked <time datetime={UPDATED.iso}>{UPDATED.label}</time></p>
+    </div>
+  </div>
+  <section class="fp-rel">
+    <div class="wrap">
+      <div class="rel">
+        {pages.map((p) => (
+          <a class="tile" href={`/vs/${p.id}/`}>
+            <h2>seoagentmcp vs {p.data.rival}</h2>
+            <p>{p.data.card}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Dont current="hub" />
+  <Closing />
+</Base>

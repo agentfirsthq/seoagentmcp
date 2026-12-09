@@ -1,0 +1,67 @@
+[
+  {
+    "site": "fleetbook.example",
+    "rival": "logbook-rival.example",
+    "url": "https://logbook-rival.example/guides/kilometerpauschale-e-auto",
+    "title": "Kilometerpauschale für E-Autos 2027: Rechner und Beispiele",
+    "first_seen": "2026-11-23",
+    "lastmod": "2026-11-23",
+    "change": "new_page",
+    "changed_at": "2026-11-23",
+    "queries": 3,
+    "top_query": "kilometerpauschale e auto",
+    "position": 4
+  },
+  {
+    "site": "fleetbook.example",
+    "rival": "logbook-rival.example",
+    "url": "https://logbook-rival.example/mileage-log-template",
+    "title": "Free mileage log template for freelancers (PDF and Excel)",
+    "first_seen": "2026-09-14",
+    "lastmod": "2026-11-28",
+    "change": "title",
+    "changed_at": "2026-11-28",
+    "queries": 2,
+    "top_query": "mileage log template",
+    "position": 3
+  },
+  {
+    "site": "fleetbook.example",
+    "rival": "tripnote-rival.example",
+    "url": "https://tripnote-rival.example/blog/hmrc-mileage-rates",
+    "title": "HMRC mileage rates 2026/27: what you can claim",
+    "first_seen": "2026-08-02",
+    "lastmod": "2026-12-02",
+    "change": "content",
+    "changed_at": "2026-12-02",
+    "queries": 4,
+    "top_query": "hmrc mileage rates",
+    "position": 2
+  },
+  {
+    "site": "fleetbook.example",
+    "rival": "tripnote-rival.example",
+    "url": "https://tripnote-rival.example/blog/mileage-tracker-for-uber-drivers",
+    "title": "Mileage tracker for Uber drivers",
+    "first_seen": "2026-11-30",
+    "lastmod": "2026-11-30",
+    "change": "new_page",
+    "changed_at": "2026-11-30",
+    "queries": 0,
+    "top_query": null,
+    "position": null
+  },
+  {
+    "site": "fleetbook.example",
+    "rival": "tripnote-rival.example",
+    "url": "https://tripnote-rival.example/blog/irs-standard-mileage-rate",
+    "title": "IRS standard mileage rate for 2027",
+    "first_seen": "2026-07-19",
+    "lastmod": "2026-11-18",
+    "change": "h1",
+    "changed_at": "2026-11-18",
+    "queries": 1,
+    "top_query": "irs mileage rate",
+    "position": 6
+  }
+]

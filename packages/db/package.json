@@ -1,0 +1,25 @@
+{
+  "name": "@seoagentmcp/db",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./local": "./src/local.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "generate": "rm -rf migrations && drizzle-kit generate --name init"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.11",
+    "kysely": "0.29.9",
+    "vitest": "^4.1.11",
+    "wrangler": "^4.166.0"
+  }
+}

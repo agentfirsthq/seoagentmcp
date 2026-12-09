@@ -1,0 +1,117 @@
+---
+import { getCollection, render } from 'astro:content';
+import Closing from '../../components/Closing.astro';
+import Blocks from '../../components/ds/Blocks.astro';
+import { AUTHOR, fmtDate, isoDate } from '../../data/author';
+import { BLOG_FIGURES } from '../../data/figures';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const features = await getCollection('features');
+const related = d.related
+  .map((id) => features.find((p) => p.id === id))
+  .filter((p) => p !== undefined);
+const figure = BLOG_FIGURES[post.id];
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const toc = headings.filter((h) => h.depth === 2);
+
+const author = { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url, sameAs: AUTHOR.sameAs };
+const ld = [
+  {
+    '@type': 'BlogPosting',
+    headline: d.h1,
+    description: d.description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: isoDate(d.published),
+    dateModified: isoDate(d.updated),
+    author,
+    publisher: { '@type': 'Organization', name: 'seoagentmcp', url: 'https://seoagentmcp.com/' },
+    citation: d.sources.map((s) => s.url),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: new URL('/blog/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: d.h1, item: url },
+    ],
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: d.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+<Base title={d.title} description={d.description} ld={ld}>
+<article>
+  <div class="fp-hero post">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="eyebrow"><a href="/blog/">Blog</a></div>
+      <h1>{d.h1}</h1>
+      <p class="fp-answer" set:html={d.answer} />
+      <p class="upd">
+        By <a rel="author" href={AUTHOR.url}>{AUTHOR.name}</a> · Published <time datetime={isoDate(d.published)}>{fmtDate(d.published)}</time> · Updated <time datetime={isoDate(d.updated)}>{fmtDate(d.updated)}</time>
+      </p>
+    </div>
+  </div>
+
+  {figure && (
+    <figure class="wrap bp-fig">
+      <div class="ds-card"><Blocks block={figure} id={`g-blog-${post.id}`} /></div>
+      {d.figureCaption && <figcaption>{d.figureCaption}</figcaption>}
+    </figure>
+  )}
+
+  <div class="wrap doc">
+    {toc.length > 2 && (
+      <nav class="toc" aria-label="On this page">
+        <b>On this page</b>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+    <Content />
+    <h2 id="sources">Sources</h2>
+    <ol class="src-list">
+      {d.sources.map((s) => (
+        <li><a href={s.url}>{s.title}</a> <span>checked <time datetime={isoDate(s.checked)}>{fmtDate(s.checked)}</time></span></li>
+      ))}
+    </ol>
+  </div>
+
+  <section class="fp-faq">
+    <div class="wrap doc">
+      <h2>Questions about this</h2>
+      {d.faq.map(({ q, a }) => <div class="qa"><h3>{q}</h3><p set:html={a} /></div>)}
+    </div>
+  </section>
+</article>
+
+  <section class="fp-rel">
+    <div class="wrap">
+      <h2>What your agent can check for you</h2>
+      <div class="rel">
+        {related.map((p) => (
+          <a class="tile" href={`/${p.id}/`}>
+            <h3>{p.data.h1}</h3>
+            <p>{p.data.card}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Closing />
+</Base>

@@ -1,0 +1,83 @@
+---
+import { LANDING } from '../data/figures';
+import Blocks from './ds/Blocks.astro';
+import Spark from './ds/Spark.astro';
+---
+<section id="features">
+  <div class="wrap">
+    <div class="shead rv">
+      <div class="eyebrow">What your agent does</div>
+      <h2>A full SEO loop, run by your agent.</h2>
+      <p>It finds the work, ships it, logs it and checks it, on every site you run. You set the rules and get the result. <a href="/features/">All features</a></p>
+    </div>
+    <div class="bento">
+      <div class="tile span-4 rv">
+        <div class="copy"><h3>Every site in one question</h3><p>“Which client sites can grow fastest this week?” Unlimited sites, each with 16 months of Search Console history from day one, synced every hour.</p></div>
+        <div class="art">
+          <div class="sites">
+            {LANDING.sites.map((t) => (
+              <div class={`site ${t.tone ?? ''}`}>
+                <div class="n">{t.name ? <><span>{t.name}</span><span class={t.tone}>{t.d}</span></> : <span class="bar" style={`width:${45 + (t.spark[3] % 30)}%`}></span>}</div>
+                <Spark values={t.spark} tone={t.tone} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="tile span-2 rv" style="transition-delay:.08s">
+        <div class="copy"><h3>Nine kinds of fixes, ranked</h3><p>Weak snippets, pages stuck at 10 to 30, fading pages, missing pages, cannibalization, titles that miss the main query, new pages nobody links to.</p></div>
+        <div class="art">
+          <div class="wins"><Blocks block={LANDING.wins} id="g-wins" /></div>
+        </div>
+      </div>
+
+      <div class="tile span-2 rv">
+        <div class="copy"><h3>Your rules, its loop</h3><p>Tell it what to do alone, what to ask about and what never to touch. It claims a task, ships it and reviews it.</p></div>
+        <div class="art" style="min-height:170px">
+          <div class="log">
+            <div class="ev"><i></i><span class="d">Titles</span><span class="t">Rewrite and log</span><span class="chip good">Does itself</span></div>
+            <div class="ev"><i></i><span class="d">Pages</span><span class="t">Add a page</span><span class="chip">Asks first</span></div>
+            <div class="ev"><i></i><span class="d">URLs</span><span class="t">Delete or redirect</span><span class="chip bad">Never</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tile span-2 rv" style="transition-delay:.08s">
+        <div class="copy"><h3>Alerts and a Monday digest</h3><p>A drop, a spike or a broken page reaches Telegram the day it happens. The weekly review lands Monday at 7:00 your time.</p></div>
+        <div class="art" style="min-height:170px">
+          <div class="notif-stack">
+            <div class="notif"><span class="nic"><b></b></span><div><div class="nt"><span>seoagentmcp</span><span>9:41</span></div><div class="nm">acme.com: /pricing got noindex in today’s deploy.</div></div></div>
+            <div class="notif old"><span class="nic"><b></b></span><div><div class="nt"><span>seoagentmcp</span><span>Mon 7:00</span></div><div class="nm">Weekly review: 3 fixes shipped, 2 helped.</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tile span-2 rv" style="transition-delay:.16s">
+        <div class="copy"><h3>No surprise bills</h3><p>Reading your own data is free. Paid market data quotes its price first and stops at the daily limit you set.</p></div>
+        <div class="art" style="min-height:170px">
+          <div class="stat"><div class="big">$0</div><p>per question. Market data at cost.</p></div>
+        </div>
+      </div>
+
+      <div class="tile span-3 rv">
+        <div class="copy"><h3>Every change logged, even unannounced ones</h3><p>Your important pages are checked every day for new titles, canonicals, noindex and redirects. Edits land on one timeline with Google updates, so each verdict knows what else moved.</p></div>
+        <div class="art" style="min-height:230px">
+          <div class="log">
+            <div class="ev"><i></i><span class="d">Nov 3</span><span class="t">Google core update started</span><span class="chip">Google</span></div>
+            <div class="ev"><i></i><span class="d">Nov 7</span><span class="t">Rewrote /pricing title</span><span class="chip">Agent</span></div>
+            <div class="ev"><i></i><span class="d">Nov 12</span><span class="t">Canonical changed on /blog</span><span class="chip">Page watch</span></div>
+            <div class="ev on"><i></i><span class="d">Nov 21</span><span class="t">Verdict: /pricing title helped, +18% clicks</span><span class="chip good">Helped</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tile span-3 rv" style="transition-delay:.08s">
+        <div class="copy"><h3>Index watch</h3><p>Google’s URL Inspection on your important pages and sitemaps. Hear when a page falls out, with the reason Google gives.</p></div>
+        <div class="art" style="min-height:230px">
+          <div class="idx"><Blocks block={LANDING.index} id="g-idx" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

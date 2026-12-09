@@ -1,0 +1,43 @@
+{
+  "name": "@seoagentmcp/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 5173 --strictPort",
+    "build": "vite build",
+    "deploy": "DATA_SOURCE=db vite build && wrangler deploy --config dist/server/wrangler.json && wrangler d1 migrations apply DB --remote --config ../../wrangler.jsonc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "shots": "playwright test e2e/shots.spec.ts",
+    "types": "wrangler types --config ../../wrangler.jsonc --strict-vars=false"
+  },
+  "dependencies": {
+    "@seoagentmcp/api": "workspace:*",
+    "@seoagentmcp/contracts": "workspace:*",
+    "@seoagentmcp/ui": "workspace:*",
+    "@tanstack/react-router": "^1.170.0",
+    "@tanstack/react-start": "^1.169.7",
+    "@tanstack/react-table": "^8",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "lucide-react": "*",
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwind-merge": "^3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.1",
+    "@fontsource-variable/inter": "^5",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "*",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.8",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.166.0"
+  }
+}

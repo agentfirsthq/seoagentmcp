@@ -1,0 +1,136 @@
+[
+  {
+    "site": "trailgear.example",
+    "path": "/de-de/blog/page-1",
+    "date": "2026-09-28",
+    "cause": "own_change",
+    "note": "Title and description rewritten on 2026-09-23, verdict hurt; the rest of the site held."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-us/blog/page-34",
+    "date": "2026-10-19",
+    "cause": "sitewide",
+    "note": "The other /en-us/blog/ pages fell by half the same weeks."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-gb/blog/page-18",
+    "date": "2026-07-13",
+    "cause": "demand_drop",
+    "note": "The three click-carrying queries lost 40-55% of impressions at the same position; new junk queries hid it in the page total."
+  },
+  {
+    "site": "bakery-notes.example",
+    "path": "/",
+    "date": "2026-08-31",
+    "cause": "demand_drop",
+    "note": "Brand query fell from 23 to 8 impressions at position 1."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/de-de/blog/page-5",
+    "date": "2026-10-05",
+    "cause": "position_loss",
+    "note": "The same queries sit 16 positions lower."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-gb/blog/page-26",
+    "date": "2026-10-12",
+    "cause": "position_loss",
+    "note": "Top queries 2-4 positions lower, impressions up."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-us/blog/page-41",
+    "date": "2026-10-26",
+    "cause": "ctr_drop",
+    "sure": false,
+    "note": "13 to 4 clicks at a better average position; small numbers."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-us/blog/page-50",
+    "date": "2026-10-12",
+    "cause": "position_loss",
+    "note": "The same queries sit 4 positions lower, one query from 11 to 35."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/",
+    "date": "2026-05-25",
+    "cause": "demand_drop",
+    "note": "Brand query halved (27 to 14 impressions) at position 1-2; the May core update overlaps but the site had one page then."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/de-de/blog/page-9",
+    "date": "2026-10-05",
+    "cause": "sitewide",
+    "note": "The /de-de/blog/ folder fell 40% the same weeks."
+  },
+  {
+    "site": "trailgear.example",
+    "path": null,
+    "date": "2026-09-28",
+    "cause": "own_change",
+    "note": "Almost all of the site loss is the page-1 post after its hurt change."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-gb/blog/page-32",
+    "date": "2026-10-04",
+    "cause": "deindexed",
+    "note": "PASS to Crawled - currently not indexed, impressions to 0."
+  },
+  {
+    "site": "fleetbook.example",
+    "path": "/page-67/page-68",
+    "date": "2026-06-01",
+    "cause": "sitewide",
+    "note": "The whole site lost its impressions the same weeks."
+  },
+  {
+    "site": "cityrunners.example",
+    "path": "/guides/page-345",
+    "date": "2026-10-26",
+    "cause": null,
+    "note": "Unclear: title rewritten 10 days before, main queries moved up, impressions fell."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/de-de/blog/page-9",
+    "date": "2026-09-14",
+    "cause": null,
+    "note": "Not a loss: clicks rose, only far-position impressions went."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-us/blog/page-50",
+    "date": "2026-09-14",
+    "cause": null,
+    "note": "Not a loss: clicks 3 to 10."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/de-de/blog/page-2",
+    "date": "2026-09-14",
+    "cause": null,
+    "note": "Unclear: 49 queries vanished while the page entered the index."
+  },
+  {
+    "site": "trailgear.example",
+    "path": "/en-us/blog/page-45",
+    "date": "2026-04-20",
+    "cause": null,
+    "note": "Unclear: a new page's launch spike fading, no query rows."
+  },
+  {
+    "site": "tidepool.example",
+    "path": "/blog/page-396",
+    "date": "2026-06-22",
+    "cause": null,
+    "note": "Not a loss: one click before and after."
+  }
+]

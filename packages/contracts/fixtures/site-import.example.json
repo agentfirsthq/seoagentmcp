@@ -1,0 +1,57 @@
+{
+  "format": "seoagentmcp/site-import@1",
+  "site": "fleetbook.example",
+  "context": {
+    "product": "Fleet maintenance software: service schedules, inspections and cost tracking for small fleets",
+    "audience": "Operations managers at companies with 5 to 200 vehicles",
+    "targets": "Grow organic trial signups from the US and UK",
+    "money_pages": [
+      "/",
+      "/pricing"
+    ],
+    "competitors": [
+      "logbook-rival.example",
+      "tripsheet.example"
+    ],
+    "dont_touch": [
+      "/legal/*"
+    ],
+    "notes": "Integration pages are written with partners, do not rewrite them"
+  },
+  "changes": [
+    {
+      "date": "2026-06-12",
+      "title": "Rewrote title and meta description of the preventive maintenance checklist",
+      "paths": [
+        "/blog/preventive-maintenance-checklist-for-fleets"
+      ],
+      "note": "Added the year and the PDF download to the title",
+      "commit": "a1b2c3d"
+    },
+    {
+      "date": "2026-09-03",
+      "title": "Added FAQ block to pricing",
+      "paths": [
+        "/pricing"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Add a cost table to the service interval post",
+      "why": "The post ranks 11-14 for 'how often to service fleet vehicles'",
+      "paths": [
+        "/blog/how-often-to-service-fleet-vehicles"
+      ]
+    }
+  ],
+  "keywords": [
+    {
+      "query": "preventive maintenance checklist fleet",
+      "path": "/blog/preventive-maintenance-checklist-for-fleets"
+    },
+    {
+      "query": "fleet maintenance software"
+    }
+  ]
+}

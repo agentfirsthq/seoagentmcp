@@ -1,0 +1,36 @@
+---
+// Product shot: the agent window from the landing hero, with one question, the answer
+// and the page's figure. Same chrome, avatar, chart card and satellites as the hero.
+import type { Figure } from '../../data/figures';
+import Blocks from './Blocks.astro';
+import Sat from './Sat.astro';
+
+interface Props {
+  slug: string;
+  q: string;
+  a: string;
+  next: string;
+  figure?: Figure;
+}
+const { slug, q, a, next, figure } = Astro.props;
+const sat = figure?.sat;
+---
+<div class="ds-shot" data-md="skip" aria-hidden="true">
+  {sat && <Sat sat={sat} d="1.4s" class="ds-sat" />}
+  <div class="win seq" style="--d:.1s">
+    <div class="chrome"><i></i><i></i><i></i><span class="title">Agent</span></div>
+    <div class="chat ds-chat">
+      <div class="msg-user seq" style="--d:.25s">{q}</div>
+      <div class="msg-agent seq" style="--d:.45s">
+        <div class="av"><b></b></div>
+        <div class="body">
+          <p class="lead" set:html={a} />
+          <div class="ds-stack">
+            {figure?.blocks.map((b, i) => <Blocks block={b} id={`g-${slug}-${i}`} />)}
+          </div>
+          <div class="actions"><span class="main">{next}</span><span>Show the data</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

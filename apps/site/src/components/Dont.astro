@@ -1,0 +1,28 @@
+---
+// Shared by the home page, pricing and every /vs/ page. Check the list against the code before release.
+const { current = '' } = Astro.props;
+const vs = [
+  { id: 'ahrefs', name: 'Ahrefs' },
+  { id: 'semrush', name: 'Semrush' },
+  { id: 'se-ranking', name: 'SE Ranking' },
+  { id: 'founderdata', name: 'FounderData' },
+  { id: 'openseo', name: 'OpenSEO' },
+  { id: 'peec', name: 'Peec AI' },
+].filter((v) => v.id !== current);
+---
+<section id="limits">
+  <div class="wrap">
+    <div class="shead rv">
+      <div class="eyebrow">Honest limits</div>
+      <h2>What seoagentmcp doesn't do.</h2>
+      <p>So you can rule it out in ten seconds.</p>
+    </div>
+    <ul class="dont rv">
+      <li><b>No hosted version.</b> It runs on your own Cloudflare account, so you need one.</li>
+      <li><b>No revenue or MRR.</b> It reads search and traffic data, not Stripe.</li>
+      <li><b>No app store or ads data.</b> Organic web search only.</li>
+            <li><b>No write access.</b> It never changes your site or your Google settings.</li>
+    </ul>
+    <p class="vs-links rv">Compared in detail with {vs.map((v, i) => <>{i > 0 && ', '}<a href={`/vs/${v.id}/`}>{v.name}</a></>)}{current !== 'hub' && <> · <a href="/vs/">all comparisons</a></>}</p>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+{
+  "name": "@seoagentmcp/site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/ai/build-markdown.mjs dist https://seoagentmcp.com",
+    "preview": "astro preview",
+    "deploy": "pnpm build && npx wrangler deploy",
+    "test": "node --test scripts/ai/negotiate.test.mjs scripts/ai/page-to-markdown.test.mjs",
+    "typecheck": "astro check",
+    "indexnow": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@seoagentmcp/ui": "workspace:*",
+    "astro": "^7.4.13",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.3",
+    "ultrahtml": "^1.7.0"
+  }
+}

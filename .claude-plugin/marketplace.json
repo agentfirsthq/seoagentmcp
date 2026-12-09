@@ -1,0 +1,23 @@
+{
+  "name": "seoagentmcp",
+  "owner": { "name": "agentfirsthq" },
+  "metadata": {
+    "description": "Workflows for the seoagentmcp MCP server: diagnose a drop, quick wins, did it work, weekly review, agent loop.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "seoagentmcp",
+      "description": "Five skills that run on your own Search Console data through the seoagentmcp MCP server and end in a shipped, logged change.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/diagnose-drop",
+        "./skills/quick-wins",
+        "./skills/did-it-work",
+        "./skills/weekly-review",
+        "./skills/agent-loop"
+      ]
+    }
+  ]
+}

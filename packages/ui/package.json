@@ -1,0 +1,24 @@
+{
+  "name": "@seoagentmcp/ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./charts": "./src/charts/index.ts",
+    "./format": "./src/format.ts",
+    "./stats": "./src/stats.ts",
+    "./styles/*": "./src/styles/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "react": "^19",
+    "vitest": "^4.1.12"
+  }
+}
