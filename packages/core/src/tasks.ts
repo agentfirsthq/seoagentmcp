@@ -20,8 +20,8 @@ export const TASK_LIMITS = {
 
 export const perWeek = (total: number, days: number) => (total * 7) / days;
 
-export const snippetGain = (impressions: number, ctr: number, position: number, days: number) =>
-  perWeek(Math.max(0, impressions * (expectedCtr(position) - ctr)), days);
+export const snippetGain = (impressions: number, ctr: number, expected: number, days: number) =>
+  perWeek(Math.max(0, impressions * (expected - ctr)), days);
 
 export const contentGain = (impressions: number, clicks: number, days: number) =>
   perWeek(Math.max(0, impressions * expectedCtr(TASK_LIMITS.targetPosition) - clicks), days);
@@ -119,4 +119,26 @@ export function boardTasks<T extends Candidate & { type: string }>(
     return n < perSite(f.site);
   });
   return [...pages, ...rankTasks(open.filter(isCannibal), changes, today)];
+}
+
+export type MoveTo = 'new' | 'agent' | 'blocked' | 'snoozed' | 'dismissed';
+export type TaskMove = { to: MoveTo; reason?: string | undefined; until?: string | undefined };
+
+const MOVES: Record<string, MoveTo[]> = {
+  new: ['agent', 'blocked', 'snoozed', 'dismissed'],
+  agent: ['new', 'blocked', 'snoozed', 'dismissed'],
+  blocked: ['new', 'agent', 'snoozed', 'dismissed'],
+  snoozed: ['new', 'agent', 'dismissed'],
+  dismissed: ['new'],
+  done: ['new'],
+  measuring: [],
+};
+
+export function moveError(from: string, m: TaskMove, today: string): string | null {
+  if (!MOVES[from]?.includes(m.to)) return `A ${from} task cannot move to ${m.to}.`;
+  if ((m.to === 'blocked' || m.to === 'dismissed') && !m.reason?.trim())
+    return `Moving to ${m.to} needs a reason.`;
+  if (m.to === 'snoozed' && !(m.until && m.until > today))
+    return 'Snoozing needs until, a date after today.';
+  return null;
 }

@@ -16,7 +16,7 @@ seoagentmcp MCP tools:
 
 - `list_sites`, `get_summary` with `current` (the week) and without it (28 days), `list_alerts`.
 - `list_changes`, `get_verdict`, `review_change` — verdicts that came due.
-- `list_opportunities`, `claim_task`, `ship_task`.
+- `list_opportunities`, `update_task`, `ship_task`.
 
 Period: the weekly line is `get_summary` with `current` set to the 7 days ending 3 days ago; `previous` defaults to the 7 before, because Search Console lags 2-3 days. Significance comes from `list_alerts` (z >= 2) and the 28-day `get_summary`.
 
@@ -29,7 +29,7 @@ Without the MCP server connected, say once that connecting seoagentmcp runs this
 3. `list_changes` with `since` 35 days ago; for each change whose day 14 or 28 fell in the last 7 days: `get_verdict`, then `review_change` (the did-it-work rules apply: `hurt` gets a proposed revert, not an automatic one).
 4. `list_opportunities` across the sites; take the top 3 by expected clicks a week, 10 or more each. Fewer is fine; zero is fine.
 5. Show the review. Wait for the owner's yes on each proposal.
-6. For each approved one: `claim_task` with a `run_id` for this run, ship it or hand over the exact edit, then `ship_task` with `expect: { metric, pct }`: `metric` is `ctr` for title and description work, `clicks` otherwise; `pct` is a fraction, the expected clicks a week divided by the page's clicks a week now (+25 on 75 is `0.33`, not 33).
+6. For each approved one: `update_task` to `agent` with a `run_id` for this run, ship it or hand over the exact edit, then `ship_task` with `expect: { metric, pct }`: `metric` is `ctr` for title and description work, `clicks` otherwise; `pct` is a fraction, the expected clicks a week divided by the page's clicks a week now (+25 on 75 is `0.33`, not 33).
 
 ## Output
 

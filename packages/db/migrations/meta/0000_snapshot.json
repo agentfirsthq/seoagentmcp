@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "6a58ae47-c46a-43e4-bb04-3c0c3b9e5c55",
+  "id": "67fdd885-68ca-4be0-a4b4-d937777155a2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "accounts": {
@@ -5295,6 +5295,34 @@
           "notNull": false,
           "autoincrement": false
         },
+        "lever": {
+          "name": "lever",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "hypothesis": {
+          "name": "hypothesis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "until": {
+          "name": "until",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "facts": {
           "name": "facts",
           "type": "text",
@@ -5442,7 +5470,7 @@
       "checkConstraints": {
         "tasks_status": {
           "name": "tasks_status",
-          "value": "\"tasks\".\"status\" in ('new', 'agent', 'measuring', 'done')"
+          "value": "\"tasks\".\"status\" in ('new', 'agent', 'blocked', 'snoozed', 'measuring', 'done', 'dismissed')"
         },
         "tasks_kind": {
           "name": "tasks_kind",

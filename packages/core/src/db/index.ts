@@ -5,6 +5,7 @@ export * from './aio.ts';
 export * from './backlinks.ts';
 export * from './behavior.ts';
 export * from './bing-crux.ts';
+export * from './board.ts';
 export * from './brand-split.ts';
 export * from './changes.ts';
 export * from './collect.ts';

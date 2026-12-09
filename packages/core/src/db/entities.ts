@@ -171,7 +171,8 @@ export async function listTasks(t: Tenant, domain?: string, id?: number): Promis
   >(
     t,
     sql`select t.id, sites.domain, t.title, t.why, t.status, t.kind, t.created_by, t.assignee,
-        t.action, t.facts, t.evidence, coalesce(r.rep, t.change_id) change_id, t.outcome,
+        t.action, t.lever, t.hypothesis, t.reason, t.until, t.facts, t.evidence,
+        coalesce(r.rep, t.change_id) change_id, t.outcome,
         t.timeline, t.created_at, t.updated_at
       from tasks t join sites on sites.id = t.site_id
       left join ${representatives(t)} r on r.id = t.change_id

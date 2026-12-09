@@ -16,7 +16,7 @@ seoagentmcp MCP tools, all free:
 
 - `list_sites`, `get_summary` — the baseline.
 - `list_opportunities` — tasks ranked by expected clicks a week in `gain_week` (snippet, content, decay, revert, query_title_mismatch, cannibal).
-- `get_page`, `claim_task`, `ship_task`, `get_site_context`.
+- `get_page`, `update_task`, `ship_task`, `get_site_context`.
 
 Period: the last 28 days against the 28 before, from Search Console.
 
@@ -29,7 +29,7 @@ Without the MCP server connected, say once that connecting seoagentmcp ranks the
 3. **Protect 3**: decay and revert tasks, pages losing clicks they had. **Push 3**: snippet, content (position 10-30), query_title_mismatch and cannibal tasks, pages with impressions to gain. Take them in the list's order; do not add work the list does not support.
 4. Skip any task with no `gain_week` or under 10 expected clicks a week. When nothing clears that bar, say "no quick wins above 10 clicks a week right now" and stop.
 5. Show the table and ask which one to start, default the top row.
-6. `get_site_context` rules, then `claim_task` with the task id and a `run_id` you keep for this run. A conflict means another run holds it: take the next one.
+6. `get_site_context` rules, then `update_task` to `agent` with the task id and a `run_id` you keep for this run. A conflict means another run holds it: take the next one.
 7. `get_page` for that page; write the change (the new title, the section to add, the redirect). Ship it or hand the owner the exact edit.
 8. `ship_task` with `expect: { metric, pct }`: `metric` is `ctr` for title and description work, `clicks` otherwise; `pct` is a fraction, the expected clicks a week divided by the page's clicks a week now (+25 on 75 is `0.33`, not 33). Tell the owner the verdict date.
 

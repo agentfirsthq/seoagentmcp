@@ -784,6 +784,10 @@ CREATE TABLE `tasks` (
 	`claimed_by` text,
 	`claimed_until` text,
 	`action` text,
+	`lever` text,
+	`hypothesis` text,
+	`reason` text,
+	`until` text,
 	`facts` text DEFAULT '[]' NOT NULL,
 	`evidence` text DEFAULT '[]' NOT NULL,
 	`pages` text DEFAULT '[]' NOT NULL,
@@ -797,7 +801,7 @@ CREATE TABLE `tasks` (
 	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
 	FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`change_id`) REFERENCES `changes`(`id`) ON UPDATE no action ON DELETE set null,
-	CONSTRAINT "tasks_status" CHECK("tasks"."status" in ('new', 'agent', 'measuring', 'done')),
+	CONSTRAINT "tasks_status" CHECK("tasks"."status" in ('new', 'agent', 'blocked', 'snoozed', 'measuring', 'done', 'dismissed')),
 	CONSTRAINT "tasks_kind" CHECK("tasks"."kind" in ('drop', 'opportunity', 'source', 'index', 'spend', 'change'))
 );
 --> statement-breakpoint

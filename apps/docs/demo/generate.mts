@@ -2015,9 +2015,9 @@ const CALLS: Call[] = [
     '2026-11-03T08:47:00.000Z',
   ],
   [CLAUDE, 'get_queries', BK, 'Top 40 queries, 28 days', 3380, 0, '2026-11-09T09:30:00.000Z'],
-  [CURSOR, 'claim_task', FB, 'Claimed T-33', 210, 0, '2026-11-10T11:41:00.000Z'],
+  [CURSOR, 'update_task', FB, 'Claimed T-33', 210, 0, '2026-11-10T11:41:00.000Z'],
   [CURSOR, 'ship_task', FB, 'Shipped T-33 to /', 480, 0, '2026-11-10T14:20:00.000Z'],
-  [CLAUDE, 'claim_task', TG, 'Claimed T-31', 220, 0, '2026-11-12T13:01:00.000Z'],
+  [CLAUDE, 'update_task', TG, 'Claimed T-31', 220, 0, '2026-11-12T13:01:00.000Z'],
   [CLAUDE, 'ship_task', TG, `Shipped T-31 to ${SHOWCASE}`, 510, 0, '2026-11-12T13:40:00.000Z'],
   [
     CODEX,
@@ -2085,7 +2085,7 @@ const CALLS: Call[] = [
     '2026-11-19T16:12:00.000Z',
     'held_for_approval',
   ],
-  [CURSOR, 'claim_task', TG, 'Claimed T-19', 210, 0, '2026-11-19T18:20:00.000Z'],
+  [CURSOR, 'update_task', TG, 'Claimed T-19', 210, 0, '2026-11-19T18:20:00.000Z'],
   [
     CODEX,
     'get_page',
@@ -2095,7 +2095,7 @@ const CALLS: Call[] = [
     0,
     '2026-11-20T06:45:00.000Z',
   ],
-  [CODEX, 'claim_task', BK, 'Claimed T-28', 200, 0, '2026-11-20T06:48:00.000Z'],
+  [CODEX, 'update_task', BK, 'Claimed T-28', 200, 0, '2026-11-20T06:48:00.000Z'],
   [CLAUDE, 'get_queries', TG, 'Top 40 queries, 28 days', 3120, 0, '2026-11-20T07:03:00.000Z'],
   [
     CLAUDE,
@@ -2106,7 +2106,7 @@ const CALLS: Call[] = [
     0.004,
     '2026-11-20T07:02:00.000Z',
   ],
-  [CLAUDE, 'claim_task', TG, 'Claimed T-21', 220, 0, '2026-11-20T07:04:00.000Z'],
+  [CLAUDE, 'update_task', TG, 'Claimed T-21', 220, 0, '2026-11-20T07:04:00.000Z'],
 ];
 const toolCalls = [...CALLS]
   .sort((a, b) => a[6].localeCompare(b[6]))

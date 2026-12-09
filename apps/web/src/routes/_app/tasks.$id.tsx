@@ -30,16 +30,24 @@ const STATUS: Record<Task['status'], { text: string; tone: Tone }> = {
   agent: { text: 'With agent', tone: undefined },
   measuring: { text: 'Measuring', tone: 'info' },
   done: { text: 'Done', tone: undefined },
+  blocked: { text: 'Waits for you', tone: 'warn' },
+  snoozed: { text: 'Snoozed', tone: undefined },
+  dismissed: { text: 'Dismissed', tone: undefined },
 };
 
 /** The prompt an agent gets: the task itself plus the MCP calls that move it across the board. */
 function buildPrompt(t: Task): string {
   const facts = t.facts.filter((f) => f.value).map((f) => `- ${f.label}: ${f.value}`);
-  const head = [`Task ${t.id} on ${t.site}: ${t.title}`, `Why: ${t.why}`, ...facts].join('\n');
+  const head = [
+    `Task ${t.id} on ${t.site}: ${t.title}`,
+    `Why: ${t.why}`,
+    ...(t.hypothesis ? [`Hypothesis: ${t.hypothesis}`] : []),
+    ...facts,
+  ].join('\n');
   const steps =
-    t.status === 'new'
+    t.status === 'new' || t.status === 'blocked'
       ? [
-          `1. claim_task("${t.id}")`,
+          `1. update_task("${t.id}", status: "agent")`,
           `2. get_task("${t.id}") for the evidence, then fix what we control.`,
           `3. ship_task("${t.id}", { commit, pages }) when it is deployed.`,
         ]
@@ -116,8 +124,21 @@ function Body({
           <h1 className="text-[17px]">{t.title}</h1>
           <div className="lead">{t.why}</div>
         </div>
-        {t.facts.length > 0 && (
+        {(t.lever || t.hypothesis || t.reason || t.until || t.facts.length > 0) && (
           <dl className="kv">
+            {[
+              { label: 'Lever', value: t.lever },
+              { label: 'Hypothesis', value: t.hypothesis },
+              { label: t.status === 'blocked' ? 'Waits for' : 'Reason', value: t.reason },
+              { label: 'Snoozed until', value: t.until },
+            ]
+              .filter((f) => f.value)
+              .map((f) => (
+                <div key={f.label} className="contents">
+                  <dt>{f.label}</dt>
+                  <dd className="break-words">{f.value}</dd>
+                </div>
+              ))}
             {t.facts.map((f) => (
               <div key={f.label} className="contents">
                 <dt>{f.label}</dt>

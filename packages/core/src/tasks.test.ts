@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectedCtr } from './ctr.ts';
 import { boardTasks, contentGain, rankTasks, snippetGain } from './tasks.ts';
 
 describe('rankTasks', () => {
@@ -15,8 +16,8 @@ describe('rankTasks', () => {
   });
 
   it('orders by gain and keeps one task per page', () => {
-    const big = snippetGain(300 * 28, 0.01, 4, 28);
-    const small = snippetGain(100 * 28, 0.01, 4, 28);
+    const big = snippetGain(300 * 28, 0.01, expectedCtr(4), 28);
+    const small = snippetGain(100 * 28, 0.01, expectedCtr(4), 28);
     const tasks = rankTasks(
       [
         { site: 'a.com', path: '/small', gain: small },

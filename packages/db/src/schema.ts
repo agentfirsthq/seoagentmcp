@@ -777,6 +777,10 @@ export const tasks = sqliteTable(
     claimedBy: text('claimed_by'),
     claimedUntil: text('claimed_until'),
     action: text('action'),
+    lever: text('lever'),
+    hypothesis: text('hypothesis'),
+    reason: text('reason'),
+    until: text('until'),
     facts: json<{ label: string; value: string }[]>('facts', '[]'),
     evidence: json<unknown[]>('evidence', '[]'),
     pages: json<
@@ -802,7 +806,10 @@ export const tasks = sqliteTable(
     index('tasks_status').on(t.status),
     index('tasks_site').on(t.siteId),
     index('tasks_change').on(t.changeId),
-    check('tasks_status', sql`${t.status} in ('new', 'agent', 'measuring', 'done')`),
+    check(
+      'tasks_status',
+      sql`${t.status} in ('new', 'agent', 'blocked', 'snoozed', 'measuring', 'done', 'dismissed')`,
+    ),
     check(
       'tasks_kind',
       sql`${t.kind} in ('drop', 'opportunity', 'source', 'index', 'spend', 'change')`,

@@ -18,7 +18,7 @@ Tasks are the work queue the agent reads with `list_opportunities`. Monitoring c
 | Column | What is in it | How a card gets there |
 |---|---|---|
 | **Needs you** | New tasks from monitoring, changes that hurt, broken sources | Hourly collection and the weekly task run |
-| **With agent** | Tasks an agent claimed or you handed over | `claim_task`, or **Copy prompt** on the card |
+| **With agent** | Tasks an agent claimed or you handed over | `update_task`, or **Copy prompt** on the card |
 | **Measuring** | Shipped changes waiting for their verdict | `ship_task` or `log_change` |
 | **Done** | Changes with a 28-day verdict: helped, hurt or no effect | The verdict, at day 28 |
 

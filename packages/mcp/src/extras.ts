@@ -63,7 +63,7 @@ export function registerExtras(server: McpServer, call: Call): void {
           role: 'user' as const,
           content: {
             type: 'text' as const,
-            text: `Weekly review of ${site}: call get_summary, then list_alerts, then list_opportunities. Report the week in three lines: what moved, why (quote alert causes), and the top task with its expected clicks a week. Then claim_task the top task and ship it, or say what blocks you.`,
+            text: `Weekly review of ${site}: call get_summary, then list_alerts, then list_opportunities. Report the week in three lines: what moved, why (quote alert causes), and the top task with its expected clicks a week. Then update_task the top task and ship it, or say what blocks you.`,
           },
         },
       ],

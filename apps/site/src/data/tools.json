@@ -51,7 +51,7 @@
   {
     "name": "connect_source",
     "group": "Setup",
-    "description": "Connects a source. Without its key it returns a page where the owner enters it (never ask for keys in chat); once the key is saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX to the sites. For search_console it returns gcloud commands to run on the owner’s machine after they agree.",
+    "description": "Connects a source. Without its key: a page where the owner enters it (never ask for keys in chat); once saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX. search_console: gcloud commands for the owner’s machine, once they agree.",
     "write": true,
     "price": null,
     "input": {
@@ -105,7 +105,7 @@
   {
     "name": "get_summary",
     "group": "Read",
-    "description": "Clicks, impressions, CTR and average position for the last 28 days against the previous 28; brand_split: query clicks that name the site (brand_names, display name, domain) against the rest; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.",
+    "description": "Clicks, impressions, CTR, position: last 28 days vs the 28 before, or current vs previous (default: the same length right before). Plus brand_split (queries naming the site vs the rest), new_pages funnel, behavior (GA4/Umami views, conversions), bing, core_web_vitals.",
     "write": false,
     "price": null,
     "input": {
@@ -483,7 +483,7 @@
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         },
         "pr": {
-          "description": "Pull request number. Without deployed_at the change waits for the merge.",
+          "description": "PR number; without deployed_at the change waits for the merge.",
           "type": "integer",
           "exclusiveMinimum": 0,
           "maximum": 1000000
@@ -493,7 +493,7 @@
           "maxLength": 80
         },
         "actor": {
-          "description": "Who shipped it; defaults to the agent name.",
+          "description": "Default: the agent name.",
           "type": "string",
           "maxLength": 80
         },
@@ -554,7 +554,7 @@
   {
     "name": "import_site_data",
     "group": "Setup",
-    "description": "Imports a seoagentmcp/site-import@1 bundle (schema: /import/schema.json): site context, past SEO changes, open tasks, target keywords. dry_run (default) only plans; changes older than 14 days get verdicts at once.",
+    "description": "Imports a seoagentmcp/site-import@1 bundle (schema: /import/schema.json): context, past changes, open tasks, keywords. dry_run (default) only plans; changes over 14 days old get verdicts at once.",
     "write": true,
     "price": null,
     "input": {
@@ -585,7 +585,7 @@
   {
     "name": "list_opportunities",
     "group": "Diagnose",
-    "description": "What to do first: open tasks by expected clicks a week, filtered by kind. What each kind means and how to act on it: guide topic tools.",
+    "description": "Open tasks by expected clicks a week, filtered by kind; kinds explained in guide topic tools.",
     "write": false,
     "price": null,
     "input": {
@@ -613,7 +613,9 @@
             "ai_claim",
             "ai_tech",
             "ai_fact",
-            "ai_earn"
+            "ai_earn",
+            "site_drop",
+            "site_index"
           ]
         },
         "limit": {
@@ -635,7 +637,7 @@
   {
     "name": "explain_change",
     "group": "Diagnose",
-    "description": "Why clicks moved on a page or the whole site: ranks causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: the last 28 days vs the 28 before; period sets the after window.",
+    "description": "Why clicks moved on a page or site: ranked causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: last 28 days vs the 28 before; period sets the after window.",
     "write": false,
     "price": null,
     "input": {
@@ -691,7 +693,7 @@
   {
     "name": "ship_task",
     "group": "Act",
-    "description": "Marks a task (T-12) shipped: logs the change and moves the task to measuring; the 28-day verdict closes it. expect: the metric the verdict judges.",
+    "description": "Marks a task shipped: logs the change, moves it to measuring; the 28-day verdict closes it. expect: the metric judged.",
     "write": true,
     "price": null,
     "input": {
@@ -734,7 +736,7 @@
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
         },
         "pr": {
-          "description": "Pull request number. Without deployed_at the change waits for the merge.",
+          "description": "PR number; without deployed_at the change waits for the merge.",
           "type": "integer",
           "exclusiveMinimum": 0,
           "maximum": 1000000
@@ -772,9 +774,9 @@
     }
   },
   {
-    "name": "claim_task",
+    "name": "update_task",
     "group": "Act",
-    "description": "Claims a task (T-12) for a run for 6 hours so two runs never do the same work; claiming again with the same run_id extends the claim.",
+    "description": "Moves a task: agent claims 6 h per run_id, blocked waits on the owner, snoozed until a date, dismissed closes, new reopens. blocked/dismissed need a reason; a lone comment is a note.",
     "write": true,
     "price": null,
     "input": {
@@ -785,16 +787,57 @@
           "type": "string",
           "pattern": "^T-\\d+$"
         },
+        "status": {
+          "type": "string",
+          "enum": [
+            "new",
+            "agent",
+            "blocked",
+            "snoozed",
+            "dismissed"
+          ]
+        },
         "run_id": {
           "type": "string",
           "minLength": 1,
           "maxLength": 80
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "until": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 500
         }
       },
       "required": [
-        "task_id",
-        "run_id"
+        "task_id"
       ]
+    }
+  },
+  {
+    "name": "get_board_due",
+    "group": "Act",
+    "description": "Daily run start: verdicts due, closed, blocked, stale claims, found since a date (default yesterday), 3 best next.",
+    "write": false,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "site": {
+          "type": "string"
+        },
+        "since": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
     }
   },
   {
@@ -883,7 +926,7 @@
   {
     "name": "keyword_metrics",
     "group": "Act",
-    "description": "Paid, via treg.to: Google monthly volume, CPC, difficulty, intent and 12-month trend for up to 100 keywords. Without max_cost it returns the price and spends nothing; repeats within 30 days are free. Volumes are saved as keyword demand for missing_page tasks.",
+    "description": "Paid (treg.to): volume, CPC, difficulty, intent, 12-month trend for up to 100 keywords. Without max_cost: the price only. Repeats within 30 days are free. Volumes feed missing_page tasks.",
     "write": true,
     "price": "$0.026 for 10 keywords",
     "input": {
@@ -929,7 +972,7 @@
   {
     "name": "serp_snapshot",
     "group": "Act",
-    "description": "Paid, via treg.to: live Google results for a keyword: site rank, who is above, SERP features. Without max_cost returns only the price; a repeat within a day is free.",
+    "description": "Paid (treg.to): live Google results for a keyword: site rank, who is above, SERP features. Without max_cost: the price only. Repeats within a day are free.",
     "write": true,
     "price": "$0.004 for top 10 results",
     "input": {

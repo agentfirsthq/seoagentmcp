@@ -1,5 +1,5 @@
 import { ChangeKind, IMPORT_FORMAT, IsoDate, Period, SiteImport } from '@seoagentmcp/contracts';
-import { normalizePath, spikeText } from '@seoagentmcp/core';
+import { addDays, normalizePath, spikeText } from '@seoagentmcp/core';
 import * as q from '@seoagentmcp/core/queries';
 import { explain } from '@seoagentmcp/explain';
 import { z } from 'zod';
@@ -25,7 +25,7 @@ const prArg = z
   .positive()
   .max(1e6)
   .optional()
-  .describe('Pull request number. Without deployed_at the change waits for the merge.');
+  .describe('PR number; without deployed_at the change waits for the merge.');
 const taskId = z.string().regex(/^T-\d+$/);
 
 /** Only the first edit of a page that day gets a verdict run; later ones share it. */
@@ -149,7 +149,7 @@ export const workTools: Tool[] = [
       deployed_at: deployedAt,
       pr: prArg,
       commit: z.string().max(80).optional(),
-      actor: z.string().max(80).optional().describe('Who shipped it; defaults to the agent name.'),
+      actor: z.string().max(80).optional().describe('Default: the agent name.'),
       idempotency_key: z
         .string()
         .max(120)
@@ -193,7 +193,7 @@ export const workTools: Tool[] = [
   siteTool({
     name: 'import_site_data',
     write: true,
-    description: `Imports a ${IMPORT_FORMAT} bundle (schema: /import/schema.json): site context, past SEO changes, open tasks, target keywords. dry_run (default) only plans; changes older than 14 days get verdicts at once.`,
+    description: `Imports a ${IMPORT_FORMAT} bundle (schema: /import/schema.json): context, past changes, open tasks, keywords. dry_run (default) only plans; changes over 14 days old get verdicts at once.`,
     input: z.object({
       bundle: z.record(z.string(), z.unknown()).describe(`A ${IMPORT_FORMAT} bundle for this site`),
       dry_run: z.boolean().default(true),
@@ -235,7 +235,7 @@ export const workTools: Tool[] = [
   tool({
     name: 'list_opportunities',
     description:
-      'What to do first: open tasks by expected clicks a week, filtered by kind. What each kind means and how to act on it: guide topic tools.',
+      'Open tasks by expected clicks a week, filtered by kind; kinds explained in guide topic tools.',
     input: z.object({ site: siteArg, kind: z.enum(q.OPPORTUNITY_KINDS).optional(), ...paging }),
     run: async (args, ctx, scope) => {
       const site = optionalSite(args.site, scope);
@@ -268,7 +268,7 @@ export const workTools: Tool[] = [
   siteTool({
     name: 'explain_change',
     description:
-      'Why clicks moved on a page or the whole site: ranks causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: the last 28 days vs the 28 before; period sets the after window.',
+      'Why clicks moved on a page or site: ranked causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: last 28 days vs the 28 before; period sets the after window.',
     input: z.object({ url: urlArg, period: Period.optional() }),
     run: async (args, ctx, domain) => {
       const after = args.period ?? (await q.dataWindow(ctx.t)).cur;
@@ -338,7 +338,7 @@ export const workTools: Tool[] = [
     name: 'ship_task',
     write: true,
     description:
-      'Marks a task (T-12) shipped: logs the change and moves the task to measuring; the 28-day verdict closes it. expect: the metric the verdict judges.',
+      'Marks a task shipped: logs the change, moves it to measuring; the 28-day verdict closes it. expect: the metric judged.',
     input: z.object({
       task_id: taskId,
       summary: z.string().min(3).max(200),
@@ -382,28 +382,75 @@ export const workTools: Tool[] = [
     },
   }),
   tool({
-    name: 'claim_task',
+    name: 'update_task',
     write: true,
     description:
-      'Claims a task (T-12) for a run for 6 hours so two runs never do the same work; claiming again with the same run_id extends the claim.',
-    input: z.object({ task_id: taskId, run_id: z.string().min(1).max(80) }),
+      'Moves a task: agent claims 6 h per run_id, blocked waits on the owner, snoozed until a date, dismissed closes, new reopens. blocked/dismissed need a reason; a lone comment is a note.',
+    input: z.object({
+      task_id: taskId,
+      status: z.enum(['new', 'agent', 'blocked', 'snoozed', 'dismissed']).optional(),
+      run_id: z.string().min(1).max(80).optional(),
+      reason: z.string().max(300).optional(),
+      until: IsoDate.optional(),
+      comment: z.string().max(500).optional(),
+    }),
     run: async (args, ctx, scope) => {
       const task = await readableTask(ctx, scope, args.task_id);
       if ('error' in task) return task;
-      const r = await q.claimTask(ctx.t, args.task_id, args.run_id);
+      const r = await q.updateTask(
+        ctx.t,
+        args.task_id,
+        {
+          to: args.status,
+          reason: args.reason,
+          until: args.until,
+          comment: args.comment,
+          runId: args.run_id,
+        },
+        ctx.key.name,
+      );
       if ('error' in r) return fail('conflict', r.error);
       return respond({
         site: task.site,
-        summary: `${args.task_id} is yours until ${r.claimedUntil}.`,
-        data: { task_id: args.task_id, run_id: args.run_id, claimed_until: r.claimedUntil },
-        next_actions: [
-          {
-            tool: 'ship_task',
-            args: { task_id: args.task_id },
-            why: 'Log the edit and start the verdict',
-            after: 'the change is live',
-          },
-        ],
+        summary: `${args.task_id} is ${r.status}.`,
+        data: r,
+        next_actions:
+          r.status === 'agent'
+            ? [
+                {
+                  tool: 'ship_task',
+                  args: { task_id: args.task_id },
+                  why: 'Log the edit and start the verdict',
+                  after: 'the change is live',
+                },
+              ]
+            : [],
+      });
+    },
+  }),
+  tool({
+    name: 'get_board_due',
+    description:
+      'Daily run start: verdicts due, closed, blocked, stale claims, found since a date (default yesterday), 3 best next.',
+    input: z.object({ site: siteArg, since: IsoDate.optional() }),
+    run: async (args, ctx, scope) => {
+      const site = optionalSite(args.site, scope);
+      if (typeof site === 'object') return site;
+      const due = await q.boardDue(ctx.t, site, args.since ?? addDays(today(), -1));
+      const mine = <T extends { site: string }>(l: T[]) =>
+        l.filter((x) => scope.allowed.has(x.site));
+      const data = {
+        verdicts_due: mine(due.verdicts_due),
+        closed: mine(due.closed),
+        blocked: mine(due.blocked),
+        stale_claims: mine(due.stale_claims),
+        found: mine(due.found),
+        next: mine(due.next),
+      };
+      return respond({
+        ...(site ? { site } : {}),
+        summary: `${data.verdicts_due.length} verdict(s) due, ${data.closed.length} closed, ${data.blocked.length} blocked, ${data.found.length} new; next: ${data.next[0]?.title ?? 'nothing open'}.`,
+        data,
       });
     },
   }),

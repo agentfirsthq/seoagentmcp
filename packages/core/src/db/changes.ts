@@ -1,8 +1,9 @@
 import type { ChangeKind, Outcome } from '@seoagentmcp/contracts';
 import { schema } from '@seoagentmcp/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { addDays } from '../dates.ts';
+import { addDays, toIsoDate } from '../dates.ts';
 import type { Spike } from '../spike.ts';
+import { moveError, type TaskMove } from '../tasks.ts';
 import {
   afterSpike,
   type Expect,
@@ -502,6 +503,61 @@ export async function claimTask(
     return { error: `Task ${taskId} is claimed by ${by} until ${until}.` };
   }
   return { task: taskId, claimedUntil };
+}
+
+export type TaskUpdate = {
+  to?: TaskMove['to'] | undefined;
+  reason?: string | undefined;
+  until?: string | undefined;
+  comment?: string | undefined;
+  runId?: string | undefined;
+};
+
+/** Moves a task through its lifecycle and records why on its timeline; measuring and done come from ship_task and verdicts. */
+export async function updateTask(
+  t: Tenant,
+  taskId: string,
+  u: TaskUpdate,
+  who: string,
+  now = new Date(),
+): Promise<{ task: string; status: string } | { error: string }> {
+  const task = await getTask(t, taskId);
+  if (!task) return { error: `No task ${taskId}.` };
+  const to = u.to;
+  if (to) {
+    const e = moveError(task.status, { to, reason: u.reason, until: u.until }, toIsoDate(now));
+    if (e) return { error: e };
+  } else if (!u.comment) return { error: 'Nothing to update: pass a status or a comment.' };
+  if (to === 'agent') {
+    const r = await claimTask(t, taskId, u.runId ?? who, now);
+    if ('error' in r) return r;
+  }
+  const text = [
+    to && `Moved to ${to}${to === 'new' && task.outcome ? ` after ${task.outcome}` : ''}`,
+    u.reason,
+    to === 'snoozed' && `Until ${u.until}`,
+    u.comment,
+  ]
+    .filter(Boolean)
+    .join('. ');
+  const tk = schema.tasks;
+  const id = Number(taskId.slice(2));
+  const at = now.toISOString();
+  await t.db
+    .update(tk)
+    .set({
+      updatedAt: at,
+      timeline: sql`json_insert(${tk.timeline}, '$[#]', json(${JSON.stringify({ who, at, text })}))`,
+      ...(to && {
+        status: to,
+        reason: u.reason ?? null,
+        until: to === 'snoozed' ? (u.until ?? null) : null,
+        ...(to !== 'agent' && { claimedBy: null, claimedUntil: null }),
+        ...(to === 'new' && task.status === 'done' && { outcome: null, changeId: null }),
+      }),
+    })
+    .where(eq(tk.id, id));
+  return { task: taskId, status: to ?? task.status };
 }
 
 export async function changeSite(t: Tenant, changeId: string): Promise<string | null> {

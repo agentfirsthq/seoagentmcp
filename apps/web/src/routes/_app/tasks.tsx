@@ -14,8 +14,14 @@ const VIEW_LABEL: Record<View, string> = {
   all: 'All',
 };
 const isView = (v: unknown): v is View => VIEWS.includes(v as View) && v !== 'all';
-const STATUSES = ['new', 'agent', 'measuring', 'done'] as const satisfies readonly TaskStatus[];
-const isStatus = (v: unknown): v is TaskStatus => STATUSES.includes(v as TaskStatus);
+const STATUSES = [
+  'new',
+  'agent',
+  'measuring',
+  'done',
+  'snoozed',
+] as const satisfies readonly TaskStatus[];
+const isStatus = (v: unknown): v is TaskStatus => (STATUSES as readonly unknown[]).includes(v);
 
 export const Route = createFileRoute('/_app/tasks')({
   validateSearch: (
@@ -49,9 +55,16 @@ export const Route = createFileRoute('/_app/tasks')({
 // note: a column shows its newest cards only until "N more" opens the whole column (?full=); paging or a List view comes with real volumes.
 const COL_CAP = 8;
 
-const COLS: { status: TaskStatus; name: string; hint: string; empty: string }[] = [
+const COLS: {
+  status: TaskStatus;
+  also?: TaskStatus[];
+  name: string;
+  hint: string;
+  empty: string | null;
+}[] = [
   {
     status: 'new',
+    also: ['blocked'],
     name: 'Needs you',
     hint: 'from monitoring',
     empty: 'Nothing waits for you right now.',
@@ -74,6 +87,13 @@ const COLS: { status: TaskStatus; name: string; hint: string; empty: string }[] 
     hint: 'verdict by data',
     empty: 'Verdicts land here: helped, hurt or no effect.',
   },
+  {
+    status: 'snoozed',
+    also: ['dismissed'],
+    name: 'Parked',
+    hint: 'snoozed or dismissed',
+    empty: null,
+  },
 ];
 
 function Tasks() {
@@ -85,7 +105,8 @@ function Tasks() {
   const shown = tasks
     .filter((t) => inTaskView(t, view))
     .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
-  const waiting = tasks.filter((t) => t.status === 'new').length + broken.length;
+  const waiting =
+    tasks.filter((t) => t.status === 'new' || t.status === 'blocked').length + broken.length;
   const byChange = new Map(verdicts.map((v) => [v.change_id, v]));
   return (
     <>
@@ -104,7 +125,8 @@ function Tasks() {
             {'\n'}
             <span className="k">list_tasks</span>({'{'} status: <span className="s">"new"</span>{' '}
             {'}'}){'\n'}
-            <span className="k">claim_task</span>(<span className="s">"T-41"</span>){'  '}
+            <span className="k">update_task</span>(<span className="s">"T-41"</span>,{' '}
+            <span className="s">"agent"</span>){'  '}
             <span className="c">{'// → With agent'}</span>
             {'\n'}
             <span className="k">ship_task</span>(<span className="s">"T-41"</span>, {'{'} commit:{' '}
@@ -132,7 +154,7 @@ function Tasks() {
           }
         />
       </Bar>
-      {/* note: no drag and drop between columns, status changes come from agents (claim_task/ship_task); add dnd with the task API */}
+      {/* note: no drag and drop between columns, status changes come from agents (update_task/ship_task); add dnd with the task API */}
       {tasks.length === 0 && broken.length === 0 ? (
         <div className="page">
           <Empty
@@ -148,9 +170,10 @@ function Tasks() {
       ) : (
         <div className="board">
           {COLS.map((c) => {
-            const list = shown.filter((t) => t.status === c.status);
+            const list = shown.filter((t) => t.status === c.status || c.also?.includes(t.status));
             const full = search.full === c.status;
             const sources = c.status === 'new' && (!view || view === 'needs') ? broken : [];
+            if (c.empty === null && list.length === 0) return null;
             return (
               <div className="col" key={c.status}>
                 <header>
@@ -240,6 +263,19 @@ function TaskCard({ task: t, verdict }: { task: Task; verdict: Verdict | undefin
           <Av who={who} />
           <span>by {actorName(who)}</span>
           {t.action && <span className="btn sm">{t.action}</span>}
+        </div>
+      )}
+      {t.status === 'blocked' && (
+        <div className="f">
+          <Av who="me" />
+          <span className="min-w-0 truncate">Waits for you: {t.reason}</span>
+        </div>
+      )}
+      {(t.status === 'snoozed' || t.status === 'dismissed') && (
+        <div className="f">
+          <span className="min-w-0 truncate">
+            {t.status === 'snoozed' ? `Until ${t.until}` : `Dismissed: ${t.reason}`}
+          </span>
         </div>
       )}
       {t.status === 'agent' && (

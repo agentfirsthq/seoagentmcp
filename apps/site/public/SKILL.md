@@ -63,7 +63,7 @@ A source that returns its key-entry page is waiting for the owner, not for you. 
 2. `get_summary` — clicks, impressions, CTR and average position for the last 28 days against the previous 28. This is the baseline; quote it before proposing anything.
 3. `list_alerts` — significant drops and spikes (z >= 2) and broken sources. Fix or name a broken source before interpreting its traffic.
 4. `list_opportunities` — open tasks ranked by expected clicks a week. Pick from the top of the list; do not invent work the list does not support.
-5. `claim_task` — claim the task for this run, for 6 hours, so two runs never do the same work. If another run holds it, you get a conflict naming the holder: pick a different task.
+5. `update_task` with status `agent` — claim the task for this run, for 6 hours, so two runs never do the same work. If another run holds it, you get a conflict naming the holder: pick a different task.
 6. Ship the change. Edit the site yourself, or hand the owner the exact edit when a human hand is required (a deploy, a CMS the agent cannot reach).
 7. Record it: `ship_task` for a task from the list (T-12), or `log_change` for a change you found on your own. One call per change, with `idempotency_key`. Both move the change to measuring.
 8. `get_verdict` — at day 14 and again at day 28. Report the verdict to the owner, then `review_change`: kept, reverted or iterated.
@@ -108,7 +108,8 @@ Two detours from that order:
 
 ### Act
 
-- `claim_task` (write) — claim a task (T-12) for this run for 6 hours so two agents never do the same work; another run gets a conflict naming the holder.
+- `get_board_due` — the start of a daily run: verdicts due, measurements closed since a date (default yesterday), tasks blocked on the owner with the reason, claims that ran out, new tasks, and the 3 best next tasks with their lever and hypothesis.
+- `update_task` (write) — move a task (T-12) through its lifecycle. `agent` claims it for this run for 6 hours (another run gets a conflict naming the holder); `blocked` waits for the owner and needs a reason; `snoozed` sleeps until a date; `dismissed` closes it for good and needs a reason; `new` reopens it. A comment alone adds a note to the timeline. Measuring tasks move only through their verdict.
 - `record_keyword_demand` (write) — record monthly search volume you got from your own tools (Keyword Planner, Google Ads) for queries the site has no impressions for yet. Demand without a page becomes a missing_page task in `list_opportunities`.
 - `set_site_context` (write) — save one thing the agent learned about the site under a known key, as text or a list (one item per line). A value a person locked returns context_locked; ask the owner to change it. The rules_* keys (alone, ask, never) take up to 12 lines of 200 characters.
 - `keyword_metrics` (write, paid via treg.to) — Google monthly volume, CPC, difficulty, intent and 12-month trend for up to 100 keywords. Without max_cost it returns the price and spends nothing; repeats within 30 days are free. Volumes are saved as keyword demand for missing_page tasks.
@@ -174,7 +175,7 @@ Brand prompts name the product or domain; the non-brand figure is the one that s
 - [ ] `list_sites`; note the domains; never go outside them.
 - [ ] `get_summary`; quote the baseline numbers to the owner.
 - [ ] `list_alerts`; a broken source is fixed or named before any analysis.
-- [ ] `list_opportunities`; pick the top task; `claim_task`.
+- [ ] `list_opportunities`; pick the top task; `update_task` to `agent`.
 - [ ] Ship one change for that task; verify it is live.
 - [ ] `ship_task` or `log_change` with `idempotency_key`; note the change_id or task state.
 - [ ] Day 14: `get_verdict`; report it. Day 28: `get_verdict`; then `review_change`.
@@ -188,7 +189,7 @@ Brand prompts name the product or domain; the non-brand figure is the one that s
 - Do not scrape Google or run rank-check scrapers. Use `serp_snapshot` and `keyword_metrics`, or the owner's own tools.
 - Do not claim a change caused a movement without `explain_change` or `get_verdict`.
 - Do not call `log_change` twice for the same change without the same `idempotency_key`.
-- Do not work on a task another run holds; the `claim_task` conflict names the holder.
+- Do not work on a task another run holds; the `update_task` conflict names the holder.
 - Do not ask the owner for API keys in chat; `connect_source` returns a page where the owner enters the key.
 - Do not call `login_link` unprompted, and do not show the link to anyone but the owner.
 - Do not mark a task shipped that is not actually live; `ship_task` starts the clock.

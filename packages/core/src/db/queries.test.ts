@@ -250,6 +250,49 @@ describe.skipIf(!up)('task board refresh', () => {
     expect(again.find((o) => o.task_id === taken.task_id)?.status).toBe('agent');
   });
 
+  it('moves tasks through their lifecycle: dismissed stays closed, a snooze wakes on its date', async () => {
+    await cleanup();
+    await q.refreshTasks(demo);
+    const [a, b] = await q.listOpportunityTasks(demo);
+    if (!a || !b) throw new Error('need two opportunities');
+    const now = new Date('2026-12-01T10:00:00Z');
+
+    expect(await q.updateTask(demo, a.task_id, { to: 'dismissed' }, 'claude', now)).toHaveProperty(
+      'error',
+    );
+    expect(
+      await q.updateTask(demo, a.task_id, { to: 'snoozed', until: '2026-11-30' }, 'claude', now),
+    ).toHaveProperty('error');
+    expect(await q.updateTask(demo, a.task_id, {}, 'claude', now)).toHaveProperty('error');
+    expect(
+      await q.updateTask(
+        demo,
+        a.task_id,
+        { to: 'dismissed', reason: 'Brand homonym' },
+        'claude',
+        now,
+      ),
+    ).toEqual({ task: a.task_id, status: 'dismissed' });
+    expect(
+      await q.updateTask(demo, b.task_id, { to: 'snoozed', until: '2026-12-05' }, 'claude', now),
+    ).toEqual({ task: b.task_id, status: 'snoozed' });
+
+    const asleep = await q.refreshTasks(demo, undefined, new Date('2026-12-04T10:00:00Z'));
+    expect(asleep).toMatchObject({ created: 0, woken: 0 });
+    const awake = await q.refreshTasks(demo, undefined, new Date('2026-12-05T10:00:00Z'));
+    expect(awake.woken).toBe(1);
+
+    const tasks = await q.listTasks(demo);
+    expect(tasks.find((x) => x.id === a.task_id)).toMatchObject({
+      status: 'dismissed',
+      reason: 'Brand homonym',
+    });
+    expect(tasks.find((x) => x.id === b.task_id)).toMatchObject({ status: 'new', until: null });
+    expect(await q.updateTask(demo, a.task_id, { to: 'agent' }, 'claude', now)).toHaveProperty(
+      'error',
+    );
+  }, 20_000);
+
   it('turns only agent demand without impressions into missing_page tasks', async () => {
     await cleanup();
     const paths = await db.all<{ path: string }>(

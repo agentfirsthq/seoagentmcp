@@ -12,14 +12,14 @@ One pass of unattended work on one site. The run ends with one task shipped as a
 
 ## Data
 
-seoagentmcp MCP tools: `list_alerts`, `list_opportunities`, `claim_task`, `list_changes`, `get_site_context`, `ship_task`, `log_change`.
+seoagentmcp MCP tools: `list_alerts`, `list_opportunities`, `get_board_due`, `update_task`, `list_changes`, `get_site_context`, `ship_task`, `log_change`.
 
 The owner's launch template (Settings → Agent loop) starts this skill and holds the keys. Without the MCP server connected, say so in one line and stop.
 
 ## Steps
 
 1. `list_alerts`, then `list_opportunities`. If nothing needs doing, say so in one line and stop.
-2. Take one task and `claim_task` it. Before touching a page, `list_changes`: while its last change has no verdict, leave the page alone and take another task.
+2. Take one task and `update_task` it to `agent`. Before touching a page, `list_changes`: while its last change has no verdict, leave the page alone and take another task.
 3. A new page only for a `missing_page` task with proof of demand, at most one a day, and not while the previous new page has an open `link_new_page` task. Write no articles without a task.
 4. Make the fix on a branch named `seoagentmcp/<task id>` and open a pull request. Read `get_site_context` first; its rules win over this skill.
 5. `ship_task` with the task id and `pr` set to the pull request number, and no `deployed_at` (`log_change` with `pr` for a fix that has no task). The change is pending: the 14 and 28 day clock starts on the day the pull request is merged, and a pull request closed without a merge returns the task to the list.

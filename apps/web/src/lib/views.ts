@@ -13,13 +13,13 @@ import { ctr, num, pos, rel } from '@seoagentmcp/ui/format';
 
 export const TASK_VIEWS = ['needs', 'agent', 'done', 'all'] as const;
 export type TaskView = (typeof TASK_VIEWS)[number];
-const TASK_VIEW_STATUS: Record<Exclude<TaskView, 'all'>, TaskStatus> = {
-  needs: 'new',
-  agent: 'agent',
-  done: 'done',
+const TASK_VIEW_STATUS: Record<Exclude<TaskView, 'all'>, readonly TaskStatus[]> = {
+  needs: ['new', 'blocked'],
+  agent: ['agent'],
+  done: ['done'],
 };
 export const inTaskView = (t: Task, view: TaskView | undefined) =>
-  view == null || view === 'all' || t.status === TASK_VIEW_STATUS[view];
+  view == null || view === 'all' || TASK_VIEW_STATUS[view].includes(t.status);
 
 export const QUERY_VIEWS = ['All', 'Page 2 · 8–20', 'Dropping', 'AI Overview'] as const;
 export type QueryView = (typeof QUERY_VIEWS)[number];

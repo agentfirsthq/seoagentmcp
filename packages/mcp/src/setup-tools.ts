@@ -139,7 +139,7 @@ export const setupTools: Tool[] = [
     name: 'connect_source',
     write: true,
     description:
-      'Connects a source. Without its key it returns a page where the owner enters it (never ask for keys in chat); once the key is saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX to the sites. For search_console it returns gcloud commands to run on the owner’s machine after they agree.',
+      'Connects a source. Without its key: a page where the owner enters it (never ask for keys in chat); once saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX. search_console: gcloud commands for the owner’s machine, once they agree.',
     input: z.object({ source: z.enum(SOURCE_IDS) }),
     run: ({ source }, ctx) =>
       withSetup(ctx, source, async (setup) => {

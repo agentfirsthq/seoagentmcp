@@ -1,4 +1,10 @@
-import { type EvidenceRef, evidenceId, type SiteTuned, tuningFor } from '@seoagentmcp/contracts';
+import {
+  type EvidenceRef,
+  evidenceId,
+  type SiteTuned,
+  type TaskLever,
+  tuningFor,
+} from '@seoagentmcp/contracts';
 import { schema } from '@seoagentmcp/db';
 import { eq, inArray, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
@@ -13,6 +19,14 @@ import {
   type QueryLanding,
 } from '../missing-page.ts';
 import { isWeakNewPage } from '../new-page.ts';
+import { expectedPageCtr, type QueryRow } from '../query-class.ts';
+import {
+  gateBySite,
+  type SiteIndex,
+  type SiteState,
+  type SiteVolume,
+  siteStates,
+} from '../site-state.ts';
 import {
   boardTasks,
   type Candidate,
@@ -30,6 +44,7 @@ import {
   type TitleMismatch,
 } from '../title-mismatch.ts';
 import { metricName } from '../verdict.ts';
+import { siteRef } from './ai-answers.ts';
 import { aiOpportunities } from './ai-insights.ts';
 import { pctText } from './changes.ts';
 import { dropCauses } from './drop-alerts.ts';
@@ -63,6 +78,8 @@ export const OPPORTUNITY_KINDS = [
   'ai_tech',
   'ai_fact',
   'ai_earn',
+  'site_drop',
+  'site_index',
 ] as const;
 export type OpportunityKind = (typeof OPPORTUNITY_KINDS)[number];
 const TASK_KIND = {
@@ -82,7 +99,41 @@ const TASK_KIND = {
   ai_tech: 'index',
   ai_fact: 'opportunity',
   ai_earn: 'source',
+  site_drop: 'drop',
+  site_index: 'index',
 } as const;
+const LEVER: Record<OpportunityKind, TaskLever> = {
+  snippet: 'snippet',
+  content: 'content',
+  decay: 'content',
+  revert: 'revert',
+  not_indexed: 'indexing',
+  missing_page: 'content',
+  link_new_page: 'links',
+  weak_new_page: 'links',
+  cannibal: 'query_intent',
+  query_title_mismatch: 'query_intent',
+  ai_own: 'ai',
+  ai_contest: 'ai',
+  ai_claim: 'ai',
+  ai_tech: 'indexing',
+  ai_fact: 'ai',
+  ai_earn: 'ai',
+  site_drop: 'site',
+  site_index: 'indexing',
+};
+const HYPOTHESIS: Record<TaskLever, string> = {
+  snippet:
+    "A title and description that answer the page's main queries raise CTR at the same position.",
+  content: 'Covering what the pages above it cover lifts the page to the top 5.',
+  indexing: 'Once Google indexes the page, it earns impressions for its queries.',
+  hreflang: 'Correct language alternates show each searcher the version in their language.',
+  links: 'Internal links from related pages help Google find and rank the page.',
+  query_intent: 'Matching the page to the intent of its queries lifts its position and CTR.',
+  revert: 'Undoing the change brings back the clicks it cost.',
+  site: 'A site-wide cause holds every page down, so it comes before any page edit.',
+  ai: 'Clear, citable facts make AI answers name the site.',
+};
 const DAYS = 28;
 const REVERT_LOOKBACK_DAYS = 90;
 
@@ -96,6 +147,7 @@ export type Found = Candidate & {
   evidence: EvidenceRef[];
   landing?: string | null;
   owner?: 'human';
+  hypothesis?: string;
 };
 
 export type PageAgg = {
@@ -133,7 +185,7 @@ const pageRef = (site: string, path: string): EvidenceRef => ({
   label: `Page ${path}, ${DAYS} days`,
 });
 
-export function pageOpportunities(p: PageAgg, days: PageDays): Found[] {
+export function pageOpportunities(p: PageAgg, days: PageDays, snippetCtr?: number): Found[] {
   const L = TASK_LIMITS;
   const position = p.impressions ? p.posw / p.impressions : null;
   const ctr = p.impressions ? p.clicks / p.impressions : 0;
@@ -159,15 +211,16 @@ export function pageOpportunities(p: PageAgg, days: PageDays): Found[] {
   }
   const out: Found[] = [];
   const [sLo = 0, sHi = 0] = L.snippetPositions;
-  if (position && position >= sLo && position <= sHi && ctr < expectedCtr(position)) {
-    const gain = snippetGain(p.impressions, ctr, position, DAYS);
+  const expected = position ? (snippetCtr ?? expectedCtr(position)) : 0;
+  if (position && position >= sLo && position <= sHi && ctr < expected) {
+    const gain = snippetGain(p.impressions, ctr, expected, DAYS);
     out.push({
       ...base,
       key: `snippet:${p.domain}${p.path}`,
       type: 'snippet',
       gain,
       title: `Rewrite the title and description of ${p.path}`,
-      why: `Position ${position.toFixed(1)}, CTR ${share(ctr)} against ${share(expectedCtr(position))} expected there. A snippet that earns it adds about ${num(gain)} clicks a week.`,
+      why: `Position ${position.toFixed(1)}, CTR ${share(ctr)} against ${share(expected)} expected for its queries there. A snippet that earns it adds about ${num(gain)} clicks a week.`,
       facts: [...facts, { label: 'CTR', value: share(ctr) }],
     });
   }
@@ -550,9 +603,11 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
         and v.window_days = (select max(x.window_days) from verdicts x
           where x.change_id = c.id and x.outcome <> 'measuring')`,
   );
-  const found = [
+  const snippetCtr = await querySnippetCtr(t, span(w.cur.from, w.cur.to), domain);
+  const states = siteStates(siteVolumes(pages), await siteIndex(t, today, domain));
+  const pageFound = [
     ...pages
-      .flatMap((p) => pageOpportunities(p, days))
+      .flatMap((p) => pageOpportunities(p, days, snippetCtr.get(`${p.domain}${p.path}`)))
       .filter((f) => f.gain >= TASK_LIMITS.minGain),
     ...hurt.map(revertOpportunity),
     ...(await getIndexProblems(t, domain)).map(indexOpportunity),
@@ -561,6 +616,7 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
     ...(await cannibals(t, w.cur, tasksOf, domain)),
     ...(await titleMismatches(t, tasksOf, domain)),
   ];
+  const found = [...gateBySite(pageFound, states), ...states.map((s) => siteOpportunity(s, pages))];
   const causes = await dropCauses(t, w.cur.from, domain);
   for (const f of found) {
     const cause = f.type === 'decay' && causes.get(`${f.site}${f.path}`);
@@ -588,13 +644,115 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
   return [...ranked, ...aiFound];
 }
 
+function siteVolumes(pages: PageAgg[]): SiteVolume[] {
+  const bySite = new Map<string, SiteVolume>();
+  for (const p of pages)
+    bySite.set(p.domain, {
+      site: p.domain,
+      recent: p.site_recent,
+      earlier: p.site_earlier,
+      recentDays: TASK_LIMITS.goneDays,
+      earlierDays: DAYS - TASK_LIMITS.goneDays,
+    });
+  return [...bySite.values()];
+}
+
+const siteIndex = (t: Tenant, today: string, domain?: string) =>
+  rows<SiteIndex>(
+    t,
+    sql`with last as (
+        select site_id, path, max(date) date from index_status
+        where site_id in ${ownedSites(t, domain)} and date >= ${addDays(today, -DAYS)}
+        group by 1, 2)
+      select sites.domain site, count(*) inspected, sum(coalesce(i.verdict, '') = 'PASS') "indexed"
+      from index_status i join last using (site_id, path, date)
+        join sites on sites.id = i.site_id
+      group by 1`,
+  );
+
+function siteOpportunity(s: SiteState, pages: PageAgg[]): Found {
+  const clicks = pages.filter((p) => p.domain === s.site).reduce((n, p) => n + p.clicks, 0);
+  const base = { site: s.site, path: null, urgent: true, evidence: [] };
+  if (s.kind === 'site_drop') {
+    const lost = 1 - s.recentPerDay / s.earlierPerDay;
+    return {
+      ...base,
+      key: `site_drop:${s.site}`,
+      type: 'site_drop',
+      gain: perWeek(clicks * lost, DAYS),
+      title: `Find what cut search across ${s.site}`,
+      why: `Impressions fell to ${num(s.recentPerDay)} a day over the last ${TASK_LIMITS.goneDays} days from ${num(s.earlierPerDay)} before, across the whole site. Check manual actions, robots and noindex, a migration or a core update first; page tasks wait until this is solved.`,
+      facts: [
+        { label: 'Impressions a day, before', value: num(s.earlierPerDay) },
+        { label: 'Impressions a day, now', value: num(s.recentPerDay) },
+      ],
+    };
+  }
+  return {
+    ...base,
+    key: `site_index:${s.site}`,
+    type: 'site_index',
+    gain: perWeek(clicks, DAYS),
+    title: `Get ${s.site} back into Google's index`,
+    why: `Only ${s.indexed} of ${s.inspected} inspected pages are indexed. Check robots.txt, noindex, canonicals and the sitemap; page tasks wait until pages are indexed again.`,
+    facts: [{ label: 'Indexed of inspected', value: `${s.indexed} of ${s.inspected}` }],
+  };
+}
+
+/** Expected CTR per snippet-range page from its query mix, so brand homonyms and definitions do not read as a weak snippet. */
+async function querySnippetCtr(
+  t: Tenant,
+  span: ReturnType<typeof sql>,
+  domain?: string,
+): Promise<Map<string, number>> {
+  const [lo = 0, hi = 0] = TASK_LIMITS.snippetPositions;
+  const list = await rows<
+    QueryRow & { domain: string; path: string; p_impressions: number; p_position: number }
+  >(
+    t,
+    sql`with p as (
+        select site_id, path, sum(impressions) p_impressions,
+          sum(position * impressions) / sum(impressions) p_position
+        from gsc_page_daily where ${span} group by 1, 2
+        having sum(impressions) >= 30 and p_position between ${lo} and ${hi})
+      select sites.domain, g.path, g.query, sum(g.clicks) clicks, sum(g.impressions) impressions,
+        sum(g.position * g.impressions) / sum(g.impressions) position, p.p_impressions, p.p_position
+      from gsc_daily g join p using (site_id, path) join sites on sites.id = g.site_id
+      where ${span}
+      group by 1, 2, 3 having sum(g.impressions) > 0`,
+  );
+  const terms = new Map<string, string[]>();
+  for (const site of new Set(list.map((r) => r.domain)))
+    terms.set(site, (await siteRef(t, site))?.profile.terms ?? []);
+  const byPage = new Map<string, typeof list>();
+  for (const r of list) {
+    const key = `${r.domain}${r.path}`;
+    byPage.set(key, [...(byPage.get(key) ?? []), r]);
+  }
+  return new Map(
+    [...byPage].map(([key, qs]) => {
+      const [first] = qs as [(typeof qs)[number]];
+      const page = { impressions: first.p_impressions, position: first.p_position };
+      return [key, expectedPageCtr(page, qs, terms.get(first.domain) ?? [])];
+    }),
+  );
+}
+
 /** Writes today's opportunities to the board; tasks an agent or the owner touched are kept. */
-export async function refreshTasks(t: Tenant, domain?: string) {
+export async function refreshTasks(t: Tenant, domain?: string, now = new Date()) {
   const found = await findOpportunities(t, domain);
   const tk = schema.tasks;
-  const existing = await rows<{ id: number; key: string; status: string }>(
+  const existing = await rows<{
+    id: number;
+    key: string;
+    status: string;
+    until: string | null;
+    lever: string | null;
+    outcome: string | null;
+  }>(
     t,
-    sql`select t.id, t.key, t.status from tasks t join sites on sites.id = t.site_id
+    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome
+      from tasks t join sites on sites.id = t.site_id
       where ${owned(t, domain)} and t.key is not null`,
   );
   const byKey = new Map(existing.map((e) => [e.key, e]));
@@ -606,26 +764,56 @@ export async function refreshTasks(t: Tenant, domain?: string) {
       )
     ).map((s) => [s.domain, s.id]),
   );
-  const at = new Date().toISOString();
+  const at = now.toISOString();
+  const today = toIsoDate(now);
   const batch: BatchItem<'sqlite'>[] = [];
   let created = 0;
+  let woken = 0;
+  for (const e of existing)
+    if (e.status === 'snoozed' && (!e.until || e.until <= today)) {
+      e.status = 'new';
+      woken++;
+      batch.push(
+        t.db
+          .update(tk)
+          .set({
+            status: 'new',
+            until: null,
+            reason: null,
+            updatedAt: at,
+            timeline: sql`json_insert(${tk.timeline}, '$[#]', json(${JSON.stringify({ who: 'system', at, text: 'Snooze ended.' })}))`,
+          })
+          .where(eq(tk.id, e.id)),
+      );
+    }
   for (const f of found) {
     const old = byKey.get(f.key);
     const siteId = siteIds.get(f.site);
+    const lever = LEVER[f.type];
     const fields = {
       title: f.title,
       why: f.why,
       facts: f.facts,
       evidence: f.evidence,
       gain: f.gain,
+      lever,
+      hypothesis: f.hypothesis ?? HYPOTHESIS[lever],
       updatedAt: at,
     };
     if (old?.status === 'new') batch.push(t.db.update(tk).set(fields).where(eq(tk.id, old.id)));
     else if (siteId && (!old || old.status === 'done')) {
       if (old) batch.push(t.db.update(tk).set({ key: null }).where(eq(tk.id, old.id)));
+      const tried = old?.outcome && old.outcome !== 'helped' ? old : null;
       batch.push(
         t.db.insert(tk).values({
           ...fields,
+          ...(tried && {
+            why: `${fields.why} Tried before with the ${tried.lever ?? 'same'} lever: ${tried.outcome}.`,
+            hypothesis:
+              tried.lever === lever
+                ? `The last ${lever} edit gave ${tried.outcome}: check the assumption before repeating it. ${fields.hypothesis}`
+                : fields.hypothesis,
+          }),
           siteId,
           key: f.key,
           kind: TASK_KIND[f.type],
@@ -633,7 +821,13 @@ export async function refreshTasks(t: Tenant, domain?: string) {
           status: 'new',
           createdBy: 'system',
           action: 'Hand to agent',
-          timeline: [{ who: 'system', at, text: 'Found in the site data.' }],
+          timeline: [
+            {
+              who: 'system',
+              at,
+              text: tried ? `Reopened after ${tried.outcome}.` : 'Found in the site data.',
+            },
+          ],
         }),
       );
       created++;
@@ -656,7 +850,7 @@ export async function refreshTasks(t: Tenant, domain?: string) {
   );
   const [first, ...rest] = batch;
   if (first) await t.db.batch([first, ...rest]);
-  return { found: found.length, created, removed: stale.length };
+  return { found: found.length, created, removed: stale.length, woken };
 }
 
 /** Open opportunity tasks for agents, by expected clicks a week. */
@@ -672,9 +866,12 @@ export async function listOpportunityTasks(t: Tenant, domain?: string, kind?: Op
     assignee: string | null;
     facts: string;
     pages: string;
+    lever: string | null;
+    hypothesis: string | null;
   }>(
     t,
-    sql`select t.id, sites.domain, t.key, t.title, t.why, t.status, t.gain, t.assignee, t.facts, t.pages
+    sql`select t.id, sites.domain, t.key, t.title, t.why, t.status, t.gain, t.assignee, t.facts,
+        t.pages, t.lever, t.hypothesis
       from tasks t join sites on sites.id = t.site_id
       where ${owned(t, domain)} and t.key is not null and t.status in ('new', 'agent')
         ${kind ? sql`and t.key like ${`${kind}:%`}` : sql``}
@@ -689,6 +886,8 @@ export async function listOpportunityTasks(t: Tenant, domain?: string, kind?: Op
         ?.value ?? null,
     title: r.title,
     why: r.why,
+    lever: r.lever,
+    hypothesis: r.hypothesis,
     ...(r.assignee ? { owner: r.assignee } : {}),
     ...(r.key.startsWith('missing_page:') ||
     r.key.startsWith('link_new_page:') ||

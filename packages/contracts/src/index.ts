@@ -439,8 +439,29 @@ export type EvidenceRef = z.infer<typeof EvidenceRef>;
 export const AgentKind = z.enum(['claude', 'cursor', 'codex', 'chatgpt', 'other']);
 export type AgentKind = z.infer<typeof AgentKind>;
 
-export const TaskStatus = z.enum(['new', 'agent', 'measuring', 'done']);
+export const TaskStatus = z.enum([
+  'new',
+  'agent',
+  'blocked',
+  'snoozed',
+  'measuring',
+  'done',
+  'dismissed',
+]);
 export type TaskStatus = z.infer<typeof TaskStatus>;
+
+export const TaskLever = z.enum([
+  'snippet',
+  'content',
+  'indexing',
+  'hreflang',
+  'links',
+  'query_intent',
+  'revert',
+  'site',
+  'ai',
+]);
+export type TaskLever = z.infer<typeof TaskLever>;
 
 export const Task = z.object({
   id: z.string().regex(/^T-\d+$/),
@@ -452,6 +473,10 @@ export const Task = z.object({
   created_by: z.string(),
   assignee: z.string().nullable(),
   action: z.string().nullable(),
+  lever: TaskLever.nullable().default(null),
+  hypothesis: z.string().nullable().default(null),
+  reason: z.string().nullable().default(null),
+  until: IsoDate.nullable().default(null),
   facts: z.array(z.object({ label: z.string(), value: z.string() })),
   evidence: z.array(EvidenceRef),
   change_id: z.string().nullable(),

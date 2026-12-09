@@ -127,7 +127,7 @@ export const marketTools: Tool[] = [
     name: 'keyword_metrics',
     write: true,
     description:
-      'Paid, via treg.to: Google monthly volume, CPC, difficulty, intent and 12-month trend for up to 100 keywords. Without max_cost it returns the price and spends nothing; repeats within 30 days are free. Volumes are saved as keyword demand for missing_page tasks.',
+      'Paid (treg.to): volume, CPC, difficulty, intent, 12-month trend for up to 100 keywords. Without max_cost: the price only. Repeats within 30 days are free. Volumes feed missing_page tasks.',
     input: z.object({
       keywords: z.array(z.string().trim().min(2).max(120)).min(1).max(100),
       ...marketArgs,
@@ -169,7 +169,7 @@ export const marketTools: Tool[] = [
     name: 'serp_snapshot',
     write: true,
     description:
-      'Paid, via treg.to: live Google results for a keyword: site rank, who is above, SERP features. Without max_cost returns only the price; a repeat within a day is free.',
+      'Paid (treg.to): live Google results for a keyword: site rank, who is above, SERP features. Without max_cost: the price only. Repeats within a day are free.',
     input: z.object({
       keyword: z.string().trim().min(2).max(120),
       depth: z

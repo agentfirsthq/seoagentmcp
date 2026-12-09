@@ -168,7 +168,7 @@ export const readTools: Tool[] = [
   siteTool({
     name: 'get_summary',
     description:
-      'Clicks, impressions, CTR and average position for the last 28 days against the previous 28; brand_split: query clicks that name the site (brand_names, display name, domain) against the rest; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.',
+      'Clicks, impressions, CTR, position: last 28 days vs the 28 before, or current vs previous (default: the same length right before). Plus brand_split (queries naming the site vs the rest), new_pages funnel, behavior (GA4/Umami views, conversions), bing, core_web_vitals.',
     input: z.object({ current: Period.optional(), previous: Period.optional() }),
     run: async ({ current, previous }, ctx, domain) => {
       if (!current)
