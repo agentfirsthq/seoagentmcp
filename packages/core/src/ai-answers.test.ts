@@ -17,6 +17,15 @@ const profile = brandProfile(
   'rival-one.example, https://www.rival-two.example/pricing\nseoagent.example',
 );
 
+describe('brandProfile', () => {
+  it('names the brand without a call-to-action prefix in the domain', () => {
+    expect(brandProfile('getfrostline.example', 'getfrostline.example', '').terms).toContain(
+      'frostline',
+    );
+    expect(brandProfile('gopher.example', 'Gopher', '').terms).not.toContain('pher');
+  });
+});
+
 describe('cleanCitations', () => {
   it('drops assistant hosts, fragments and utm, and merges repeats', () => {
     const out = cleanCitations([

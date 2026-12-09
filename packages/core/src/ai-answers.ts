@@ -62,11 +62,13 @@ type Named = { domain: string; terms: string[] };
 export type BrandProfile = Named & { competitors: Named[] };
 
 const labelOf = (domain: string) => bare(domain).split('.')[0] ?? '';
+// getfrostline.example is searched as "frostline": a call-to-action prefix is not part of the name.
+const unprefixed = (label: string) => label.replace(/^(get|try|use|join)(?=[a-z0-9]{5})/, '');
 const named = (domain: string, ...extra: string[]): Named => ({
   domain: bare(domain),
   terms: [
     ...new Set(
-      [bare(domain), labelOf(domain), ...extra]
+      [bare(domain), labelOf(domain), unprefixed(labelOf(domain)), ...extra]
         .map((t) => t.trim().toLowerCase())
         .filter((t) => t.length >= 3),
     ),
