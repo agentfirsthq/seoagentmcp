@@ -307,6 +307,35 @@ describe.skipIf(!up)('task board refresh', () => {
     expect((await q.listTasks(demo)).find((x) => x.id === b.task_id)?.status).toBe('new');
   }, 20_000);
 
+  it('marks a task whose page was edited after it opened as done by that edit, not as unsupported', async () => {
+    await cleanup();
+    await q.refreshTasks(demo);
+    const task = (await q.listOpportunityTasks(demo)).find((o) => o.path);
+    if (!task?.path) throw new Error('need a page task');
+    const id = Number(task.task_id.slice(2));
+    await db.run(
+      sql`update tasks set key = ${`zz:${SITE}${task.path}`}, created_at = '2026-12-20' where id = ${id}`,
+    );
+    const edit = await q.logChange(demo, {
+      domain: SITE,
+      path: task.path,
+      kind: 'content',
+      summary: 'Rewrote the intro',
+      actor: 'agent',
+      date: '2026-12-21',
+    });
+    await q.refreshTasks(demo);
+    const row = await db.get<{ status: string; reason: string; change_id: string }>(
+      sql`select status, reason, change_id from tasks where id = ${id}`,
+    );
+    await db.run(sql`delete from changes where id = ${edit.id}`);
+    expect(row).toEqual({
+      status: 'measuring',
+      reason: 'Done: page edited 2026-12-21 (Rewrote the intro).',
+      change_id: edit.rep,
+    });
+  }, 20_000);
+
   it('turns only agent demand without impressions into missing_page tasks', async () => {
     await cleanup();
     const paths = await db.all<{ path: string }>(

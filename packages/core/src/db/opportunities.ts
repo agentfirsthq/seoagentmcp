@@ -33,6 +33,7 @@ import {
   type Candidate,
   contentGain,
   gainWeek,
+  pageKey,
   perWeek,
   revertGain,
   snippetGain,
@@ -50,7 +51,7 @@ import { siteRef } from './ai-answers.ts';
 import { aiOpportunities, aiTaskKey } from './ai-insights.ts';
 import { pctText } from './changes.ts';
 import { dropCauses } from './drop-alerts.ts';
-import { listChanges } from './entities.ts';
+import { listChanges, representatives } from './entities.ts';
 import { saveEvidence } from './evidence.ts';
 import { chunks } from './import.ts';
 import { getIndexProblems, INDEX_CLICK_DAYS, type IndexProblem } from './index-status.ts';
@@ -796,6 +797,46 @@ async function querySnippetCtr(
 
 /** Writes today's opportunities to the board; tasks an agent or the owner touched are kept. */
 const GONE = 'The site data no longer supports this task.';
+
+const taskPage = (key: string, site: string) => {
+  const at = key.indexOf(':@');
+  const from = key.indexOf(site);
+  if (at < 0 && from < 0) return null;
+  const rest = at >= 0 ? key.slice(at + 2) : key.slice(from + site.length).replace(/^:/, '');
+  return rest.startsWith('/') ? rest : null;
+};
+
+type PageEdit = { rep: string; site: string; date: string; title: string; paths: string };
+
+async function pageEdits(
+  t: Tenant,
+  domain: string | undefined,
+  tasks: { id: number; key: string; site: string; created_at: string }[],
+) {
+  const out = new Map<number, PageEdit>();
+  if (!tasks.length) return out;
+  const since = tasks.map((e) => e.created_at).sort()[0] ?? '';
+  const edits = await rows<PageEdit>(
+    t,
+    sql`select r.rep, sites.domain site, c.date, c.title, c.paths
+      from changes c join sites on sites.id = c.site_id join ${representatives(t)} r on r.id = c.id
+      where ${owned(t, domain)} and c.pending = 0 and c.date >= ${since.slice(0, 10)}
+      order by c.date, c.created_at`,
+  );
+  for (const e of tasks) {
+    const path = taskPage(e.key, e.site);
+    if (!path) continue;
+    const page = pageKey(e.site, path);
+    const edit = edits.find(
+      (c) =>
+        c.site === e.site &&
+        c.date >= e.created_at.slice(0, 10) &&
+        (JSON.parse(c.paths) as string[]).some((p) => pageKey(e.site, p) === page),
+    );
+    if (edit) out.set(e.id, edit);
+  }
+  return out;
+}
 const MERGED = 'Merged into T-';
 const WAITS = 'Waits for the site task T-';
 const reopens = (reason: string | null) =>
@@ -832,9 +873,11 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
     reason: string | null;
     facts: string | null;
     site: string;
+    created_at: string;
   }>(
     t,
-    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome, t.reason, t.facts, sites.domain site
+    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome, t.reason, t.facts, sites.domain site,
+        t.created_at
       from tasks t join sites on sites.id = t.site_id
       where ${owned(t, domain)} and t.key is not null`,
   );
@@ -975,7 +1018,31 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
       !e.key.startsWith('link_new_page:') &&
       !merged.some((m) => m.id === e.id),
   );
+  const edited = await pageEdits(
+    t,
+    domain,
+    existing.filter(
+      (e) =>
+        !fresh.has(e.key) && (stale.includes(e) || (e.status === 'dismissed' && e.reason === GONE)),
+    ),
+  );
+  for (const [id, edit] of edited) {
+    const reason = `Done: page edited ${edit.date} (${edit.title}).`;
+    batch.push(
+      t.db
+        .update(tk)
+        .set({
+          status: 'measuring',
+          changeId: edit.rep,
+          reason,
+          updatedAt: at,
+          timeline: note(reason),
+        })
+        .where(eq(tk.id, id)),
+    );
+  }
   for (const e of stale) {
+    if (edited.has(e.id)) continue;
     const blocker = siteTask.get(e.site);
     const reason = blocker ? sql`${WAITS} || (select id from tasks where key = ${blocker})` : GONE;
     batch.push(
