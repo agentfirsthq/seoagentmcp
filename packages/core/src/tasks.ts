@@ -33,6 +33,35 @@ export const revertGain = (
 ) =>
   metric === 'clicks' ? Math.max(0, (beforePerDay - afterPerDay) * 7) : Number.MAX_SAFE_INTEGER;
 
+export type PastChange = {
+  site: string;
+  path: string | null;
+  date: string;
+  title?: string;
+  verdict?: string | null;
+};
+
+// Language versions (/de/…, /en-gb/…) of one page share a key, so they get one task between them.
+export const pageKey = (site: string, path: string) =>
+  `${site}${path.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i, '')}`;
+
+const SNIPPET_EDIT = /\b(title|description|meta|snippet)\b/i;
+
+// note: two snippet edits on different days with no "helped" verdict count as a failed lever,
+// a verdict per lever (not per change) would tell a slow win from a miss.
+export function spentSnippets(changes: PastChange[]): Set<string> {
+  const tries = new Map<string, { days: Set<string>; helped: boolean }>();
+  for (const c of changes) {
+    if (!c.path || !c.title || !SNIPPET_EDIT.test(c.title)) continue;
+    const key = pageKey(c.site, c.path);
+    const t = tries.get(key) ?? { days: new Set(), helped: false };
+    t.days.add(c.date);
+    t.helped ||= c.verdict === 'helped';
+    tries.set(key, t);
+  }
+  return new Set([...tries].filter(([, t]) => t.days.size >= 2 && !t.helped).map(([k]) => k));
+}
+
 export interface Candidate {
   site: string;
   path: string | null;
@@ -42,21 +71,21 @@ export interface Candidate {
 
 export function rankTasks<T extends Candidate>(
   candidates: T[],
-  changes: { site: string; path: string | null; date: string }[],
+  changes: PastChange[],
   today: string,
   limits = TASK_LIMITS,
 ): T[] {
   const since = addDays(today, -(limits.cooldownDays - 1));
   const cooling = new Set(
-    changes.filter((c) => c.path && c.date >= since).map((c) => `${c.site}${c.path}`),
+    changes.flatMap((c) => (c.path && c.date >= since ? [pageKey(c.site, c.path)] : [])),
   );
   const seen = new Set<string>();
   return candidates
-    .filter((t) => t.urgent || !t.path || !cooling.has(`${t.site}${t.path}`))
+    .filter((t) => t.urgent || !t.path || !cooling.has(pageKey(t.site, t.path)))
     .sort((a, b) => b.gain - a.gain)
     .filter((t) => {
       if (!t.path) return true;
-      const id = `${t.site}${t.path}`;
+      const id = pageKey(t.site, t.path);
       if (seen.has(id)) return false;
       seen.add(id);
       return true;
@@ -69,14 +98,18 @@ const UNCAPPED = new Set(['missing_page', 'weak_new_page']);
 // ranked apart: sharing the per-page dedup and the per-site cap would always drop it.
 export function boardTasks<T extends Candidate & { type: string }>(
   found: T[],
-  changes: { site: string; path: string | null; date: string }[],
+  changes: PastChange[],
   today: string,
   perSite: (site: string) => number,
 ): T[] {
   const isCannibal = (f: T) => f.type === 'cannibal';
+  const spent = spentSnippets(changes);
+  const open = found.filter(
+    (f) => f.type !== 'snippet' || !f.path || !spent.has(pageKey(f.site, f.path)),
+  );
   const taken = new Map<string, number>();
   const pages = rankTasks(
-    found.filter((f) => !isCannibal(f)),
+    open.filter((f) => !isCannibal(f)),
     changes,
     today,
   ).filter((f) => {
@@ -85,5 +118,5 @@ export function boardTasks<T extends Candidate & { type: string }>(
     taken.set(f.site, n + 1);
     return n < perSite(f.site);
   });
-  return [...pages, ...rankTasks(found.filter(isCannibal), changes, today)];
+  return [...pages, ...rankTasks(open.filter(isCannibal), changes, today)];
 }

@@ -45,4 +45,28 @@ describe('boardTasks', () => {
     const tasks = boardTasks([...pages, cannibal], [], '2026-12-09', () => 5);
     expect(tasks.map((t) => t.type)).toEqual([...pages.map(() => 'snippet'), 'cannibal']);
   });
+
+  it('gives language versions one task and drops a snippet lever tried twice without a win', () => {
+    const found = [
+      { site: 'a.example', path: '/guides/sizes', gain: 16, type: 'content' },
+      { site: 'a.example', path: '/us/guides/sizes', gain: 10, type: 'content' },
+      { site: 'a.example', path: '/en-gb/guides/sizes', gain: 8, type: 'snippet' },
+      { site: 'a.example', path: '/guides/closet', gain: 59, type: 'snippet' },
+      { site: 'a.example', path: '/guides/symbols', gain: 27, type: 'snippet' },
+    ];
+    const changes = [
+      { site: 'a.example', path: '/us/guides/closet', date: '2026-11-07', title: 'title rewrite' },
+      { site: 'a.example', path: '/guides/closet', date: '2026-10-29', title: 'auto: description' },
+      {
+        site: 'a.example',
+        path: '/guides/symbols',
+        date: '2026-09-01',
+        title: 'title',
+        verdict: 'helped',
+      },
+      { site: 'a.example', path: '/guides/symbols', date: '2026-10-01', title: 'meta description' },
+    ];
+    const tasks = boardTasks(found, changes, '2026-12-09', () => 5);
+    expect(tasks.map((t) => t.path)).toEqual(['/guides/symbols', '/guides/sizes']);
+  });
 });

@@ -567,7 +567,13 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
     if (cause) f.why += ` Likely: ${cause}.`;
   }
   const changes = (await listChanges(t, domain)).flatMap((c) =>
-    c.paths.map((path) => ({ site: c.site, path, date: c.date })),
+    c.paths.map((path) => ({
+      site: c.site,
+      path,
+      date: c.date,
+      title: c.title,
+      verdict: c.verdict,
+    })),
   );
   const ranked = boardTasks(found, changes, today, (site) => tasksOf(site).per_site);
   const ai = new Map<string, number>();
