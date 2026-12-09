@@ -256,8 +256,11 @@ export type PromptDraft = {
   demand: number | null;
 };
 
-const stem = (w: string) =>
-  w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+const stem = (word: string) => {
+  const w =
+    word.length > 3 && word.endsWith('s') && !word.endsWith('ss') ? word.slice(0, -1) : word;
+  return w.length > 5 && w.endsWith('ing') ? w.slice(0, -3) : w;
+};
 const topicWords = (s: string) => new Set(tokens(s).map(stem));
 
 /** The page whose slug words the text covers best: two shared words, or the one word of a one-word slug; a tie goes to the shorter path. */

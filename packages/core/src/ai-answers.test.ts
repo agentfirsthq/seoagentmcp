@@ -188,6 +188,7 @@ describe('own URLs and topic pages', () => {
       '/draw-on-each-others-lock-screen',
     );
     expect(topicPath('How many ending does the game have', paths)).toBe('/endings');
+    expect(topicPath('gta 6 how to fish', ['/fishing', '/'])).toBe('/fishing');
     expect(topicPath('Shared wishlist for couples', paths)).toBeNull();
     expect(topicPath('Best widgets for couples', paths)).toBeNull();
   });

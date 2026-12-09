@@ -79,10 +79,11 @@ async function ownPage(
     : [];
   const specific = near && near.path !== '/' ? near.path : null;
   const path =
-    cited ??
-    specific ??
-    topicPath(`${prompt.text} ${prompt.query ?? ''}`, await sitePaths(t, site.id)) ??
-    near?.path ??
+    (cited !== '/' && cited) ||
+    specific ||
+    topicPath(`${prompt.text} ${prompt.query ?? ''}`, await sitePaths(t, site.id)) ||
+    cited ||
+    near?.path ||
     null;
   if (!path) return null;
   const [index] = await rows<{ verdict: string | null }>(
@@ -375,7 +376,13 @@ const byCount = (items: { key: string; n: number }[]) => {
   return [...total].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
 };
 
-function groupTask(domain: string, misses: Miss[], edits: Edit[], today: string): AiFound {
+function groupTask(
+  domain: string,
+  misses: Miss[],
+  edits: Edit[],
+  paths: string[],
+  today: string,
+): AiFound {
   const sorted = [...misses].sort(
     (a, b) =>
       (b.prompt.demand ?? 0) - (a.prompt.demand ?? 0) || a.prompt.text.localeCompare(b.prompt.text),
@@ -417,7 +424,8 @@ function groupTask(domain: string, misses: Miss[], edits: Edit[], today: string)
       .at(-1) ?? ''
   ).slice(0, 10);
   const onTopic = (path: string) =>
-    path === page?.path || sorted.some((m) => topicPath(m.prompt.text, [path]) === path);
+    path === page?.path ||
+    sorted.some((m) => topicPath(m.prompt.text, [...new Set([...paths, path])]) === path);
   const edit = edits
     .filter((e) => e.date >= lastRun)
     .flatMap((e) => e.paths.filter(onTopic).map((path) => ({ date: e.date, path })))[0];
@@ -490,7 +498,10 @@ export async function aiOpportunities(
       openPromptIds(lasts, new Set(all.filter((r) => r.brand).map((r) => r.promptId))),
     );
     const groups = new Map<string, Miss[]>();
-    for (const prompt of prompts.filter((p) => !isSupportPrompt(p.text))) {
+    const buyers = prompts.filter(
+      (p) => !(DECISION_INTENTS.has(p.intent) && isSupportPrompt(p.text)),
+    );
+    for (const prompt of buyers) {
       const mine = lasts.filter((r) => r.promptId === prompt.id && r.status === 'ok');
       if (mine.length < MIN_MISS_RUNS) continue;
       const rep = await missReport(t, site, prompt, all, undefined);
@@ -520,7 +531,9 @@ export async function aiOpportunities(
           paths: (JSON.parse(c.paths) as string[]).map(normalizePath),
         }))
       : [];
-    for (const misses of groups.values()) out.push(groupTask(site.domain, misses, edits, today));
+    const paths = groups.size ? await sitePaths(t, site.id) : [];
+    for (const misses of groups.values())
+      out.push(groupTask(site.domain, misses, edits, paths, today));
     out.push(
       ...(await aiFactTasks(site, lasts, today)).filter(
         (f) => !isDone(status, f.key) || !f.key.includes('profiles_'),

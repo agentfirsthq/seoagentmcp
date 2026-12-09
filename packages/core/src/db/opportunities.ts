@@ -6,7 +6,7 @@ import {
   tuningFor,
 } from '@seoagentmcp/contracts';
 import { schema } from '@seoagentmcp/db';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import { CANNIBAL, type Cannibal, findCannibals, type QueryWeek } from '../cannibal.ts';
 import { expectedCtr } from '../ctr.ts';
@@ -797,6 +797,9 @@ async function querySnippetCtr(
 /** Writes today's opportunities to the board; tasks an agent or the owner touched are kept. */
 const GONE = 'The site data no longer supports this task.';
 const MERGED = 'Merged into T-';
+const WAITS = 'Waits for the site task T-';
+const reopens = (reason: string | null) =>
+  reason === GONE || !!reason?.startsWith(MERGED) || !!reason?.startsWith(WAITS);
 
 function promptGroups(found: Found[]) {
   const prompts = (facts: { label: string; value: string }[]) =>
@@ -828,9 +831,10 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
     outcome: string | null;
     reason: string | null;
     facts: string | null;
+    site: string;
   }>(
     t,
-    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome, t.reason, t.facts
+    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome, t.reason, t.facts, sites.domain site
       from tasks t join sites on sites.id = t.site_id
       where ${owned(t, domain)} and t.key is not null`,
   );
@@ -845,8 +849,8 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
   );
   const at = now.toISOString();
   const today = toIsoDate(now);
-  const note = (text: string) =>
-    sql`json_insert(${tk.timeline}, '$[#]', json(${JSON.stringify({ who: 'system', at, text })}))`;
+  const note = (text: ReturnType<typeof sql> | string) =>
+    sql`json_insert(${tk.timeline}, '$[#]', json_object('who', 'system', 'at', ${at}, 'text', ${text}))`;
   const batch: BatchItem<'sqlite'>[] = [];
   let created = 0;
   let woken = 0;
@@ -894,7 +898,7 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
           .set({ ...fields, ...snooze })
           .where(eq(tk.id, old.id)),
       );
-    else if (old?.status === 'dismissed' && (old.reason === GONE || old.reason?.startsWith(MERGED)))
+    else if (old?.status === 'dismissed' && reopens(old.reason))
       batch.push(
         t.db
           .update(tk)
@@ -956,29 +960,31 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
           status: 'dismissed',
           reason,
           updatedAt: at,
-          ...(!m.quiet && {
-            timeline: sql`json_insert(${tk.timeline}, '$[#]', json_object('who', 'system', 'at', ${at}, 'text', ${reason}))`,
-          }),
+          ...(!m.quiet && { timeline: note(reason) }),
         })
         .where(eq(tk.id, m.id)),
     );
   }
-  const stale = existing
-    .filter(
-      (e) =>
-        e.status === 'new' &&
-        !fresh.has(e.key) &&
-        !e.key.startsWith('link_new_page:') &&
-        !merged.some((m) => m.id === e.id),
-    )
-    .map((e) => e.id);
-  if (stale.length)
+  const siteTask = new Map(
+    found.filter((f) => f.type.startsWith('site_')).map((f) => [f.site, f.key]),
+  );
+  const stale = existing.filter(
+    (e) =>
+      e.status === 'new' &&
+      !fresh.has(e.key) &&
+      !e.key.startsWith('link_new_page:') &&
+      !merged.some((m) => m.id === e.id),
+  );
+  for (const e of stale) {
+    const blocker = siteTask.get(e.site);
+    const reason = blocker ? sql`${WAITS} || (select id from tasks where key = ${blocker})` : GONE;
     batch.push(
       t.db
         .update(tk)
-        .set({ status: 'dismissed', reason: GONE, updatedAt: at, timeline: note(GONE) })
-        .where(inArray(tk.id, stale)),
+        .set({ status: 'dismissed', reason, updatedAt: at, timeline: note(reason) })
+        .where(eq(tk.id, e.id)),
     );
+  }
   await saveEvidence(
     t,
     found.flatMap((f) => {
