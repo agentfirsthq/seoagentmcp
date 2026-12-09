@@ -5,7 +5,7 @@ export type QueryClass = 'brand' | 'homonym' | 'definition' | 'generic';
 export type QueryRow = { query: string; clicks: number; impressions: number; position: number };
 
 const DEFINITION =
-  /^(what|who|define)\b|\b(meaning|definition|what is|what are|что такое|что значит|значение)\b/i;
+  /^(what|who|define)\b|\b(meaning|definition|what is|what are)\b/i;
 
 // A brand-named query the site ranks for on page one yet almost nobody clicks is a common word that
 // shares the brand name (a homonym): those searchers want something else.
