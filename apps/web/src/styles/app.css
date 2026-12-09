@@ -120,6 +120,15 @@ table.grid { width: 100%; border-collapse: collapse; background: var(--card); bo
 :is(.set, .connect) .row:last-child { border-bottom: 0; }
 :is(.set, .connect) .row .grow { flex: 1 1 200px; min-width: 0; }
 :is(.set, .connect) .row .sub { color: var(--muted); font-size: var(--text-xs); }
+.conn + .conn { border-top: 1px solid var(--border); }
+.conn > summary.row { border-bottom: 0; list-style: none; cursor: pointer; }
+.conn > summary::-webkit-details-marker { display: none; }
+.conn > summary:hover { background: var(--subtle); }
+.conn .chev { width: 16px; height: 16px; color: var(--muted); transition: rotate 0.15s; }
+.conn[open] .chev { rotate: 90deg; }
+.conn-form { display: grid; gap: 10px; }
+.conn > .conn-form { padding: 2px 16px 16px; }
+.conn-h { font-size: var(--text-xs); font-weight: 500; color: var(--muted); }
 .sblock { margin-bottom: var(--stack); }
 .sblock > * + * { margin-top: 12px; }
 .sblock > h2 + .muted { margin-top: 2px; }

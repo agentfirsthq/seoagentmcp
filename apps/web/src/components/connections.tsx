@@ -1,16 +1,27 @@
+import { Check, ChevronRight, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { ConnectHelp } from '~/components/connect-help';
 import { Badge, Button } from '~/components/ui/primitives';
 import { type Connections, type Setting, saveConnections } from '~/lib/connections';
+import { useCopy } from '~/lib/use-copy';
 
 type Field = { name: string; label: string; placeholder?: string; long?: boolean };
-export type Group = { id: string; title: string; sub: string; fields: Field[] };
+export type Group = {
+  id: string;
+  title: string;
+  sub: string;
+  get?: string;
+  link?: { label: string; path: string };
+  fields: Field[];
+};
 
 export const GROUPS: Group[] = [
   {
     id: 'google',
     title: 'Google sign-in',
-    sub: 'Sign in with the Google account that owns your sites.',
+    sub: 'Search Console through the Google account that owns your sites.',
+    get: 'An OAuth client from Google Cloud with this redirect URI.',
+    link: { label: 'Redirect URI', path: '/api/auth/callback/google' },
     fields: [
       { name: 'GOOGLE_CLIENT_ID', label: 'Client ID', placeholder: '….apps.googleusercontent.com' },
       { name: 'GOOGLE_CLIENT_SECRET', label: 'Client secret' },
@@ -19,7 +30,8 @@ export const GROUPS: Group[] = [
   {
     id: 'service-account',
     title: 'Service account key',
-    sub: 'A .json key from Google Cloud, added as a user to your sites.',
+    sub: 'Search Console without a Google login.',
+    get: 'A .json service account key, added as a Restricted user to each site in Search Console.',
     fields: [
       {
         name: 'GSC_SERVICE_ACCOUNT',
@@ -32,7 +44,8 @@ export const GROUPS: Group[] = [
   {
     id: 'umami',
     title: 'Umami',
-    sub: 'Visits and conversions. Umami Cloud takes an API key, a self-hosted one a login.',
+    sub: 'Visits and conversions.',
+    get: 'Umami Cloud takes an API key, a self-hosted Umami a username and password.',
     fields: [
       { name: 'UMAMI_URL', label: 'URL', placeholder: 'https://analytics.example.com' },
       { name: 'UMAMI_API_KEY', label: 'API key' },
@@ -43,31 +56,37 @@ export const GROUPS: Group[] = [
   {
     id: 'cloudflare',
     title: 'Cloudflare analytics',
-    sub: 'Visits and AI crawler fetches. A token with Analytics: Read on your zones.',
+    sub: 'Visits and AI crawler fetches.',
+    get: 'A Cloudflare API token with Analytics: Read on your zones.',
     fields: [{ name: 'CF_ANALYTICS_TOKEN', label: 'API token' }],
   },
   {
     id: 'bing',
     title: 'Bing Webmaster',
-    sub: 'Bing clicks, impressions and crawl errors next to Google. An API key from Bing Webmaster Tools → Settings → API access.',
+    sub: 'Bing clicks, impressions and crawl errors.',
+    get: 'Bing Webmaster Tools → Settings → API access.',
     fields: [{ name: 'BING_WEBMASTER_API_KEY', label: 'API key' }],
   },
   {
     id: 'crux',
     title: 'Chrome UX Report',
-    sub: 'Core Web Vitals from real Chrome visits, weekly, for each site and its top pages. A free Google Cloud API key.',
+    sub: 'Core Web Vitals from real Chrome visits.',
+    get: 'A free API key from Google Cloud with the Chrome UX Report API enabled.',
     fields: [{ name: 'CRUX_API_KEY', label: 'API key' }],
   },
   {
     id: 'market',
     title: 'Market data (treg.to)',
-    sub: 'Keyword volumes and live SERPs, paid per call from your treg.to balance.',
+    sub: 'Keyword volumes and live search results.',
+    get: 'A treg.to token. Each call is paid from your treg.to balance.',
     fields: [{ name: 'TREG_TOKEN', label: 'treg.to token' }],
   },
   {
     id: 'github',
     title: 'GitHub App',
-    sub: 'A comment on each pull request that compares its preview with production, and a logged change after each merge. Register the app first: see the E19 spec for permissions and events.',
+    sub: 'A preview-vs-production comment on each pull request and a logged change after each merge.',
+    get: 'Register a GitHub App with permissions Pull requests, Contents and Metadata: Read, Issues: Write, and events pull_request and push.',
+    link: { label: 'Webhook URL', path: '/api/github/webhook' },
     fields: [
       { name: 'GITHUB_APP_ID', label: 'App ID' },
       {
@@ -82,13 +101,15 @@ export const GROUPS: Group[] = [
   {
     id: 'telegram',
     title: 'Telegram',
-    sub: 'Alerts. A bot token from @BotFather.',
+    sub: 'Alerts in a Telegram chat.',
+    get: 'A bot token from @BotFather.',
     fields: [{ name: 'TELEGRAM_BOT_TOKEN', label: 'Bot token' }],
   },
   {
     id: 'email',
     title: 'Email',
-    sub: 'The weekly digest, sent through Resend from a verified domain.',
+    sub: 'The weekly digest by email.',
+    get: 'A Resend API key and a sender on a domain verified in Resend.',
     fields: [
       { name: 'RESEND_API_KEY', label: 'Resend API key' },
       { name: 'EMAIL_FROM', label: 'From', placeholder: 'seoagentmcp <alerts@example.com>' },
@@ -97,11 +118,88 @@ export const GROUPS: Group[] = [
   },
 ];
 
+export const SECTIONS = [
+  { title: 'Search Console', ids: ['google', 'service-account'] },
+  { title: 'Traffic and speed', ids: ['umami', 'cloudflare', 'bing', 'crux'] },
+  { title: 'Keyword data', ids: ['market'] },
+  { title: 'Alerts and digest', ids: ['telegram', 'email'] },
+  { title: 'Pull requests', ids: ['github'] },
+];
+
 const hint = (s: Setting | undefined) =>
   s?.from === 'worker' ? 'Set on the Worker' : s?.set && s.secret ? 'Saved · type to replace' : '';
 
+function Status({ group, byName }: { group: Group; byName: Map<string, Setting> }) {
+  const set = group.fields.map((f) => byName.get(f.name)).filter((s) => s?.set);
+  if (!set.length) return <span className="muted small">Not set</span>;
+  return (
+    <Badge tone="ok">
+      {set.every((s) => s?.from === 'worker') ? 'Worker variable' : 'Connected'}
+    </Badge>
+  );
+}
+
+/** Every provider as one row with its status; a row opens to its form. */
+export function ConnectionList({
+  connections,
+  onSaved,
+}: {
+  connections: Connections;
+  onSaved: () => Promise<void>;
+}) {
+  const byName = new Map(connections.settings.map((s) => [s.name, s]));
+  const groups = new Map(GROUPS.map((g) => [g.id, g]));
+  return SECTIONS.map((sec) => (
+    <section key={sec.title} className="grid gap-2">
+      <h3 className="conn-h">{sec.title}</h3>
+      <div className="card">
+        {sec.ids.map((id) => {
+          const g = groups.get(id) as Group;
+          return (
+            <details key={id} className="conn" name="conn">
+              <summary className="row">
+                <div className="grow">
+                  <b>{g.title}</b>
+                  <div className="sub">{g.sub}</div>
+                </div>
+                <Status group={g} byName={byName} />
+                <ChevronRight className="chev" />
+              </summary>
+              <GroupForm group={g} connections={connections} onSaved={onSaved} />
+            </details>
+          );
+        })}
+      </div>
+    </section>
+  ));
+}
+
 /** One provider's fields with a single Save; fields set as Worker variables stay read-only. */
 export function SettingsGroup({
+  group,
+  connections,
+  onSaved,
+}: {
+  group: Group;
+  connections: Connections;
+  onSaved: () => Promise<void>;
+}) {
+  const byName = new Map(connections.settings.map((s) => [s.name, s]));
+  return (
+    <div className="card pad">
+      <div className="hstack">
+        <div className="grow">
+          <b>{group.title}</b>
+          <div className="muted small">{group.sub}</div>
+        </div>
+        <Status group={group} byName={byName} />
+      </div>
+      <GroupForm group={group} connections={connections} onSaved={onSaved} />
+    </div>
+  );
+}
+
+function GroupForm({
   group,
   connections,
   onSaved,
@@ -116,7 +214,10 @@ export function SettingsGroup({
   const [error, setError] = useState<string | null>(null);
   const changed = Object.entries(draft).filter(([, v]) => v.trim());
   const fromApp = group.fields.filter((f) => byName.get(f.name)?.from === 'app');
-  const connected = group.fields.some((f) => byName.get(f.name)?.set);
+  const link = group.link && {
+    label: group.link.label,
+    value: new URL(group.link.path, connections.redirect_uri).href,
+  };
 
   const save = async (values: Record<string, string | null>) => {
     setBusy(true);
@@ -134,20 +235,17 @@ export function SettingsGroup({
 
   return (
     <form
-      className="card pad"
+      className="conn-form"
       onSubmit={(e) => {
         e.preventDefault();
         void save(Object.fromEntries(changed.map(([k, v]) => [k, v.trim()])));
       }}
     >
       <div className="hstack">
-        <div className="grow">
-          <b>{group.title}</b>
-          <div className="muted small">{group.sub}</div>
-        </div>
-        {connected && <Badge tone="ok">Set</Badge>}
+        <div className="grow muted small">{group.get}</div>
         <ConnectHelp group={group.id} redirect={connections.redirect_uri} />
       </div>
+      {link && <CopyLine {...link} />}
       {group.fields.map((f) => {
         const s = byName.get(f.name);
         const props = {
@@ -209,5 +307,20 @@ export function SettingsGroup({
         )}
       </div>
     </form>
+  );
+}
+
+function CopyLine({ label, value }: { label: string; value: string }) {
+  const [copied, copy] = useCopy(value);
+  return (
+    <div className="grid gap-1">
+      <span className="muted small">{label}</span>
+      <div className="hstack">
+        <code className="grow break-all">{value}</code>
+        <Button size="sm" variant="ghost" aria-label={`Copy ${label}`} onClick={copy}>
+          {copied ? <Check /> : <Copy />}
+        </Button>
+      </div>
+    </div>
   );
 }

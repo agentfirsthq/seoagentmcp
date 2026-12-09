@@ -1,5 +1,6 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router';
-import { GROUPS, SettingsGroup } from '~/components/connections';
+import { ConnectionList } from '~/components/connections';
+import { Empty } from '~/components/states';
 import { getConnections } from '~/lib/connections';
 
 export const Route = createFileRoute('/_app/settings/connections')({
@@ -15,24 +16,13 @@ function ConnectionsPage() {
     <div className="sblock">
       <h2>Connections</h2>
       <div className="muted">
-        {c
-          ? 'Keys for your data sources, kept in your own D1. A Worker variable with the same name wins over what you save here.'
-          : 'Needs DATA_SOURCE=db: the fixtures have nowhere to keep keys.'}
+        Where seoagentmcp reads your data from. Keys stay in your own D1; a Worker variable with the
+        same name wins.
       </div>
-      {c && (
-        <>
-          <div className="muted small">
-            Google redirect URI: <code>{c.redirect_uri}</code>
-          </div>
-          {GROUPS.map((g) => (
-            <SettingsGroup
-              key={g.id}
-              group={g}
-              connections={c}
-              onSaved={() => router.invalidate()}
-            />
-          ))}
-        </>
+      {c ? (
+        <ConnectionList connections={c} onSaved={() => router.invalidate()} />
+      ) : (
+        <Empty>Needs DATA_SOURCE=db: the fixtures have nowhere to keep keys.</Empty>
       )}
     </div>
   );
