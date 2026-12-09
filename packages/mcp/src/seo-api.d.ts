@@ -116,9 +116,7 @@ interface Seo {
   } | null>;
 
   /** IndexNow submissions after sitemap changes; urls and held are JSON arrays as text. */
-  indexNowPushes(a?: {
-    site?: string;
-  }): Promise<
+  indexNowPushes(a?: { site?: string }): Promise<
     {
       date: string;
       urls: string;
