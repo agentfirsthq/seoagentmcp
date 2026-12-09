@@ -1,6 +1,7 @@
 import type {
   AgentClient,
   AiAnswers,
+  AiPromptRuns,
   Alert,
   Budget,
   Change,
@@ -37,6 +38,7 @@ export interface DataSource {
   listPages(domain?: string, range?: Range): Promise<PageRow[]>;
   getPage(domain: string, path: string): Promise<PageDetail | null>;
   getAiAnswers(domain: string): Promise<AiAnswers | null>;
+  getAiPromptRuns(domain: string, promptId: string): Promise<AiPromptRuns | null>;
   listQueries(domain?: string, range?: Range): Promise<QueryRow[]>;
   listChanges(domain?: string): Promise<Change[]>;
   listRivalPages(domain?: string): Promise<RivalPage[]>;

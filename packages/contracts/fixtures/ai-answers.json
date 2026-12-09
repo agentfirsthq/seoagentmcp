@@ -1,8 +1,9 @@
 [
   {
     "site": "fleetbook.example",
-    "window_days": 28,
     "answers": 96,
+    "checked_at": "2026-11-14",
+    "stale": false,
     "headline": {
       "non_brand": {
         "runs": 72,
@@ -27,6 +28,183 @@
         "recommended_share": 0.833
       }
     },
+    "trend": [
+      {
+        "engine": "chatgpt",
+        "date": "2026-09-12",
+        "prompts": 5,
+        "visible": 0,
+        "cited": 0
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-09-12",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 0
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-09-19",
+        "prompts": 5,
+        "visible": 0,
+        "cited": 0
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-09-19",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 1
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-09-26",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 0
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-09-26",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 1
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-10-03",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 0
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-10-03",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 1
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-10-10",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 1
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-10-10",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 1
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-10-17",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 1
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-10-17",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 2
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-10-24",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 1
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-10-24",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 2
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-10-31",
+        "prompts": 5,
+        "visible": 1,
+        "cited": 1
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-10-31",
+        "prompts": 5,
+        "visible": 3,
+        "cited": 2
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-11-07",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 1
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-11-07",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 2
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-11-12",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 1
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-11-12",
+        "prompts": 5,
+        "visible": 3,
+        "cited": 2
+      },
+      {
+        "engine": "chatgpt",
+        "date": "2026-11-14",
+        "prompts": 5,
+        "visible": 2,
+        "cited": 1
+      },
+      {
+        "engine": "perplexity",
+        "date": "2026-11-14",
+        "prompts": 5,
+        "visible": 3,
+        "cited": 2
+      },
+      {
+        "engine": "google_ai_mode",
+        "date": "2026-11-14",
+        "prompts": 4,
+        "visible": 1,
+        "cited": 1
+      }
+    ],
+    "changes": [
+      {
+        "date": "2026-09-03",
+        "title": "Added FAQ block to the UK landing"
+      },
+      {
+        "date": "2026-10-20",
+        "title": "In practice block with an App Store link"
+      },
+      {
+        "date": "2026-11-09",
+        "title": "New page: TripLog alternative"
+      }
+    ],
     "engines": [
       {
         "engine": "chatgpt",
@@ -63,6 +241,9 @@
             "host": "forum.example",
             "answers": 2
           }
+        ],
+        "new_hosts": [
+          "reviews.example"
         ]
       },
       {
@@ -94,7 +275,8 @@
             "host": "rival-two.example",
             "answers": 3
           }
-        ]
+        ],
+        "new_hosts": []
       },
       {
         "engine": "google_ai_mode",
@@ -115,7 +297,8 @@
             "host": "review-site.example",
             "answers": 4
           }
-        ]
+        ],
+        "new_hosts": []
       }
     ],
     "prompts": [
@@ -131,7 +314,8 @@
           "chatgpt": "cited",
           "perplexity": "recommended",
           "google_ai_mode": "absent"
-        }
+        },
+        "checked": "2026-11-14"
       },
       {
         "id": "p2",
@@ -145,7 +329,8 @@
           "chatgpt": "absent",
           "perplexity": "absent",
           "google_ai_mode": "absent"
-        }
+        },
+        "checked": "2026-11-14"
       },
       {
         "id": "p3",
@@ -159,7 +344,8 @@
           "chatgpt": "mentioned",
           "perplexity": "mentioned",
           "google_ai_mode": "signed_out"
-        }
+        },
+        "checked": "2026-11-14"
       },
       {
         "id": "p4",
@@ -173,7 +359,8 @@
           "chatgpt": "absent",
           "perplexity": "cited",
           "google_ai_mode": "cited"
-        }
+        },
+        "checked": "2026-11-14"
       },
       {
         "id": "p5",
@@ -187,7 +374,8 @@
           "chatgpt": "recommended",
           "perplexity": "recommended",
           "google_ai_mode": "mentioned"
-        }
+        },
+        "checked": "2026-11-14"
       },
       {
         "id": "p6",
@@ -201,7 +389,8 @@
           "chatgpt": "absent",
           "perplexity": "absent",
           "google_ai_mode": "absent"
-        }
+        },
+        "checked": "2026-11-14"
       }
     ],
     "cited_pages": [

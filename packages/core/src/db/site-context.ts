@@ -13,6 +13,7 @@ export const SITE_CONTEXT_KEYS = [
   'targets',
   'money_pages',
   'competitors',
+  'brand_names',
   'dont_touch',
   'notes',
   'conversion_event',

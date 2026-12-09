@@ -464,10 +464,14 @@ export const tools: Tool[] = [
           return fail('context_locked', `A person locked ${key}; ask the owner to change it.`);
         return noSite(domain);
       }
+      const reanalyzed =
+        key === 'competitors' || key === 'brand_names'
+          ? await q.reanalyzeAiAnswers(ctx.t, domain)
+          : null;
       return respond({
         site: domain,
-        summary: `Saved ${key} for ${domain}.`,
-        data: { entry: r.entry },
+        summary: `Saved ${key} for ${domain}.${reanalyzed ? ` Re-read ${reanalyzed.answers} AI answer(s) and ${reanalyzed.prompts} prompt(s).` : ''}`,
+        data: { entry: r.entry, reanalyzed },
       });
     },
   }),

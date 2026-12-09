@@ -1,0 +1,97 @@
+[
+  {
+    "site": "fleetbook.example",
+    "prompt": {
+      "id": "p1",
+      "text": "best mileage tracker for freelancers",
+      "intent": "choose"
+    },
+    "runs": [
+      {
+        "engine": "perplexity",
+        "locale": "en-US",
+        "at": "2026-11-14T09:12:00.000Z",
+        "outcome": "recommended",
+        "text": "For freelancers who drive between clients, Fleetbook is the strongest pick: it logs trips automatically, tags them business or personal with a swipe and exports an IRS-ready report. rival-one is a solid alternative if you already use its expense suite.",
+        "competitors": [
+          "rival-one.example"
+        ],
+        "links": [
+          "fleetbook.example",
+          "rival-one.example",
+          "forum.example"
+        ]
+      },
+      {
+        "engine": "chatgpt",
+        "locale": "en-US",
+        "at": "2026-11-14T09:05:00.000Z",
+        "outcome": "cited",
+        "text": "Popular options are rival-one, rival-two and Fleetbook. Most freelancers want automatic trip detection and a CSV export for their accountant.",
+        "competitors": [
+          "rival-one.example",
+          "rival-two.example"
+        ],
+        "links": [
+          "fleetbook.example",
+          "rival-one.example"
+        ]
+      },
+      {
+        "engine": "google_ai_mode",
+        "locale": "en-US",
+        "at": "2026-11-14T09:20:00.000Z",
+        "outcome": "absent",
+        "text": "Freelancers often use rival-one or rival-two to track mileage. Look for GPS logging and a tax report.",
+        "competitors": [
+          "rival-one.example",
+          "rival-two.example"
+        ],
+        "links": [
+          "rival-one.example",
+          "reviews.example"
+        ]
+      },
+      {
+        "engine": "chatgpt",
+        "locale": "en-US",
+        "at": "2026-11-12T08:58:00.000Z",
+        "outcome": "absent",
+        "text": "Good mileage trackers for freelancers include rival-one and rival-two, both with automatic logging.",
+        "competitors": [
+          "rival-one.example",
+          "rival-two.example"
+        ],
+        "links": [
+          "rival-one.example"
+        ]
+      },
+      {
+        "engine": "perplexity",
+        "locale": "en-US",
+        "at": "2026-11-12T09:01:00.000Z",
+        "outcome": "recommended",
+        "text": "Fleetbook and rival-one lead for freelancers; Fleetbook is free for the first 40 trips a month.",
+        "competitors": [
+          "rival-one.example"
+        ],
+        "links": [
+          "fleetbook.example",
+          "rival-one.example"
+        ]
+      },
+      {
+        "engine": "chatgpt",
+        "locale": "en-US",
+        "at": "2026-11-07T09:10:00.000Z",
+        "outcome": "absent",
+        "text": "rival-one and rival-two are the usual picks.",
+        "competitors": [
+          "rival-one.example",
+          "rival-two.example"
+        ],
+        "links": []
+      }
+    ]
+  }
+]

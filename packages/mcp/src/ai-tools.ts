@@ -70,19 +70,21 @@ const visibilityReport = async (ctx: ToolCtx, domain: string) => {
   return respond({
     site: domain,
     summary: r.answers
-      ? `${r.window_days} days, non-brand: shown in ${share(h.visible_share)} of ${h.ok} ok answer(s), collection coverage ${share(h.coverage)}.`
+      ? `Latest answer per prompt and engine, last checked ${r.checked_at}${r.stale ? ' (stale, re-run due prompts)' : ''}; non-brand: shown in ${share(h.visible_share)} of ${h.ok} ok answer(s), collection coverage ${share(h.coverage)}.`
       : 'No AI answers yet; call get_ai_prompts_due.',
     data: { ...r, prompts: r.prompts.slice(0, 30) },
     data_status: r.answers ? 'ok' : 'no_data',
-    next_actions: r.answers
-      ? [
-          {
-            tool: 'get_ai_visibility',
-            args: { site: domain, sources: 'all' },
-            why: 'Where the assistants look',
-          },
-        ]
-      : [{ tool: 'get_ai_prompts_due', args: { site: domain }, why: 'Collect answers' }],
+    next_actions: r.stale
+      ? [{ tool: 'get_ai_prompts_due', args: { site: domain }, why: 'Answers are stale' }]
+      : r.answers
+        ? [
+            {
+              tool: 'get_ai_visibility',
+              args: { site: domain, sources: 'all' },
+              why: 'Where the assistants look',
+            },
+          ]
+        : [{ tool: 'get_ai_prompts_due', args: { site: domain }, why: 'Collect answers' }],
   });
 };
 

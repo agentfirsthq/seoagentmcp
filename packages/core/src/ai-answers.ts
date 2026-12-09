@@ -77,12 +77,17 @@ export function brandProfile(
   domain: string,
   displayName: string,
   competitors: string,
+  names = '',
 ): BrandProfile {
   const list = competitors
     .split(/[\n,]/)
     .map((c) => hostOf(c.trim()))
     .filter((c) => c.includes('.') && !isOwnHost(c, domain));
-  return { ...named(domain, displayName), competitors: [...new Set(list)].map((c) => named(c)) };
+  const aliases = names.split(/[\n,]/);
+  return {
+    ...named(domain, displayName, ...aliases),
+    competitors: [...new Set(list)].map((c) => named(c)),
+  };
 }
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -163,6 +168,7 @@ const daysApart = (a: string, b: string) =>
 
 export const FIRST_DAY_RUNS = 3;
 export const INTERVAL_DAYS = { active: 2, settled: 7 } as const;
+export const STALE_DAYS = INTERVAL_DAYS.settled + 3;
 
 /** Three most recent ok runs with the same outcome mean the answers stopped changing. */
 const settled = (runs: Run[]) => {

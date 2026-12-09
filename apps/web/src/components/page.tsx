@@ -92,12 +92,14 @@ export function SitePicker({
   onChange,
   single,
   allLabel = 'All sites',
+  align = 'start',
 }: {
   sites: string[];
   value: string[];
   onChange: (v: string[]) => void;
   single?: boolean | undefined;
   allLabel?: string | null | undefined;
+  align?: 'start' | 'end';
 }) {
   const [find, setFind] = useState('');
   const shown = sites.filter((s) => s.includes(find.trim().toLowerCase()));
@@ -119,7 +121,7 @@ export function SitePicker({
     );
   return (
     <Popover
-      align="start"
+      align={align}
       label={
         <>
           {label}

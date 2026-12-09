@@ -1,6 +1,7 @@
 import {
   AgentClient,
   AiAnswers,
+  AiPromptRuns,
   Alert,
   Budget,
   Change,
@@ -61,6 +62,8 @@ export const dbSource = (forward: (path: string) => Promise<Response>): DataSour
     getPage: (domain, path) =>
       get(PageDetail, `${site(domain)}/page?path=${encodeURIComponent(path)}`),
     getAiAnswers: (domain) => get(AiAnswers, `${site(domain)}/ai-answers`),
+    getAiPromptRuns: (domain, id) =>
+      get(AiPromptRuns, `${site(domain)}/ai-answers/${encodeURIComponent(id)}`),
     listQueries: list(QueryRow, 'queries'),
     listChanges: list(Change, 'changes'),
     listRivalPages: list(RivalPage, 'rival-pages'),

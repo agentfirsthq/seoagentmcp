@@ -1,5 +1,6 @@
 import agents from '../fixtures/agents.json' with { type: 'json' };
 import aiAnswers from '../fixtures/ai-answers.json' with { type: 'json' };
+import aiPromptRuns from '../fixtures/ai-prompt-runs.json' with { type: 'json' };
 import alerts from '../fixtures/alerts.json' with { type: 'json' };
 import budget from '../fixtures/budget.json' with { type: 'json' };
 import changes from '../fixtures/changes.json' with { type: 'json' };
@@ -21,6 +22,7 @@ import type { DataSource } from './datasource.ts';
 import {
   AgentClient,
   AiAnswers,
+  AiPromptRuns,
   Alert,
   Budget,
   Change,
@@ -50,6 +52,7 @@ const data = {
     .array()
     .parse(pageAi),
   aiAnswers: AiAnswers.array().parse(aiAnswers),
+  aiPromptRuns: AiPromptRuns.array().parse(aiPromptRuns),
   queries: QueryRow.array().parse(queries),
   changes: Change.array().parse(changes),
   rivalPages: RivalPage.array().parse(rivalPages),
@@ -108,6 +111,8 @@ export const fixtures: DataSource = {
   listPages: async (domain) => bySite(data.pages, domain),
   getPage: async (domain, path) => pageDetail(domain, path),
   getAiAnswers: async (domain) => data.aiAnswers.find((a) => a.site === domain) ?? null,
+  getAiPromptRuns: async (domain, id) =>
+    data.aiPromptRuns.find((r) => r.site === domain && r.prompt.id === id) ?? null,
   listQueries: async (domain) => bySite(data.queries, domain),
   listChanges: async (domain) => bySite(data.changes, domain),
   listRivalPages: async (domain) => bySite(data.rivalPages, domain),

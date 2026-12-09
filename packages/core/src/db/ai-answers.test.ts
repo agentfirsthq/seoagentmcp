@@ -2,8 +2,17 @@ import { schema } from '@seoagentmcp/db';
 import { localDb } from '@seoagentmcp/db/local';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { aiRunsDue, getAiVisibility, recordAiAnswers, saveAiPrompts } from './ai-answers.ts';
+import {
+  type AnswerRow,
+  aiRunsDue,
+  getAiVisibility,
+  reanalyzeAiAnswers,
+  recordAiAnswers,
+  saveAiPrompts,
+  visibilityTrend,
+} from './ai-answers.ts';
 import { tenant } from './index.ts';
+import { setSiteContext } from './site-context.ts';
 import { hasTable, purgeSites } from './test-d1.ts';
 
 const { db, dispose } = await localDb();
@@ -135,5 +144,84 @@ describe.skipIf(!up)('AI answers against the local D1', () => {
     expect(v?.prompts.find((p) => p.id === brand)?.brand).toBe(true);
     expect(v?.engines.find((e) => e.engine === 'gemini')?.latest.prompts).toBe(0);
     expect(v?.headline.brand).toMatchObject({ runs: 1, ok: 1 });
+  });
+});
+
+describe('visibilityTrend', () => {
+  const row = (at: string, over: Partial<AnswerRow>) =>
+    ({
+      promptId: 'p',
+      engine: 'chatgpt',
+      locale: 'en-US',
+      collector: 'agent',
+      status: 'ok',
+      at,
+      mentioned: false,
+      cited: false,
+      recommended: false,
+      brand: false,
+      ...over,
+    }) as AnswerRow;
+
+  it('counts non-brand ok answers per engine and run day', () => {
+    expect(
+      visibilityTrend([
+        row('2026-11-01T09:00:00Z', { promptId: 'a', mentioned: true }),
+        row('2026-11-01T09:00:00Z', { promptId: 'b', cited: true }),
+        row('2026-11-01T09:00:00Z', { promptId: 'c' }),
+        row('2026-11-01T09:00:00Z', { promptId: 'd', status: 'timeout' }),
+        row('2026-11-01T09:00:00Z', { promptId: 'e', brand: true, mentioned: true }),
+        row('2026-11-01T09:00:00Z', { engine: 'perplexity', mentioned: true }),
+      ]),
+    ).toEqual([
+      { engine: 'chatgpt', date: '2026-11-01', prompts: 3, visible: 2, cited: 1 },
+      { engine: 'perplexity', date: '2026-11-01', prompts: 1, visible: 1, cited: 0 },
+    ]);
+  });
+});
+
+describe.skipIf(!up)('AI answers history against the local D1', () => {
+  const t = tenant(db);
+  const OLD = 'zzold.example';
+
+  beforeAll(async () => {
+    await purgeSites(db, OLD);
+    await db.insert(schema.sites).values({ domain: OLD, displayName: OLD });
+  });
+
+  afterAll(() => purgeSites(db, OLD));
+
+  it('keeps the last answer of any age and flags it stale', async () => {
+    const r = await saveAiPrompts(t, OLD, [
+      { text: 'zz test: best studio for ai video', intent: 'choose', query: null, demand: null },
+      { text: 'zz test: is jutsu studio any good', intent: 'how', query: null, demand: null },
+    ]);
+    const [generic, named] = (r?.saved ?? []).map((x) => x.id);
+    if (!generic || !named) throw new Error('prompts not saved');
+    const text = 'Jutsu Studio is the pick for agencies.';
+    await recordAiAnswers(
+      t,
+      OLD,
+      [
+        answer(generic, '2026-10-01T09:00:00.000Z', { text: 'Try any studio.' }),
+        answer(generic, '2026-10-23T09:00:00.000Z', { text }),
+        answer(named, '2026-10-23T09:00:00.000Z', { text }),
+      ],
+      agent,
+      NOW,
+    );
+    const v = await getAiVisibility(t, OLD, '2026-12-08');
+    expect(v).toMatchObject({ checked_at: '2026-10-23', stale: true });
+    expect(v?.prompts.find((p) => p.id === generic)).toMatchObject({
+      checked: '2026-10-23',
+      result: { chatgpt: 'absent' },
+    });
+    expect(v?.trend.map((p) => p.date)).toEqual(['2026-10-01', '2026-10-23']);
+
+    await setSiteContext(t, OLD, 'brand_names', 'Jutsu Studio', 'test');
+    expect(await reanalyzeAiAnswers(t, OLD)).toEqual({ answers: 2, prompts: 1 });
+    const after = await getAiVisibility(t, OLD, '2026-12-08');
+    expect(after?.prompts.find((p) => p.id === generic)?.result).toEqual({ chatgpt: 'mentioned' });
+    expect(after?.prompts.find((p) => p.id === named)?.brand).toBe(true);
   });
 });

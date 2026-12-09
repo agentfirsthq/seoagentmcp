@@ -1,12 +1,24 @@
-import type { AiAnswers } from '@seoagentmcp/contracts';
+import type { AiAnswers, AiPromptRuns } from '@seoagentmcp/contracts';
+import { ShareTrend } from '@seoagentmcp/ui/charts';
 import { day, num, plural } from '@seoagentmcp/ui/format';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Clock, X } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Block, Kpi } from '~/components/blocks';
 import { Head, SitePicker } from '~/components/page';
+import { Badge, Button, Tabs, type Tone } from '~/components/ui/primitives';
 import { listSearch, source } from '~/lib/data';
 
 const LIST_CAP = 8;
+const VISIBLE = new Set(['recommended', 'cited', 'mentioned']);
+const TONES: Record<string, Tone> = {
+  recommended: 'ok',
+  cited: 'ok',
+  mentioned: 'info',
+  failed: 'warn',
+  timeout: 'warn',
+  signed_out: 'warn',
+};
 const ENGINE_NAMES: Record<string, string> = {
   chatgpt: 'ChatGPT',
   perplexity: 'Perplexity',
@@ -30,6 +42,12 @@ const STEPS = [
   ['get_ai_prompts_due', 'lists what your agent should ask each assistant today.'],
   ['record_ai_answers', 'stores the answers, with the sites each one links to.'],
 ] as const;
+const RANGES = [
+  { value: '28', label: '28d' },
+  { value: '90', label: '90d' },
+  { value: 'all', label: 'All' },
+] as const;
+type RangeKey = (typeof RANGES)[number]['value'];
 
 export const Route = createFileRoute('/_app/ai-answers')({
   validateSearch: listSearch,
@@ -44,7 +62,13 @@ export const Route = createFileRoute('/_app/ai-answers')({
   component: AiAnswersPage,
 });
 
+const isVisible = (p: AiAnswers['prompts'][number]) =>
+  Object.values(p.result).some((r) => VISIBLE.has(r));
+const byDemand = (a: { demand: number | null }, b: { demand: number | null }) =>
+  (b.demand ?? -1) - (a.demand ?? -1);
 const percent = (v: number | null) => (v == null ? '—' : `${Math.round(v * 100)}%`);
+const shiftDays = (date: string, days: number) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
 
 function AiAnswersPage() {
   const { sites, domain, data } = Route.useLoaderData();
@@ -58,6 +82,7 @@ function AiAnswersPage() {
             value={[domain]}
             single
             allLabel={null}
+            align="end"
             onChange={(v) => v[0] && navigate({ to: '/ai-answers', search: { site: v[0] } })}
           />
         )}
@@ -95,46 +120,98 @@ function Setup() {
 
 function Loaded({ data }: { data: AiAnswers }) {
   const { non_brand: nb, brand } = data.headline;
-  const unanswered = data.prompts.filter((p) => !Object.keys(p.result).length).length;
+  const engines = data.engines.map((e) => e.engine);
+  const asked = data.prompts.filter((p) => Object.keys(p.result).length).sort(byDemand);
+  const seen = asked.filter(isVisible);
+  const missing = asked.filter((p) => !isVisible(p));
+  const unasked = data.prompts.length - asked.length;
+  const rivals = topCompetitors(data);
+  const [rival, rivalAnswers] = rivals[0] ?? [];
+  const [open, setOpen] = useState<string | null>(null);
   return (
     <>
+      <Runs site={data.site} promptId={open} onClose={() => setOpen(null)} />
       <div className="kpis">
-        <Kpi label="Mentioned" value={percent(nb.mention_share)} />
-        <Kpi label="Cited" value={percent(nb.cited_share)} />
-        <Kpi label="Recommended" value={percent(nb.recommended_share)} />
-        <Kpi label="Answered" value={percent(nb.coverage)} />
+        <Kpi
+          label="Visible in answers"
+          value={percent(nb.visible_share)}
+          delta={`${seen.length} of ${asked.length} questions`}
+        />
+        <Kpi
+          label="Linked to your site"
+          value={percent(nb.cited_share)}
+          delta={`${nb.cited} of ${nb.ok} answers`}
+        />
+        <Kpi
+          label="Brand questions"
+          value={percent(brand.mention_share)}
+          delta="name you when asked by name"
+        />
+        <Kpi
+          label="Linked most instead"
+          value={rivalAnswers ? num(rivalAnswers) : '—'}
+          delta={rival}
+          className="kpi-host"
+        />
       </div>
-      <div className="muted small">
-        Questions that don’t name your brand, last {data.window_days} days. Brand questions:{' '}
-        {percent(brand.mention_share)} mentioned, {percent(brand.cited_share)} cited.
-      </div>
+      {data.stale ? (
+        <div className="callout warn">
+          <Clock />
+          <span>
+            Last checked {day(data.checked_at ?? '')}, so this is how the answers looked then. Ask
+            your agent to run <b className="mono">get_ai_prompts_due</b> to check again.
+          </span>
+        </div>
+      ) : (
+        <div className="muted small">
+          Latest answer per question and assistant, last checked {day(data.checked_at ?? '')}.
+          Questions that don’t name your brand.
+          {nb.coverage != null &&
+            nb.coverage < 0.95 &&
+            ` ${percent(1 - nb.coverage)} of runs failed.`}
+        </div>
+      )}
+
+      <Trend data={data} />
 
       <div className="site-cols">
         <div className="stack">
-          <Block title="Assistants" count={data.engines.length}>
-            {data.engines.map((e) => (
-              <div key={e.engine} className="mini">
-                <b className="grow">{ENGINE_NAMES[e.engine] ?? e.engine}</b>
-                <span className="muted hide-sm">{e.collectors.join(' + ')}</span>
-                <span className="muted">{day(e.latest.date)}</span>
-                <span className="num" title="Questions where the site appears, last run">
-                  {e.latest.hits}/{e.latest.prompts}
-                </span>
-                {e.previous && (
-                  <span
-                    className="muted"
-                    title={`Previous run ${day(e.previous.date)}: ${e.previous.hits}/${e.previous.prompts}`}
-                  >
-                    {e.gained.length > 0 && `+${e.gained.length}`}
-                    {e.gained.length > 0 && e.lost.length > 0 && ' '}
-                    {e.lost.length > 0 && `−${e.lost.length}`}
+          <Questions
+            title="Not in the answer"
+            rows={missing}
+            engines={engines}
+            onOpen={setOpen}
+            more={unasked > 0 && <span>{unasked} not asked yet</span>}
+            empty="Every question asked so far shows your site."
+          />
+          <Questions
+            title="In the answer"
+            rows={seen}
+            engines={engines}
+            onOpen={setOpen}
+            empty="No assistant has shown your site yet."
+          />
+        </div>
+
+        <div className="stack">
+          <SinceLastRun data={data} />
+          <Block title="Linked instead of you">
+            {rivals.length ? (
+              rivals.map(([host, n]) => (
+                <div key={host} className="mini">
+                  <span className="mono grow ellipsis">{host}</span>
+                  <span className="share">
+                    <span style={{ width: `${(n / (rivalAnswers ?? n)) * 100}%` }} />
                   </span>
-                )}
-              </div>
-            ))}
+                  <span className="num">{n}</span>
+                </div>
+              ))
+            ) : (
+              <div className="muted">No other site shows up in the answers.</div>
+            )}
           </Block>
 
-          <Block title="Pages assistants link to" count={data.cited_pages.length || undefined}>
+          <Block title="Your pages they link to" count={data.cited_pages.length || undefined}>
             {data.cited_pages.length ? (
               data.cited_pages.slice(0, LIST_CAP).map((p) => (
                 <Link
@@ -152,44 +229,27 @@ function Loaded({ data }: { data: AiAnswers }) {
               <div className="muted">No answer has linked to your pages yet.</div>
             )}
           </Block>
-        </div>
 
-        <div className="stack">
-          <Block
-            title="Questions"
-            count={data.prompts.length}
-            more={unanswered > 0 && <span>{unanswered} not asked yet</span>}
-          >
-            {data.prompts.slice(0, LIST_CAP).map((p) => (
-              <div key={p.id} className="mini">
-                <span className="grow ellipsis" title={p.text}>
-                  {p.text}
+          <Block title="Assistants" count={data.engines.length}>
+            {data.engines.map((e) => (
+              <div key={e.engine} className="mini">
+                <b className="grow">{ENGINE_NAMES[e.engine] ?? e.engine}</b>
+                <span className="muted">{day(e.latest.date)}</span>
+                <span className="num" title="Questions where the site appears, last run">
+                  {e.latest.hits}/{e.latest.prompts}
                 </span>
-                {p.demand != null && (
-                  <span className="num muted" title="Search impressions for the nearest query">
-                    {num(p.demand)}
+                {e.previous && (
+                  <span
+                    className="muted"
+                    title={`Previous run ${day(e.previous.date)}: ${e.previous.hits}/${e.previous.prompts}`}
+                  >
+                    {e.gained.length > 0 && `+${e.gained.length}`}
+                    {e.gained.length > 0 && e.lost.length > 0 && ' '}
+                    {e.lost.length > 0 && `−${e.lost.length}`}
                   </span>
                 )}
-                <span className="muted hide-sm">
-                  {Object.entries(p.result)
-                    .map(([e, r]) => `${ENGINE_NAMES[e] ?? e}: ${OUTCOMES[r] ?? r}`)
-                    .join(' · ')}
-                </span>
               </div>
             ))}
-          </Block>
-
-          <Block title="Who assistants link to instead">
-            {topCompetitors(data).length ? (
-              topCompetitors(data).map(([host, n]) => (
-                <div key={host} className="mini">
-                  <span className="mono grow ellipsis">{host}</span>
-                  <span className="num">{n}</span>
-                </div>
-              ))
-            ) : (
-              <div className="muted">No other site shows up in the answers.</div>
-            )}
           </Block>
         </div>
       </div>
@@ -197,9 +257,230 @@ function Loaded({ data }: { data: AiAnswers }) {
   );
 }
 
+function Questions({
+  title,
+  rows,
+  engines,
+  more,
+  empty,
+  onOpen,
+}: {
+  title: string;
+  rows: AiAnswers['prompts'];
+  engines: string[];
+  onOpen: (id: string) => void;
+  more?: ReactNode;
+  empty: string;
+}) {
+  const [all, setAll] = useState(false);
+  const cols = { '--n': engines.length } as CSSProperties;
+  return (
+    <Block title={title} count={rows.length} more={more}>
+      {rows.length ? (
+        <>
+          <div className="qrow head" style={cols}>
+            <span>Question</span>
+            <span className="d" title="Search impressions for the nearest query">
+              Demand
+            </span>
+            {engines.map((e) => (
+              <span key={e} className="c ellipsis">
+                {ENGINE_NAMES[e] ?? e}
+              </span>
+            ))}
+          </div>
+          {(all ? rows : rows.slice(0, LIST_CAP)).map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className="qrow open"
+              style={cols}
+              onClick={() => onOpen(p.id)}
+            >
+              <span className="qtext" title={p.text}>
+                {p.text}
+              </span>
+              <span className="d num muted">{p.demand == null ? '' : num(p.demand)}</span>
+              {engines.map((e) => (
+                <span key={e} className="c">
+                  <Outcome value={p.result[e]} />
+                </span>
+              ))}
+            </button>
+          ))}
+          {rows.length > LIST_CAP && (
+            <button type="button" className="link-btn" onClick={() => setAll(!all)}>
+              {all ? 'Show less' : `Show all ${rows.length}`}
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="muted">{empty}</div>
+      )}
+    </Block>
+  );
+}
+
+function Outcome({ value }: { value: string | undefined }) {
+  if (!value) return <span className="muted">not asked</span>;
+  if (value === 'absent') return <span className="muted">—</span>;
+  return <Badge tone={TONES[value]}>{OUTCOMES[value] ?? value}</Badge>;
+}
+
 function topCompetitors(data: AiAnswers) {
   const total = new Map<string, number>();
   for (const e of data.engines)
     for (const c of e.competitors) total.set(c.host, (total.get(c.host) ?? 0) + c.answers);
   return [...total].sort((a, b) => b[1] - a[1]).slice(0, LIST_CAP);
+}
+
+function Trend({ data }: { data: AiAnswers }) {
+  const [range, setRange] = useState<RangeKey>('90');
+  const last = data.trend.at(-1)?.date;
+  if (!last) return null;
+  const from = range === 'all' ? '' : shiftDays(last, -Number(range));
+  const points = data.trend.filter((p) => p.date >= from);
+  const dates = [...new Set(points.map((p) => p.date))];
+  const at = (d: string) => points.filter((p) => p.date === d);
+  const share = (d: string, k: 'visible' | 'cited') => {
+    const run = at(d);
+    const asked = run.reduce((n, p) => n + p.prompts, 0);
+    return asked ? run.reduce((n, p) => n + p[k], 0) / asked : 0;
+  };
+  return (
+    <Block
+      title="Visibility by run"
+      more={<Tabs value={range} items={RANGES} onChange={setRange} />}
+    >
+      {dates.length > 1 ? (
+        <ShareTrend
+          dates={dates}
+          a={{ label: 'Visible', values: dates.map((d) => share(d, 'visible')) }}
+          c={{ label: 'Linked', values: dates.map((d) => share(d, 'cited')) }}
+          markers={data.changes}
+          detail={(i) =>
+            at(dates[i] ?? '').map((p) => (
+              <div key={p.engine} className="r">
+                <span>{ENGINE_NAMES[p.engine] ?? p.engine}</span>
+                <b>
+                  {p.visible}/{p.prompts}
+                </b>
+              </div>
+            ))
+          }
+        />
+      ) : (
+        <div className="muted">One run so far; the trend starts with the next one.</div>
+      )}
+      <div className="muted small">
+        Share of non-brand questions where the site appears, all assistants together. Dashed lines
+        are changes you shipped.
+      </div>
+    </Block>
+  );
+}
+
+function SinceLastRun({ data }: { data: AiAnswers }) {
+  const rows = data.engines.filter((e) => e.previous);
+  const moves = rows.flatMap((e) => [
+    ...e.gained.map((text) => ({ e, text, tone: 'ok' as const, sign: '+' })),
+    ...e.lost.map((text) => ({ e, text, tone: 'bad' as const, sign: '−' })),
+  ]);
+  const hosts = [...new Set(rows.flatMap((e) => e.new_hosts))];
+  if (!rows.length) return null;
+  return (
+    <Block title="Since the last run">
+      {moves.length ? (
+        moves.slice(0, LIST_CAP).map((m) => (
+          <div key={`${m.e.engine}${m.sign}${m.text}`} className="mini">
+            <Badge tone={m.tone}>{m.sign}</Badge>
+            <span className="grow ellipsis" title={m.text}>
+              {m.text}
+            </span>
+            <span className="muted">{ENGINE_NAMES[m.e.engine] ?? m.e.engine}</span>
+          </div>
+        ))
+      ) : (
+        <div className="muted">Same questions show the site as in the run before.</div>
+      )}
+      {hosts.length > 0 && (
+        <div className="muted small">
+          Newly linked: <span className="mono">{hosts.slice(0, 6).join(', ')}</span>
+        </div>
+      )}
+    </Block>
+  );
+}
+
+function Runs({
+  site,
+  promptId,
+  onClose,
+}: {
+  site: string;
+  promptId: string | null;
+  onClose: () => void;
+}) {
+  const search = Route.useSearch();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [runs, setRuns] = useState<AiPromptRuns | null | 'loading'>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: refetch only when the question changes
+  useEffect(() => {
+    if (!promptId) return;
+    setRuns('loading');
+    dialog.current?.showModal();
+    let live = true;
+    source(search)
+      .getAiPromptRuns(site, promptId)
+      .then(
+        (r) => live && setRuns(r),
+        () => live && setRuns(null),
+      );
+    return () => {
+      live = false;
+    };
+  }, [site, promptId]);
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the native dialog; the click is the backdrop
+    <dialog
+      ref={dialog}
+      className="cmdk keydlg"
+      aria-label="Answers to this question"
+      onClose={onClose}
+      onClick={(e) => e.target === dialog.current && dialog.current.close()}
+    >
+      <div className="keydlg-body">
+        <div className="mini">
+          <b className="grow">{runs && runs !== 'loading' ? runs.prompt.text : 'Answers'}</b>
+          <Button size="sm" aria-label="Close" onClick={() => dialog.current?.close()}>
+            <X />
+          </Button>
+        </div>
+        {runs === 'loading' ? (
+          <div className="muted">Loading…</div>
+        ) : runs?.runs.length ? (
+          <div className="runs">
+            {runs.runs.map((r) => (
+              <details key={`${r.engine}${r.at}`} className="run">
+                <summary className="mini">
+                  <span className="muted num">{day(r.at.slice(0, 10))}</span>
+                  <b className="grow">{ENGINE_NAMES[r.engine] ?? r.engine}</b>
+                  <Outcome value={r.outcome} />
+                </summary>
+                {r.competitors.length > 0 && (
+                  <div className="muted small">Also named: {r.competitors.join(', ')}</div>
+                )}
+                {r.links.length > 0 && (
+                  <div className="muted small mono">Links: {r.links.join(', ')}</div>
+                )}
+                <p className="run-text">{r.text || 'No answer text stored.'}</p>
+              </details>
+            ))}
+          </div>
+        ) : (
+          <div className="muted">No answers stored for this question.</div>
+        )}
+      </div>
+    </dialog>
+  );
 }

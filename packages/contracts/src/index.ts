@@ -231,9 +231,14 @@ const AiTally = z.object({ date: z.string(), prompts: count, hits: count });
 
 export const AiAnswers = z.object({
   site: domain,
-  window_days: count,
   answers: count,
+  checked_at: isoDate.nullable(),
+  stale: z.boolean(),
   headline: z.object({ non_brand: AiStats, brand: AiStats }),
+  trend: z.array(
+    z.object({ engine: AiEngine, date: isoDate, prompts: count, visible: count, cited: count }),
+  ),
+  changes: z.array(z.object({ date: isoDate, title: z.string() })),
   engines: z.array(
     z.object({
       engine: AiEngine,
@@ -243,6 +248,7 @@ export const AiAnswers = z.object({
       previous: AiTally.nullable(),
       gained: z.array(z.string()),
       lost: z.array(z.string()),
+      new_hosts: z.array(z.string()).default([]),
       competitors: z.array(z.object({ host: z.string(), answers: count })),
     }),
   ),
@@ -255,6 +261,7 @@ export const AiAnswers = z.object({
       brand: z.boolean(),
       query: z.string().nullable(),
       demand: count.nullable(),
+      checked: isoDate.nullable(),
       result: z.record(z.string(), z.string()),
     }),
   ),
@@ -290,6 +297,27 @@ export const AiAnswers = z.object({
   ),
 });
 export type AiAnswers = z.infer<typeof AiAnswers>;
+
+export const AiPromptRuns = z.object({
+  site: domain,
+  prompt: z.object({
+    id: z.string(),
+    text: z.string(),
+    intent: z.enum(['choose', 'compare', 'alternatives', 'how', 'brand']),
+  }),
+  runs: z.array(
+    z.object({
+      engine: AiEngine,
+      locale: z.string(),
+      at: z.string(),
+      outcome: z.string(),
+      text: z.string(),
+      competitors: z.array(z.string()),
+      links: z.array(z.string()),
+    }),
+  ),
+});
+export type AiPromptRuns = z.infer<typeof AiPromptRuns>;
 
 export const QueryRow = z.object({
   site: domain,

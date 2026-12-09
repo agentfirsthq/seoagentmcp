@@ -16,6 +16,7 @@ import {
   nearestQuery,
   promptKey,
   runDue,
+  STALE_DAYS,
   splitByBrand,
 } from '../ai-answers.ts';
 import { claimCounts, newCompetitors, openPromptIds, shareOfVoice } from '../ai-insights.ts';
@@ -44,7 +45,12 @@ export async function siteRef(t: Tenant, domain: string): Promise<SiteRef | null
   return {
     id: site.id,
     domain: site.domain,
-    profile: brandProfile(site.domain, site.display_name, context.get('competitors') ?? ''),
+    profile: brandProfile(
+      site.domain,
+      site.display_name,
+      context.get('competitors') ?? '',
+      context.get('brand_names') ?? '',
+    ),
     context,
   };
 }
@@ -347,17 +353,70 @@ export const lastPerDay = (list: AnswerRow[]) => {
 
 export const seen = (r: AnswerRow) => r.mentioned || r.cited;
 
+const outcomeOf = (r: Pick<AnswerRow, 'status' | 'recommended' | 'cited' | 'mentioned'>) =>
+  r.status !== 'ok'
+    ? r.status
+    : r.recommended
+      ? 'recommended'
+      : r.cited
+        ? 'cited'
+        : r.mentioned
+          ? 'mentioned'
+          : 'absent';
+
+const slotKey = (r: AnswerRow) => `${r.promptId}|${r.engine}|${r.locale}`;
+
+/** Latest answer per prompt, engine and locale, however old: the state the screen and the agent start from. */
+export const currentState = (daily: AnswerRow[]) => [
+  ...new Map(daily.map((r) => [slotKey(r), r])).values(),
+];
+
+export function visibilityTrend(daily: AnswerRow[]) {
+  const points = new Map<
+    string,
+    { engine: string; date: string; prompts: number; visible: number; cited: number }
+  >();
+  for (const r of daily) {
+    if (r.brand || r.status !== 'ok') continue;
+    const date = r.at.slice(0, 10);
+    const k = `${r.engine}|${date}`;
+    const cur = points.get(k) ?? { engine: r.engine, date, prompts: 0, visible: 0, cited: 0 };
+    cur.prompts += 1;
+    if (seen(r)) cur.visible += 1;
+    if (r.cited) cur.cited += 1;
+    points.set(k, cur);
+  }
+  return [...points.values()].sort(
+    (x, y) => x.date.localeCompare(y.date) || x.engine.localeCompare(y.engine),
+  );
+}
+
+const siteChanges = (t: Tenant, siteId: string, from: string) =>
+  t.db
+    .select({ date: schema.changes.date, title: schema.changes.title })
+    .from(schema.changes)
+    .where(
+      and(
+        eq(schema.changes.siteId, siteId),
+        eq(schema.changes.pending, false),
+        sql`${schema.changes.date} >= ${from}`,
+      ),
+    )
+    .orderBy(schema.changes.date)
+    .limit(40);
+
 // Per engine the latest run day is compared with the one before; `headline.non_brand` is the figure to watch.
+// note: reads the site's whole answer history, fine to ~20k rows; aggregate per day in SQL past that.
 export async function getAiVisibility(t: Tenant, domain: string, today: string) {
   const site = await siteRef(t, domain);
   if (!site) return null;
-  const all = await loadAnswers(t, site.id, `${addDays(today, -WINDOW_DAYS * 2)}T00:00:00.000Z`);
-  const prompts = await promptRows(t, site.id);
+  const [all, prompts] = await Promise.all([loadAnswers(t, site.id, '0'), promptRows(t, site.id)]);
+  const daily = lastPerDay(all);
+  const current = currentState(daily);
   const text = new Map(prompts.map((r) => [r.id, r.text]));
-  const recent = all.filter((r) => r.at.slice(0, 10) > addDays(today, -WINDOW_DAYS));
   const key = (r: AnswerRow) => `${r.promptId}|${r.locale}`;
   const engines = [...new Set(all.map((r) => r.engine))].sort().map((engine) => {
-    const own = lastPerDay(all.filter((r) => r.engine === engine));
+    const own = daily.filter((r) => r.engine === engine);
     const dates = [...new Set(own.map((r) => r.at.slice(0, 10)))].sort().reverse();
     const run = (date: string | undefined) =>
       own.filter((r) => r.at.slice(0, 10) === date && r.status === 'ok');
@@ -365,6 +424,11 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
     const latest = run(latestDate);
     const prev = run(prevDate);
     const before = new Map(prev.map((r) => [key(r), seen(r)]));
+    const earlier = new Set(
+      own
+        .filter((r) => r.at.slice(0, 10) < (latestDate ?? ''))
+        .flatMap((r) => r.citations.map((c) => hostOf(c.url))),
+    );
     const hosts = new Map<string, number>();
     for (const r of latest)
       for (const h of new Set(r.citations.map((c) => hostOf(c.url))))
@@ -379,6 +443,7 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
       previous: prevDate ? { date: prevDate, ...tally(prev) } : null,
       gained: names(latest.filter((r) => seen(r) && before.get(key(r)) === false)),
       lost: names(latest.filter((r) => !seen(r) && before.get(key(r)) === true)),
+      new_hosts: prevDate ? [...hosts.keys()].filter((h) => !earlier.has(h)).sort() : [],
       competitors: [...hosts]
         .map(([host, answers]) => ({ host, answers }))
         .sort((x, y) => y.answers - x.answers || x.host.localeCompare(y.host))
@@ -386,31 +451,28 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
     };
   });
   const result = new Map<string, Record<string, string>>();
-  for (const r of lastPerDay(recent)) {
-    const outcome = r.recommended
-      ? 'recommended'
-      : r.cited
-        ? 'cited'
-        : r.mentioned
-          ? 'mentioned'
-          : 'absent';
-    result.set(r.promptId, {
-      ...result.get(r.promptId),
-      [r.engine]: r.status === 'ok' ? outcome : r.status,
-    });
+  const checked = new Map<string, string>();
+  for (const r of current) {
+    result.set(r.promptId, { ...result.get(r.promptId), [r.engine]: outcomeOf(r) });
+    const at = r.at.slice(0, 10);
+    if (at > (checked.get(r.promptId) ?? '')) checked.set(r.promptId, at);
   }
-  const days = lastPerDay(recent);
+  const checkedAt = all.at(-1)?.at.slice(0, 10) ?? null;
   const brandPrompts = new Set(prompts.filter((r) => r.isBrand).map((r) => r.id));
   const byId = new Map(prompts.map((r) => [r.id, r]));
+  const firstDay = all[0]?.at.slice(0, 10);
   return {
-    window_days: WINDOW_DAYS,
-    answers: recent.length,
-    headline: splitByBrand(recent.map((r) => ({ ...r, brand: r.brand }))),
+    answers: all.length,
+    checked_at: checkedAt,
+    stale: checkedAt !== null && checkedAt < addDays(today, -STALE_DAYS),
+    headline: splitByBrand(current),
+    trend: visibilityTrend(daily),
+    changes: firstDay ? await siteChanges(t, site.id, addDays(firstDay, -7)) : [],
     share_of_voice: shareOfVoice(
-      days.filter((r) => !r.brand),
+      current.filter((r) => !r.brand),
       site.profile,
     ),
-    open_prompts: openPromptIds(days, brandPrompts)
+    open_prompts: openPromptIds(current, brandPrompts)
       .map((id) => ({
         prompt_id: id,
         text: byId.get(id)?.text ?? '',
@@ -418,8 +480,8 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
       }))
       .sort((x, y) => (y.demand ?? 0) - (x.demand ?? 0))
       .slice(0, 10),
-    new_competitors: newCompetitors(lastPerDay(all), site.profile),
-    wrong_claims: claimCounts(days, domain),
+    new_competitors: newCompetitors(daily, site.profile),
+    wrong_claims: claimCounts(current, domain),
     engines,
     prompts: prompts.map((r) => ({
       id: r.id,
@@ -429,9 +491,105 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
       brand: r.isBrand,
       query: r.query,
       demand: r.demand,
+      checked: checked.get(r.id) ?? null,
       result: result.get(r.id) ?? {},
     })),
   };
+}
+
+export async function getAiPromptRuns(t: Tenant, domain: string, promptId: string) {
+  const site = await siteRef(t, domain);
+  if (!site) return null;
+  const prompt = (await promptRows(t, site.id)).find((r) => r.id === promptId);
+  if (!prompt) return null;
+  const list = await t.db
+    .select({
+      engine: a.engine,
+      locale: a.locale,
+      status: a.status,
+      at: a.answeredAt,
+      text: a.text,
+      mentioned: a.mentioned,
+      cited: a.cited,
+      recommended: a.recommended,
+      competitors: a.competitors,
+      citations: a.citations,
+    })
+    .from(a)
+    .where(eq(a.promptId, promptId))
+    .orderBy(sql`${a.answeredAt} desc`)
+    .limit(100);
+  return {
+    site: domain,
+    prompt: { id: prompt.id, text: prompt.text, intent: prompt.intent as Intent },
+    runs: list.map((r) => ({
+      engine: r.engine,
+      locale: r.locale,
+      at: r.at,
+      outcome: outcomeOf(r),
+      text: r.text,
+      competitors: r.competitors,
+      links: [...new Set(r.citations.map((c) => hostOf(c.url)))].filter(Boolean),
+    })),
+  };
+}
+
+/** Re-reads stored answers after the brand names or competitors change; recording only reads them once. */
+export async function reanalyzeAiAnswers(t: Tenant, domain: string) {
+  const site = await siteRef(t, domain);
+  if (!site) return null;
+  const [list, prompts] = await Promise.all([
+    t.db
+      .select({
+        id: a.id,
+        text: a.text,
+        citations: a.citations,
+        brands: a.brands,
+        mentioned: a.mentioned,
+        cited: a.cited,
+        recommended: a.recommended,
+        competitors: a.competitors,
+      })
+      .from(a)
+      .where(eq(a.siteId, site.id)),
+    promptRows(t, site.id),
+  ]);
+  const updates = [];
+  let answers = 0;
+  for (const r of list) {
+    const f = analyzeAnswer(site.profile, r);
+    if (
+      f.mentioned === r.mentioned &&
+      f.cited === r.cited &&
+      f.recommended === r.recommended &&
+      f.competitors.join() === r.competitors.join()
+    )
+      continue;
+    answers += 1;
+    updates.push(
+      t.db
+        .update(a)
+        .set({
+          mentioned: f.mentioned,
+          cited: f.cited,
+          recommended: f.recommended,
+          competitors: f.competitors,
+        })
+        .where(eq(a.id, r.id)),
+    );
+  }
+  let brand = 0;
+  for (const r of prompts) {
+    const isBrand = r.intent === 'brand' || isBrandPrompt(r.text, site.profile);
+    if (isBrand === r.isBrand) continue;
+    brand += 1;
+    updates.push(t.db.update(p).set({ isBrand }).where(eq(p.id, r.id)));
+  }
+  for (let i = 0; i < updates.length; i += 50) {
+    const [first, ...rest] = updates.slice(i, i + 50);
+    if (first) await t.db.batch([first, ...rest]);
+  }
+  return { answers, prompts: brand };
 }
 
 export async function getAiCitedPages(t: Tenant, domain: string) {

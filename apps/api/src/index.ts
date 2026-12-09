@@ -279,6 +279,13 @@ app.get('/sites/:domain/ai-answers', (c) =>
   ),
 );
 
+app.get('/sites/:domain/ai-answers/:prompt', (c) =>
+  found(
+    c,
+    read(c, (t) => q.getAiPromptRuns(t, c.req.param('domain'), c.req.param('prompt'))),
+  ),
+);
+
 const lists: Record<string, (t: q.Tenant, domain?: string, range?: Range) => Promise<object[]>> = {
   pages: q.getPages,
   queries: q.getQueries,
