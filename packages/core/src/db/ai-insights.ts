@@ -1,8 +1,9 @@
 import { schema } from '@seoagentmcp/db';
 import { and, eq, sql } from 'drizzle-orm';
-import { isOwnHost, namesBrand } from '../ai-answers.ts';
+import { INTERVAL_DAYS, isOwnHost, isOwnUrl, namesBrand, topicPath } from '../ai-answers.ts';
 import {
   citedSources,
+  groupGain,
   JS_ONLY_MAX_TEXT,
   judgeRuns,
   type MissCause,
@@ -38,6 +39,17 @@ const competitorHosts = (site: SiteRef) => site.profile.competitors.map((c) => c
 
 type PromptRow = Awaited<ReturnType<typeof promptRows>>[number];
 
+const sitePaths = async (t: Tenant, siteId: string) => {
+  const w = await dataWindow(t);
+  return (
+    await rows<{ path: string }>(
+      t,
+      sql`select distinct path from gsc_page_daily where site_id = ${siteId}
+        and date between ${w.cur.from} and ${w.cur.to}`,
+    )
+  ).map((r) => r.path);
+};
+
 async function ownPage(
   t: Tenant,
   site: SiteRef,
@@ -56,7 +68,13 @@ async function ownPage(
           group by path order by impressions desc limit 1`,
       )
     : [];
-  const path = cited ?? near?.path ?? null;
+  const specific = near && near.path !== '/' ? near.path : null;
+  const path =
+    cited ??
+    specific ??
+    topicPath(`${prompt.text} ${prompt.query ?? ''}`, await sitePaths(t, site.id)) ??
+    near?.path ??
+    null;
   if (!path) return null;
   const [index] = await rows<{ verdict: string | null }>(
     t,
@@ -83,19 +101,17 @@ async function ownPage(
     } catch {
       textLength = null;
     }
-  const position =
-    near?.path === path
-      ? near.position
-      : ((
-          await rows<{ position: number | null }>(
-            t,
-            sql`select sum(position * impressions) / nullif(sum(impressions), 0) position
-              from gsc_page_daily where site_id = ${site.id} and path = ${path}
-                and date between ${w.cur.from} and ${w.cur.to}`,
-          )
-        )[0]?.position ?? null);
+  const [onPage] = await rows<{ position: number | null; impressions: number | null }>(
+    t,
+    sql`select sum(position * impressions) / nullif(sum(impressions), 0) position,
+        sum(impressions) impressions
+      from gsc_page_daily where site_id = ${site.id} and path = ${path}
+        and date between ${w.cur.from} and ${w.cur.to}`,
+  );
+  const position = near?.path === path ? near.position : (onPage?.position ?? null);
   return {
     path,
+    impressions: onPage?.impressions ?? 0,
     position: position === null ? null : Math.round(position * 10) / 10,
     indexed: index ? index.verdict === 'PASS' : null,
     blocked: robots?.body
@@ -135,10 +151,11 @@ async function missReport(
   const sources = [...cited.values()].map((c) => ({
     ...c,
     domain: sourceHost(c.url),
-    own: isOwnHost(sourceHost(c.url), site.domain),
+    own: isOwnUrl(c.url, site.domain, site.ownUrls),
+    onSite: isOwnHost(sourceHost(c.url), site.domain),
     type: sourceType(c, competitorHosts(site)),
   }));
-  const ownCited = sources.filter((s) => s.own).sort((a, b) => b.runs - a.runs)[0];
+  const ownCited = sources.filter((s) => s.onSite).sort((a, b) => b.runs - a.runs)[0];
   const page = runs.length
     ? await ownPage(t, site, prompt, ownCited ? normalizePath(ownCited.url) : null, fetcher)
     : null;
@@ -232,7 +249,7 @@ export async function getAiSources(t: Tenant, domain: string, today: string, int
   return {
     window_days: WINDOW_DAYS,
     prompts: new Set(runs.filter((r) => r.status === 'ok').map((r) => r.promptId)).size,
-    domains: citedSources(runs, site.domain, competitorHosts(site)).slice(0, 25),
+    domains: citedSources(runs, site.domain, competitorHosts(site), site.ownUrls).slice(0, 25),
   };
 }
 
@@ -246,6 +263,7 @@ export type AiFound = {
   why: string;
   facts: { label: string; value: string }[];
   owner?: 'human';
+  snooze?: { until: string; reason: string };
 };
 
 const WHY: Record<MissCause, string> = {
@@ -271,8 +289,6 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_|_$/g, '');
-const GAIN_PER_IMPRESSION = 0.05 / 4;
-const OPEN_BOOST = 1.5;
 
 async function aiFactTasks(site: SiteRef, claims: AnswerRow[], today: string): Promise<AiFound[]> {
   const byFact = new Map<
@@ -285,7 +301,7 @@ async function aiFactTasks(site: SiteRef, claims: AnswerRow[], today: string): P
       cur.n += 1;
       if (c.source_url && isOwnHost(sourceHost(c.source_url), site.domain))
         cur.own = normalizePath(c.source_url);
-      else if (c.source_url) cur.third += 1;
+      else if (c.source_url && !isOwnUrl(c.source_url, site.domain, site.ownUrls)) cur.third += 1;
       byFact.set(c.fact_key, cur);
     }
   const facts = site.context.get('facts') ?? '';
@@ -335,40 +351,95 @@ type ActivePrompt = Awaited<ReturnType<typeof promptRows>>[number];
 const joinedFact = (label: string, shown: boolean, values: string[]) =>
   shown ? [{ label, value: values.slice(0, 4).join(', ') }] : [];
 
-function missTask(
-  type: AiFound['type'],
-  domain: string,
-  prompt: ActivePrompt,
-  rep: MissReport,
-  cause: NonNullable<MissReport['cause']>,
-  isOpen: boolean,
-): AiFound {
+type Miss = {
+  type: AiFound['type'];
+  prompt: ActivePrompt;
+  rep: MissReport;
+  cause: MissCause;
+  open: boolean;
+};
+type Edit = { date: string; paths: string[] };
+
+const byCount = (items: { key: string; n: number }[]) => {
+  const total = new Map<string, number>();
+  for (const i of items) total.set(i.key, (total.get(i.key) ?? 0) + i.n);
+  return [...total].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k);
+};
+
+function groupTask(domain: string, misses: Miss[], edits: Edit[], today: string): AiFound {
+  const sorted = [...misses].sort(
+    (a, b) =>
+      (b.prompt.demand ?? 0) - (a.prompt.demand ?? 0) || a.prompt.text.localeCompare(b.prompt.text),
+  );
+  const [lead] = sorted as [Miss, ...Miss[]];
+  const { type } = lead;
+  const page = lead.rep.page;
   const human = type === 'ai_earn';
-  const base = (prompt.demand ?? 0) * GAIN_PER_IMPRESSION * (isOpen ? OPEN_BOOST : 1);
+  const runs = sorted.flatMap((m) =>
+    m.rep.runs.map((r) => ({
+      at: r.at,
+      miss: m.cause === 'cited_not_recommended' ? r.recommended !== true : !seen(r),
+    })),
+  );
+  const missed = runs.filter((r) => r.miss).length;
+  const demand = Math.max(
+    sorted.reduce((sum, m) => sum + (m.prompt.demand ?? 0), 0),
+    page && page.path !== '/' ? page.impressions : 0,
+  );
+  const causes = byCount(sorted.map((m) => ({ key: m.cause, n: 1 }))) as MissCause[];
+  const rivals = byCount(
+    sorted.flatMap((m) => m.rep.rivals.map((r) => ({ key: r.name, n: r.runs }))),
+  );
+  const cited = byCount(
+    sorted.flatMap((m) =>
+      m.rep.sources
+        .filter((x) => !x.own)
+        .map((x) => ({ key: `${x.domain} (${x.type})`, n: x.runs })),
+    ),
+  );
+  const more = sorted.length > 1 ? ` and ${sorted.length - 1} more` : '';
+  const room = 120 - TITLE[type].length - more.length - 3;
+  const text =
+    lead.prompt.text.length > room ? `${lead.prompt.text.slice(0, room - 1)}…` : lead.prompt.text;
+  const lastRun = (
+    runs
+      .map((r) => r.at)
+      .sort()
+      .at(-1) ?? ''
+  ).slice(0, 10);
+  const edit = page && edits.find((e) => e.date >= lastRun && e.paths.includes(page.path));
+  const wake = addDays(lastRun, INTERVAL_DAYS.settled);
   return {
-    key: `${type}:${domain}:${prompt.id}`,
+    key: `${type}:${domain}:@${page?.path ?? 'site'}`,
     type,
     site: domain,
-    path: rep.page?.path ?? null,
-    gain: Math.max(1, base) * (human ? 1.2 : 1),
-    title: `${TITLE[type]} "${prompt.text}"`.slice(0, 120),
-    why: WHY[cause],
+    path: page?.path ?? null,
+    gain: groupGain({
+      runs: runs.length,
+      misses: missed,
+      demand,
+      open: sorted.some((m) => m.open),
+      earn: human,
+    }),
+    title: `${TITLE[type]} "${text}"${more}`,
+    why: WHY[causes[0] ?? lead.cause],
     facts: [
-      { label: 'Prompt', value: prompt.text },
-      { label: 'Cause', value: cause },
-      ...(rep.page ? [{ label: 'Page', value: rep.page.path }] : []),
-      ...joinedFact(
-        'Recommended or named',
-        rep.rivals.length > 0,
-        rep.rivals.map((r) => r.name),
-      ),
-      ...joinedFact(
-        'Cited',
-        rep.sources.length > 0,
-        rep.sources.filter((s) => !s.own).map((s) => `${s.domain} (${s.type})`),
-      ),
+      ...sorted.map((m) => ({ label: 'Prompt', value: m.prompt.text })),
+      { label: 'Missed', value: `${missed} of ${runs.length} answers` },
+      { label: 'Cause', value: causes.join(', ') },
+      ...(page ? [{ label: 'Page', value: page.path }] : []),
+      ...joinedFact('Recommended or named', rivals.length > 0, rivals),
+      ...joinedFact('Cited', cited.length > 0, cited),
     ],
     ...(human ? { owner: 'human' as const } : {}),
+    ...(edit
+      ? {
+          snooze: {
+            until: wake > today ? wake : addDays(today, 1),
+            reason: `${page.path} changed on ${edit.date}, after the last AI answers on ${lastRun}: wait for the next run.`,
+          },
+        }
+      : {}),
   };
 }
 
@@ -394,6 +465,7 @@ export async function aiOpportunities(t: Tenant, domain?: string): Promise<AiFou
     const open = new Set(
       openPromptIds(lasts, new Set(all.filter((r) => r.brand).map((r) => r.promptId))),
     );
+    const groups = new Map<string, Miss[]>();
     for (const prompt of prompts) {
       const mine = lasts.filter((r) => r.promptId === prompt.id && r.status === 'ok');
       if (mine.length < MIN_MISS_RUNS) continue;
@@ -406,10 +478,25 @@ export async function aiOpportunities(t: Tenant, domain?: string): Promise<AiFou
         rep.sources.some((s) => s.type === 'listing'),
       );
       if (!type) continue;
-      out.push(
-        missTask(type as AiFound['type'], site.domain, prompt, rep, rep.cause, open.has(prompt.id)),
-      );
+      const group = `${type}\n${rep.page?.path ?? ''}`;
+      groups.set(group, [
+        ...(groups.get(group) ?? []),
+        { type: type as AiFound['type'], prompt, rep, cause: rep.cause, open: open.has(prompt.id) },
+      ]);
     }
+    const edits = groups.size
+      ? (
+          await rows<{ date: string; paths: string }>(
+            t,
+            sql`select date, paths from changes where site_id = ${site.id} and pending = 0
+              and date >= ${addDays(today, -WINDOW_DAYS)}`,
+          )
+        ).map((c) => ({
+          date: c.date,
+          paths: (JSON.parse(c.paths) as string[]).map(normalizePath),
+        }))
+      : [];
+    for (const misses of groups.values()) out.push(groupTask(site.domain, misses, edits, today));
     out.push(
       ...(await aiFactTasks(site, lasts, today)).filter(
         (f) => !isDone(status, f.key) || !f.key.includes('profiles_'),
@@ -430,6 +517,30 @@ export const aiTaskKey = (key: string | null): TaskKey | null => {
   const [kind = '', domain = '', ...rest] = (key ?? '').split(':');
   return kind.startsWith('ai_') && domain ? { kind, domain, ref: rest.join(':') } : null;
 };
+
+const fullKey = (k: TaskKey) => `${k.kind}:${k.domain}:${k.ref}`;
+
+/** A page group (`@/path` or `@site`) is judged on the prompts its task lists. */
+async function groupPrompts(t: Tenant, siteId: string, keys: TaskKey[]) {
+  const groups = keys.filter((k) => k.ref.startsWith('@')).map(fullKey);
+  const out = new Map<string, Set<string>>();
+  if (!groups.length) return out;
+  const ids = new Map((await promptRows(t, siteId)).map((p) => [p.text, p.id]));
+  const tasks = await rows<{ key: string; facts: string }>(
+    t,
+    sql`select key, facts from tasks where site_id = ${siteId} and key in ${groups}`,
+  );
+  for (const task of tasks)
+    out.set(
+      task.key,
+      new Set(
+        (JSON.parse(task.facts) as { label: string; value: string }[])
+          .filter((f) => f.label === 'Prompt')
+          .flatMap((f) => ids.get(f.value) ?? []),
+      ),
+    );
+  return out;
+}
 
 const isProfileKey = (k: TaskKey) => k.kind === 'ai_fact' && k.ref.startsWith('profiles_');
 
@@ -456,10 +567,12 @@ export async function checkAiVerdict(
   const from = `${addDays(change.date, -WINDOW_DAYS)}T00:00:00.000Z`;
   const ok = (await loadAnswers(t, ref.id, from)).filter((r) => r.status === 'ok');
   const judged = keys.filter((k) => !isProfileKey(k));
+  const members = await groupPrompts(t, ref.id, judged);
   const runs = judged.flatMap((key) => {
     const fact = key.kind === 'ai_fact';
+    const group = members.get(fullKey(key));
     return ok
-      .filter((r) => (fact ? r.brand : r.promptId === key.ref))
+      .filter((r) => (fact ? r.brand : group ? group.has(r.promptId) : r.promptId === key.ref))
       .map((r): VerdictRun & { day: string } => ({
         collector: r.collector,
         engine: r.engine,

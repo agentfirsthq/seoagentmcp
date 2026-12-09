@@ -26,6 +26,7 @@ export const SITE_CONTEXT_KEYS = [
   'indexnow_key',
   'page_groups',
   'tracked_links',
+  'own_urls',
 ] as const;
 
 export const RULE_LIMITS = { lines: 12, chars: 200 };

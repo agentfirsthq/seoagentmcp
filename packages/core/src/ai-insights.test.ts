@@ -3,6 +3,7 @@ import { brandProfile } from './ai-answers.ts';
 import {
   citedSources,
   claimCounts,
+  groupGain,
   judgeRuns,
   type MissEvidence,
   missCause,
@@ -50,6 +51,15 @@ describe('cited sources', () => {
       url: 'https://old.reddit.com/r/a/1',
       prompts: 1,
     });
+  });
+});
+
+describe('prompt group gain', () => {
+  it('scales the missed share of answers by demand, with a floor of one click a week', () => {
+    const g = { runs: 10, misses: 5, demand: 800, open: false, earn: false };
+    expect(groupGain(g)).toBe(5);
+    expect(groupGain({ ...g, open: true, earn: true })).toBeCloseTo(9);
+    expect(groupGain({ ...g, demand: 0 })).toBe(1);
   });
 });
 

@@ -12,6 +12,7 @@ export const MISSING_PAGE = {
   shareOfSite: 0.03,
   groupOverlap: 0.5,
   days: 28,
+  sectionBelow: 100,
 };
 
 export type QueryLanding = {

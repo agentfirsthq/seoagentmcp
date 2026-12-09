@@ -3,6 +3,7 @@ import {
   type BrandProfile,
   type Citation,
   isOwnHost,
+  isOwnUrl,
   namesBrand,
 } from './ai-answers.ts';
 import { hostOf } from './referrer.ts';
@@ -80,7 +81,12 @@ export type SourceRun = {
   citations: Citation[];
 };
 
-export function citedSources(runs: SourceRun[], domain: string, competitorHosts: string[]) {
+export function citedSources(
+  runs: SourceRun[],
+  domain: string,
+  competitorHosts: string[],
+  own: string[] = [],
+) {
   type Acc = {
     type: SourceType;
     prompts: Set<string>;
@@ -93,7 +99,7 @@ export function citedSources(runs: SourceRun[], domain: string, competitorHosts:
   for (const r of runs.filter((x) => x.status === 'ok'))
     for (const c of r.citations) {
       const host = sourceHost(c.url);
-      if (isOwnHost(host, domain)) continue;
+      if (isOwnUrl(c.url, domain, own)) continue;
       const acc: Acc = by.get(host) ?? {
         type: sourceType(c, competitorHosts),
         prompts: new Set(),
@@ -158,6 +164,22 @@ export type MissEvidence = {
 };
 
 export const WEAK_POSITION = 10;
+
+export const GAIN_PER_IMPRESSION = 0.05 / 4;
+const OPEN_BOOST = 1.5;
+const EARN_BOOST = 1.2;
+
+/** Clicks a week a prompt group may win: the share of answers that miss us times the topic's 28-day impressions at a 5% CTR. */
+export const groupGain = (g: {
+  runs: number;
+  misses: number;
+  demand: number;
+  open: boolean;
+  earn: boolean;
+}) =>
+  Math.max(1, g.runs ? (g.misses / g.runs) * g.demand * GAIN_PER_IMPRESSION : 0) *
+  (g.open ? OPEN_BOOST : 1) *
+  (g.earn ? EARN_BOOST : 1);
 
 export function missCause(e: MissEvidence): MissCause | null {
   if (e.ok === 0) return null;

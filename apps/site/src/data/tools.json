@@ -2,7 +2,7 @@
   {
     "name": "setup_status",
     "group": "Setup",
-    "description": "Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. For a key over all sites on a running install, also what is connected and the next setup step.",
+    "description": "Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. An all-sites key also gets what is connected and the next setup step.",
     "write": false,
     "price": null,
     "input": {
@@ -221,7 +221,7 @@
   {
     "name": "get_page",
     "group": "Read",
-    "description": "One page (path like /pricing) over the last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), AI visits, crawler fetches, AI Overview and answers; null while a source is not connected.",
+    "description": "One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), AI visits, crawler fetches, AI Overview and answers; null if a source is off.",
     "write": false,
     "price": null,
     "input": {
@@ -401,7 +401,8 @@
             "rules_never",
             "indexnow_key",
             "page_groups",
-            "tracked_links"
+            "tracked_links",
+            "own_urls"
           ]
         },
         "value": {
@@ -604,6 +605,7 @@
             "revert",
             "not_indexed",
             "missing_page",
+            "missing_section",
             "link_new_page",
             "weak_new_page",
             "cannibal",

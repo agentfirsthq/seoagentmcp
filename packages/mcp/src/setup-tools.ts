@@ -54,7 +54,7 @@ export const setupTools: Tool[] = [
   tool({
     name: 'setup_status',
     description:
-      'Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. For a key over all sites on a running install, also what is connected and the next setup step.',
+      'Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. An all-sites key also gets what is connected and the next setup step.',
     input: z.object({}),
     run: async (_args, ctx, scope) => {
       const [sites, budget, install] = await Promise.all([

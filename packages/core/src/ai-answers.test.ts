@@ -5,9 +5,12 @@ import {
   cleanCitations,
   draftPrompts,
   isBrandPrompt,
+  isOwnUrl,
+  ownUrlPrefixes,
   type Run,
   runDue,
   splitByBrand,
+  topicPath,
   visibilityStats,
 } from './ai-answers.ts';
 
@@ -152,5 +155,37 @@ describe('draftPrompts', () => {
       existing: [],
     });
     expect(first?.text).toBe('Best automated search engine optimization reporting platform');
+  });
+});
+
+describe('own URLs and topic pages', () => {
+  it('counts listed hosts, path prefixes and wildcards as the site, and nothing that only starts alike', () => {
+    const own = ownUrlPrefixes(
+      'https://github.com/acmehq\napps.apple.com/*/app/*/id123\nacme-docs.example',
+    );
+    const mine = (url: string) => isOwnUrl(url, 'acme.example', own);
+    expect(
+      [
+        'https://blog.acme.example/x',
+        'https://github.com/acmehq/repo?tab=readme',
+        'https://apps.apple.com/us/app/acme/id123',
+        'https://www.acme-docs.example/start',
+      ].every(mine),
+    ).toBe(true);
+    expect(
+      [
+        'https://github.com/acmehq-fork/repo',
+        'https://apps.apple.com/us/app/other/id1234',
+        'https://github.com/rival',
+      ].some(mine),
+    ).toBe(false);
+  });
+
+  it('picks the page whose slug shares the most prompt words, never one with a single shared word', () => {
+    const paths = ['/', '/lock-screen-widgets', '/draw-on-each-others-lock-screen', '/draw'];
+    expect(topicPath("App to draw on my partner's lock screen", paths)).toBe(
+      '/draw-on-each-others-lock-screen',
+    );
+    expect(topicPath('Shared wishlist for couples', paths)).toBeNull();
   });
 });

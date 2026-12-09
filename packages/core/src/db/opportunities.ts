@@ -69,6 +69,7 @@ export const OPPORTUNITY_KINDS = [
   'revert',
   'not_indexed',
   'missing_page',
+  'missing_section',
   'link_new_page',
   'weak_new_page',
   'cannibal',
@@ -90,6 +91,7 @@ const TASK_KIND = {
   revert: 'change',
   not_indexed: 'index',
   missing_page: 'opportunity',
+  missing_section: 'opportunity',
   link_new_page: 'opportunity',
   weak_new_page: 'opportunity',
   cannibal: 'opportunity',
@@ -110,6 +112,7 @@ const LEVER: Record<OpportunityKind, TaskLever> = {
   revert: 'revert',
   not_indexed: 'indexing',
   missing_page: 'content',
+  missing_section: 'content',
   link_new_page: 'links',
   weak_new_page: 'links',
   cannibal: 'query_intent',
@@ -149,6 +152,7 @@ export type Found = Candidate & {
   landing?: string | null;
   owner?: 'human';
   hypothesis?: string;
+  snooze?: { until: string; reason: string };
 };
 
 export type PageAgg = {
@@ -303,6 +307,23 @@ const missingOpportunity = (domain: string, m: MissingPage): Found => {
     )
     .join('; ');
   const lands = m.landing === '/' ? 'the home page' : m.landing;
+  const queries = { label: 'Queries', value: list };
+  if (m.source === 'gsc' && m.landing && m.impressions < MISSING_PAGE.sectionBelow)
+    return {
+      site: domain,
+      path: m.landing,
+      gain: m.gain,
+      key: `missing_section:${domain}${m.path}`,
+      type: 'missing_section',
+      title: `Add a section on ${m.landing} for "${m.queries[0]?.query ?? m.path}"`,
+      why: `${n} ${n === 1 ? 'query' : 'queries'}, ${num(m.impressions)} impressions in ${MISSING_PAGE.days} days, land on ${lands} past page 1. Too little demand for a new page: answer them in an H2 section there.`,
+      facts: [
+        { label: 'Page', value: m.landing },
+        queries,
+        { label: `Impressions, ${MISSING_PAGE.days} days`, value: num(m.impressions) },
+      ],
+      evidence: [pageRef(domain, m.landing)],
+    };
   return {
     site: domain,
     path: m.path,
@@ -318,7 +339,7 @@ const missingOpportunity = (domain: string, m: MissingPage): Found => {
     facts: [
       { label: 'New page', value: m.path },
       ...(m.landing ? [{ label: 'Lands on', value: m.landing }] : []),
-      { label: 'Queries', value: list },
+      queries,
       m.source === 'gsc'
         ? { label: `Impressions, ${MISSING_PAGE.days} days`, value: num(m.impressions) }
         : { label: 'Searches a month', value: num(m.volume) },
@@ -413,9 +434,10 @@ async function missingPages(
     rows<{ domain: string; status: string; path: string }>(
       t,
       sql`select sites.domain, k.status,
-          substr(k.key, length('missing_page:' || sites.domain) + 1) path
+          substr(k.key, instr(k.key, '/')) path
         from tasks k join sites on sites.id = k.site_id
-        where ${owned(t, domain)} and k.key like 'missing_page:%' and k.status in ('agent', 'measuring')`,
+        where ${owned(t, domain)} and (k.key like 'missing_page:%' or k.key like 'missing_section:%')
+          and k.status in ('agent', 'measuring')`,
     ),
   ]);
   return totals.flatMap((s) => {
@@ -806,7 +828,19 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
       hypothesis: f.hypothesis ?? HYPOTHESIS[lever],
       updatedAt: at,
     };
-    if (old?.status === 'new') batch.push(t.db.update(tk).set(fields).where(eq(tk.id, old.id)));
+    const snooze = f.snooze && {
+      status: 'snoozed',
+      until: f.snooze.until,
+      reason: f.snooze.reason,
+      timeline: note(f.snooze.reason),
+    };
+    if (old?.status === 'new')
+      batch.push(
+        t.db
+          .update(tk)
+          .set({ ...fields, ...snooze })
+          .where(eq(tk.id, old.id)),
+      );
     else if (old?.status === 'dismissed' && old.reason === GONE)
       batch.push(
         t.db
@@ -816,6 +850,7 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
             status: 'new',
             reason: null,
             timeline: note('Found in the site data again.'),
+            ...snooze,
           })
           .where(eq(tk.id, old.id)),
       );
@@ -836,7 +871,8 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
           key: f.key,
           kind: TASK_KIND[f.type],
           ...(f.owner && { assignee: f.owner }),
-          status: 'new',
+          status: snooze ? 'snoozed' : 'new',
+          ...(snooze && { until: snooze.until, reason: snooze.reason }),
           createdBy: 'system',
           action: 'Hand to agent',
           timeline: [
@@ -914,6 +950,7 @@ export async function listOpportunityTasks(t: Tenant, domain?: string, kind?: Op
     hypothesis: r.hypothesis,
     ...(r.assignee ? { owner: r.assignee } : {}),
     ...(r.key.startsWith('missing_page:') ||
+    r.key.startsWith('missing_section:') ||
     r.key.startsWith('link_new_page:') ||
     r.key.startsWith('weak_new_page:') ||
     r.key.startsWith('ai_')

@@ -58,6 +58,35 @@ export const isOwnHost = (host: string, domain: string) => {
   return host === own || host.endsWith(`.${own}`);
 };
 
+const urlKey = (s: string) =>
+  s
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '');
+
+// `own_urls` context: one host or `host/path` prefix per line; `*` stands for any part, as in `apps.apple.com/*/id123`.
+export const ownUrlPrefixes = (value: string) =>
+  value
+    .split(/[\n,]/)
+    .map(urlKey)
+    .filter((p) => p.includes('.'));
+
+export const isOwnUrl = (url: string, domain: string, own: string[]) => {
+  const key = urlKey(url);
+  const host = key.split('/')[0] ?? '';
+  return (
+    isOwnHost(host, domain) ||
+    own.some((p) =>
+      p.includes('/')
+        ? new RegExp(`^${escapeRegex(p).replace(/\\\*/g, '.*')}(/|$)`).test(key)
+        : isOwnHost(host, p),
+    )
+  );
+};
+
 type Named = { domain: string; terms: string[] };
 export type BrandProfile = Named & { competitors: Named[] };
 
@@ -209,7 +238,7 @@ const STOP = new Set([
   'best',
   'top',
 ]);
-const tokens = (s: string) =>
+export const tokens = (s: string) =>
   s
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
@@ -226,6 +255,21 @@ export type PromptDraft = {
   query: string | null;
   demand: number | null;
 };
+
+/** The page whose slug shares the most words, at least two, with the text; a tie goes to the shorter path. */
+export function topicPath(text: string, paths: string[]) {
+  const words = new Set(tokens(text));
+  let best: { path: string; score: number } | null = null;
+  for (const path of paths) {
+    const score = new Set(tokens(path).filter((w) => words.has(w))).size;
+    if (
+      score >= 2 &&
+      (!best || score > best.score || (score === best.score && path.length < best.path.length))
+    )
+      best = { path, score };
+  }
+  return best?.path ?? null;
+}
 
 export function nearestQuery(text: string, queries: QueryDemand[]) {
   const a = new Set(tokens(text));

@@ -164,6 +164,50 @@ describe.skipIf(!up)('AI misses against the local D1', () => {
     expect(line?.title).toContain('−60 pp');
     expect(line?.title).not.toMatch(/clicks/i);
   });
+
+  it('merges the prompts of one page into one task, judges it on all of them, snoozes it after an edit', async () => {
+    const added = await saveAiPrompts(t, DOMAIN, [
+      { text: 'zz test: insight tool with a guide for teams', intent: 'choose' },
+    ]);
+    await recordAiAnswers(
+      t,
+      DOMAIN,
+      [1, 2, 3, 4].map((day) => ({
+        prompt_id: added?.saved[0]?.id ?? '',
+        engine: 'chatgpt' as const,
+        answered_at: `2026-12-0${day}T09:00:00.000Z`,
+        status: 'ok' as const,
+        text: 'Rival is the best choice.',
+        citations: [{ url: 'https://zzinsight.example/guide' }],
+        brands: [{ name: 'Rival', position: 1, recommended: true }],
+      })),
+      agent,
+      NOW,
+    );
+    const [task] = (await aiOpportunities(t, DOMAIN)).filter((f) => f.type === 'ai_own');
+    expect(task?.key).toBe(`ai_own:${DOMAIN}:@/guide`);
+    expect(task?.facts.filter((f) => f.label === 'Prompt')).toHaveLength(2);
+    expect(task?.snooze).toBeUndefined();
+
+    const change = await addChange('2026-12-02', 'zz test: guide intro');
+    await db.insert(schema.tasks).values({
+      siteId,
+      title: 'zz test group',
+      why: 'zz test',
+      kind: 'opportunity',
+      createdBy: 'system',
+      status: 'measuring',
+      key: task?.key ?? '',
+      facts: task?.facts ?? [],
+      changeId: change,
+    });
+    const check = await checkVerdict(t, change, 28);
+    expect(check).toMatchObject({ before: { runs: 2 }, after: { runs: 4 } });
+
+    await addChange('2026-12-04', 'zz test: guide faq after the last run');
+    const [snoozed] = (await aiOpportunities(t, DOMAIN)).filter((f) => f.type === 'ai_own');
+    expect(snoozed?.snooze?.until).toBe('2026-12-11');
+  });
 });
 
 describe.skipIf(!up)('AI verdict from a site that was not seen before', () => {

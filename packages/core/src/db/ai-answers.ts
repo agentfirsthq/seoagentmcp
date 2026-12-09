@@ -15,6 +15,7 @@ import {
   isOwnHost,
   namesBrand,
   nearestQuery,
+  ownUrlPrefixes,
   promptKey,
   runDue,
   STALE_DAYS,
@@ -43,6 +44,7 @@ export type SiteRef = {
   domain: string;
   profile: BrandProfile;
   context: Map<string, string>;
+  ownUrls: string[];
 };
 
 export async function siteRef(t: Tenant, domain: string): Promise<SiteRef | null> {
@@ -59,6 +61,7 @@ export async function siteRef(t: Tenant, domain: string): Promise<SiteRef | null
       context.get('brand_names') ?? '',
     ),
     context,
+    ownUrls: ownUrlPrefixes(context.get('own_urls') ?? ''),
   };
 }
 
