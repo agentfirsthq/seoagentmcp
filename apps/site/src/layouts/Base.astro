@@ -41,7 +41,8 @@ const graph = { '@context': 'https://schema.org', '@graph': ld };
 <script is:inline>try{const t=localStorage.getItem('sam-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 {ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
 <script is:inline defer src="https://stats.itsnexis.com/s.js" data-website-id="35a014c2-c73c-4684-9b46-f05d7c0ea612" data-domains="seoagentmcp.com"></script>
-<script is:inline>document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="https://github.com/"]');if(a&&window.umami)umami.track('github_click',{href:a.href,from:location.pathname})});</script>
+<script is:inline defer src="/ga.js"></script>
+<script is:inline>document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="https://github.com/"]');if(!a)return;if(window.umami)umami.track('github_click',{href:a.href,from:location.pathname});if(window.gtag)gtag('event','github_click',{link_url:a.href,where:location.pathname,transport_type:'beacon'})});</script>
 </head>
 <body>
 <Nav />
