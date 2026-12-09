@@ -1,12 +1,13 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { Copy } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AuthShell } from '~/components/auth-shell';
 import { Credentials, FormError, serverError } from '~/components/credentials';
 import { Button } from '~/components/ui/primitives';
 import { authPost, signInWithGoogle } from '~/lib/auth-client';
 import { type Setup, safeNext, session } from '~/lib/session';
 import { useCopy } from '~/lib/use-copy';
-import { OnbBox } from './onboarding/-shell';
+import { Steps } from './onboarding/-shell';
 
 export const Route = createFileRoute('/signin')({
   validateSearch: (s: Record<string, unknown>): { next?: string; error?: string } => {
@@ -64,8 +65,8 @@ function UseLink({ token, onBack }: { token: string; onBack: () => void }) {
     onBack();
   };
   return (
-    <OnbBox narrow>
-      <div className="card auth">
+    <AuthShell>
+      <div className="auth">
         <div>
           <h1>Sign in on this browser</h1>
           <div className="lead">The link works once. You stay signed in here for a year.</div>
@@ -81,7 +82,7 @@ function UseLink({ token, onBack }: { token: string; onBack: () => void }) {
           </Button>
         )}
       </div>
-    </OnbBox>
+    </AuthShell>
   );
 }
 
@@ -89,8 +90,8 @@ function Claim() {
   const { next: asked } = Route.useSearch();
   const next = asked?.startsWith('/oauth/') ? asked : '/onboarding/agent';
   return (
-    <OnbBox step={1} narrow>
-      <div className="card auth">
+    <AuthShell top={<Steps step={1} />}>
+      <div className="auth">
         <div>
           <h1>Make this install yours</h1>
           <div className="lead">
@@ -110,14 +111,14 @@ function Claim() {
         />
       </div>
       <div className="auth-foot">Next you connect your agent with one command.</div>
-    </OnbBox>
+    </AuthShell>
   );
 }
 
 function ClaimClosed() {
   return (
-    <OnbBox step={1} narrow>
-      <div className="card auth">
+    <AuthShell top={<Steps step={1} />}>
+      <div className="auth">
         <div>
           <h1>Redeploy to claim this install</h1>
           <div className="lead">
@@ -134,7 +135,7 @@ function ClaimClosed() {
           Reload
         </Button>
       </div>
-    </OnbBox>
+    </AuthShell>
   );
 }
 
@@ -198,8 +199,8 @@ function SigninForm({ setup }: { setup: Setup | undefined }) {
     setBusy(false);
   };
   return (
-    <OnbBox narrow>
-      <div className="card auth">
+    <AuthShell>
+      <div className="auth">
         <h1>Sign in to seoagentmcp</h1>
         {error && <FormError>{error}</FormError>}
         {setup?.password && (
@@ -230,7 +231,7 @@ function SigninForm({ setup }: { setup: Setup | undefined }) {
           </Button>
         )}
       </div>
-    </OnbBox>
+    </AuthShell>
   );
 }
 

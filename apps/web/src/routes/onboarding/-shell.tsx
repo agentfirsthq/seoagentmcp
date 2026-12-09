@@ -6,7 +6,7 @@ import { Wordmark } from '~/components/brand';
 const STEPS = ['Claim', 'Agent', 'Sites', 'Alerts'];
 export type Step = 1 | 2 | 3 | 4 | 5;
 
-function Steps({ step }: { step: Step }) {
+export function Steps({ step }: { step: Step }) {
   return (
     <div className="steps">
       {STEPS.map((t, i) => (

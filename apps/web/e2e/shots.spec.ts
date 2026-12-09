@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test';
 // `ready` is a heading or text that proves the screen actually rendered (not a blank page or an error page).
 const screens: [name: string, path: string, ready: (page: Page) => ReturnType<Page['locator']>][] =
   [
-    ['signin', '/signin', heading('Your search data, for your agent')],
+    ['signin', '/signin', heading('Sign in to seoagentmcp')],
     ['onboarding-sites', '/onboarding/sites', heading('Pick your sites')],
     ['onboarding-agent', '/onboarding/agent', heading('Connect your agent')],
     [
