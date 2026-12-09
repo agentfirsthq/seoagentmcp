@@ -6,7 +6,8 @@ const repo = 'https://github.com/agentfirsthq/seoagentmcp';
 
 const config: Config = {
   title: 'seoagentmcp docs',
-  tagline: 'Docs for seoagentmcp, the open-source agentic SEO platform and MCP server: install on Cloudflare, connect your agent, MCP tools reference',
+  tagline:
+    'Docs for seoagentmcp, the open-source agentic SEO platform and MCP server: install on Cloudflare, connect your agent, MCP tools reference',
   favicon: 'img/favicon.svg',
   url: 'https://docs.seoagentmcp.com',
   baseUrl: '/',
@@ -94,7 +95,10 @@ const config: Config = {
         {
           title: 'More from agentfirsthq',
           items: [
-            { label: 'agentic-seo-skills', href: 'https://github.com/agentfirsthq/agentic-seo-skills' },
+            {
+              label: 'agentic-seo-skills',
+              href: 'https://github.com/agentfirsthq/agentic-seo-skills',
+            },
             { label: 'statsmcp', href: 'https://github.com/agentfirsthq/statsmcp' },
             { label: 'sendmcp', href: 'https://github.com/agentfirsthq/sendmcp' },
             { label: 'All projects', href: 'https://github.com/agentfirsthq' },
