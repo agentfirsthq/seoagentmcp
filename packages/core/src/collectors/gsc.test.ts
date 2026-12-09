@@ -3,6 +3,16 @@ import { groupGscSites, gscDayRows, gscFetch, type SourceError } from './gsc.ts'
 import { backfillPlan, dailyDays } from './gsc-plan.ts';
 
 describe('gscDayRows', () => {
+  it('drops the zero rows GSC returns for a day without impressions', () => {
+    const zero = { clicks: 0, impressions: 0, position: 0 };
+    const got = gscDayRows(
+      [{ keys: ['2026-11-01'], ...zero }],
+      [{ keys: ['https://a.com/x'], ...zero }],
+      [{ keys: ['https://a.com/x', 'foo'], ...zero }],
+    );
+    expect(got).toEqual({ site: null, pages: [], queries: [] });
+  });
+
   it('merges URLs that normalize to one path with an impression-weighted position', () => {
     const got = gscDayRows(
       [{ keys: ['2026-11-01'], clicks: 9, impressions: 300, position: 4 }],

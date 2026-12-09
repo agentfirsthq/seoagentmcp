@@ -171,6 +171,7 @@ const metrics = (a: Agg) => ({
 /**
  * GSC rows → the three grains of one day. URLs that normalize to one path (http/https, trailing
  * slash, case) are merged with an impression-weighted position, as the snapshot importer did.
+ * GSC answers a day without impressions with a zero row, position 0; those rows are dropped.
  */
 export function gscDayRows(site: GscApiRow[], pages: GscApiRow[], pageQueries: GscApiRow[]) {
   const byPage = new Map<string, Agg>();
@@ -186,10 +187,11 @@ export function gscDayRows(site: GscApiRow[], pages: GscApiRow[], pageQueries: G
     total.impressions += r.impressions;
     total.posw += (r.position ?? 0) * r.impressions;
   }
+  const shown = ([, a]: [string, Agg]) => a.impressions > 0;
   return {
-    site: site.length ? metrics(total) : null,
-    pages: [...byPage].map(([path, a]) => ({ path, ...metrics(a) })),
-    queries: [...byQuery].map(([k, a]) => {
+    site: total.impressions > 0 ? metrics(total) : null,
+    pages: [...byPage].filter(shown).map(([path, a]) => ({ path, ...metrics(a) })),
+    queries: [...byQuery].filter(shown).map(([k, a]) => {
       const [path = '/', query = ''] = k.split('\n');
       return { path, query, ...metrics(a) };
     }),
