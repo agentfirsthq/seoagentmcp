@@ -23,6 +23,7 @@ import { expectedPageCtr, type QueryRow } from '../query-class.ts';
 import {
   gateBySite,
   type SiteIndex,
+  type SiteReach,
   type SiteState,
   type SiteVolume,
   siteStates,
@@ -46,7 +47,7 @@ import {
 } from '../title-mismatch.ts';
 import { metricName } from '../verdict.ts';
 import { siteRef } from './ai-answers.ts';
-import { aiOpportunities } from './ai-insights.ts';
+import { aiOpportunities, aiTaskKey } from './ai-insights.ts';
 import { pctText } from './changes.ts';
 import { dropCauses } from './drop-alerts.ts';
 import { listChanges } from './entities.ts';
@@ -627,7 +628,11 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
           where x.change_id = c.id and x.outcome <> 'measuring')`,
   );
   const snippetCtr = await querySnippetCtr(t, span(w.cur.from, w.cur.to), domain);
-  const states = siteStates(siteVolumes(pages), await siteIndex(t, today, domain));
+  const states = siteStates(
+    siteVolumes(pages),
+    await siteIndex(t, today, domain),
+    await siteReach(t, w.cur, domain),
+  );
   const pageFound = [
     ...pages
       .flatMap((p) => pageOpportunities(p, days, snippetCtr.get(`${p.domain}${p.path}`)))
@@ -656,7 +661,7 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
   );
   const ranked = boardTasks(found, changes, today, (site) => tasksOf(site).per_site);
   const ai = new Map<string, number>();
-  const aiFound = (await aiOpportunities(t, domain))
+  const aiFound = gateBySite(await aiOpportunities(t, domain), states, (f) => f.type === 'ai_own')
     .sort((x, y) => y.gain - x.gain || x.key.localeCompare(y.key))
     .filter((f) => {
       const n = ai.get(f.site) ?? 0;
@@ -693,6 +698,27 @@ const siteIndex = (t: Tenant, today: string, domain?: string) =>
       group by 1`,
   );
 
+const siteReach = (t: Tenant, span: { from: string; to: string }, domain?: string) =>
+  rows<SiteReach>(
+    t,
+    sql`with g as (
+        select site_id, count(distinct path) shown, julianday(${span.to}) - julianday(min(date)) + 1 days
+        from gsc_page_daily where site_id in ${ownedSites(t, domain)}
+          and date between ${span.from} and ${span.to} and impressions > 0 group by 1),
+      j as (
+        select c.site_id, count(distinct p.value) known from changes c, json_each(c.paths) p
+        where c.site_id in ${ownedSites(t, domain)} and c.pending = 0 group by 1),
+      m as (
+        select site_id, sum(submitted) known from gsc_sitemaps x
+        where site_id in ${ownedSites(t, domain)} and is_index = 0
+          and date = (select max(date) from gsc_sitemaps y where y.site_id = x.site_id)
+        group by 1)
+      select sites.domain site, max(coalesce(j.known, 0), coalesce(m.known, 0)) known,
+        g.shown, g.days searchDays
+      from g join sites on sites.id = g.site_id
+        left join j using (site_id) left join m using (site_id)`,
+  );
+
 function siteOpportunity(s: SiteState, pages: PageAgg[]): Found {
   const clicks = pages.filter((p) => p.domain === s.site).reduce((n, p) => n + p.clicks, 0);
   const base = { site: s.site, path: null, urgent: true, evidence: [] };
@@ -711,10 +737,17 @@ function siteOpportunity(s: SiteState, pages: PageAgg[]): Found {
       ],
     };
   }
+  const site = { ...base, key: `site_index:${s.site}`, type: 'site_index' as const };
+  if ('known' in s)
+    return {
+      ...site,
+      gain: Math.max(1, perWeek(clicks, DAYS)),
+      title: `Get ${s.site} into Google search`,
+      why: `Google showed only ${s.shown} of the ${s.known} pages the site is known to have over the last ${DAYS} days. Check the sitemap in Search Console, robots.txt, noindex and canonicals, and request indexing for the key pages; page tasks wait until Google shows them.`,
+      facts: [{ label: 'Shown in search of known pages', value: `${s.shown} of ${s.known}` }],
+    };
   return {
-    ...base,
-    key: `site_index:${s.site}`,
-    type: 'site_index',
+    ...site,
     gain: perWeek(clicks, DAYS),
     title: `Get ${s.site} back into Google's index`,
     why: `Only ${s.indexed} of ${s.inspected} inspected pages are indexed. Check robots.txt, noindex, canonicals and the sitemap; page tasks wait until pages are indexed again.`,
@@ -763,6 +796,25 @@ async function querySnippetCtr(
 
 /** Writes today's opportunities to the board; tasks an agent or the owner touched are kept. */
 const GONE = 'The site data no longer supports this task.';
+const MERGED = 'Merged into T-';
+
+function promptGroups(found: Found[]) {
+  const prompts = (facts: { label: string; value: string }[]) =>
+    facts.filter((f) => f.label === 'Prompt').map((f) => f.value);
+  const owner = new Map<string, string>();
+  for (const f of found)
+    if (f.type.startsWith('ai_'))
+      for (const p of prompts(f.facts)) owner.set(`${f.site}\n${p}`, f.key);
+  return (key: string, facts: string | null) => {
+    const site = aiTaskKey(key)?.domain;
+    if (!site || !facts) return null;
+    for (const p of prompts(JSON.parse(facts))) {
+      const into = owner.get(`${site}\n${p}`);
+      if (into && into !== key) return into;
+    }
+    return null;
+  };
+}
 
 export async function refreshTasks(t: Tenant, domain?: string, now = new Date()) {
   const found = await findOpportunities(t, domain);
@@ -775,9 +827,10 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
     lever: string | null;
     outcome: string | null;
     reason: string | null;
+    facts: string | null;
   }>(
     t,
-    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome, t.reason
+    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome, t.reason, t.facts
       from tasks t join sites on sites.id = t.site_id
       where ${owned(t, domain)} and t.key is not null`,
   );
@@ -841,7 +894,7 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
           .set({ ...fields, ...snooze })
           .where(eq(tk.id, old.id)),
       );
-    else if (old?.status === 'dismissed' && old.reason === GONE)
+    else if (old?.status === 'dismissed' && (old.reason === GONE || old.reason?.startsWith(MERGED)))
       batch.push(
         t.db
           .update(tk)
@@ -888,8 +941,36 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
     }
   }
   const fresh = new Set(found.map((f) => f.key));
+  const mergedInto = promptGroups(found);
+  const merged = existing.flatMap((e) => {
+    const gone = e.status === 'new' || (e.status === 'dismissed' && e.reason === GONE);
+    const into = gone && !fresh.has(e.key) && mergedInto(e.key, e.facts);
+    return into ? [{ id: e.id, into, quiet: e.status === 'dismissed' }] : [];
+  });
+  for (const m of merged) {
+    const reason = sql`${MERGED} || (select id from tasks where key = ${m.into})`;
+    batch.push(
+      t.db
+        .update(tk)
+        .set({
+          status: 'dismissed',
+          reason,
+          updatedAt: at,
+          ...(!m.quiet && {
+            timeline: sql`json_insert(${tk.timeline}, '$[#]', json_object('who', 'system', 'at', ${at}, 'text', ${reason}))`,
+          }),
+        })
+        .where(eq(tk.id, m.id)),
+    );
+  }
   const stale = existing
-    .filter((e) => e.status === 'new' && !fresh.has(e.key) && !e.key.startsWith('link_new_page:'))
+    .filter(
+      (e) =>
+        e.status === 'new' &&
+        !fresh.has(e.key) &&
+        !e.key.startsWith('link_new_page:') &&
+        !merged.some((m) => m.id === e.id),
+    )
     .map((e) => e.id);
   if (stale.length)
     batch.push(
@@ -910,7 +991,7 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
   );
   const [first, ...rest] = batch;
   if (first) await t.db.batch([first, ...rest]);
-  return { found: found.length, created, dismissed: stale.length, woken };
+  return { found: found.length, created, dismissed: stale.length + merged.length, woken };
 }
 
 /** Open opportunity tasks for agents, by expected clicks a week. */

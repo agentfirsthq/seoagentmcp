@@ -2,13 +2,13 @@ import { schema } from '@seoagentmcp/db';
 import { localDb } from '@seoagentmcp/db/local';
 import { eq, like } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { addDays, toIsoDate } from '../dates.ts';
+import { addDays, type IsoDate, toIsoDate } from '../dates.ts';
 import { recordAiAnswers, saveAiPrompts } from './ai-answers.ts';
 import { aiOpportunities, explainAiMiss, getAiSources } from './ai-insights.ts';
 import { checkVerdict, saveVerdict } from './changes.ts';
 import { tenant } from './index.ts';
 import { candidates } from './notify.ts';
-import { findOpportunities } from './opportunities.ts';
+import { findOpportunities, refreshTasks } from './opportunities.ts';
 import { hasTable, purgeSites } from './test-d1.ts';
 
 const { db, dispose } = await localDb();
@@ -18,6 +18,7 @@ afterAll(() => dispose());
 
 const DOMAIN = 'zzinsight.example';
 const NOW = new Date('2026-12-08T10:00:00.000Z');
+const TODAY = '2026-12-08';
 const agent = { collector: 'agent', surface: 'ui', costUsd: 0 } as const;
 
 describe.skipIf(!up)('AI misses against the local D1', () => {
@@ -184,10 +185,13 @@ describe.skipIf(!up)('AI misses against the local D1', () => {
       agent,
       NOW,
     );
-    const [task] = (await aiOpportunities(t, DOMAIN)).filter((f) => f.type === 'ai_own');
+    const own = async (today: string) =>
+      (await aiOpportunities(t, DOMAIN, today as IsoDate)).find((f) => f.type === 'ai_own');
+    const task = await own(TODAY);
     expect(task?.key).toBe(`ai_own:${DOMAIN}:@/guide`);
     expect(task?.facts.filter((f) => f.label === 'Prompt')).toHaveLength(2);
     expect(task?.snooze).toBeUndefined();
+    expect((await own('2026-12-30'))?.snooze?.reason).toContain('26 days old');
 
     const change = await addChange('2026-12-02', 'zz test: guide intro');
     await db.insert(schema.tasks).values({
@@ -205,8 +209,30 @@ describe.skipIf(!up)('AI misses against the local D1', () => {
     expect(check).toMatchObject({ before: { runs: 2 }, after: { runs: 4 } });
 
     await addChange('2026-12-04', 'zz test: guide faq after the last run');
-    const [snoozed] = (await aiOpportunities(t, DOMAIN)).filter((f) => f.type === 'ai_own');
-    expect(snoozed?.snooze?.until).toBe('2026-12-11');
+    expect((await own(TODAY))?.snooze?.until).toBe('2026-12-11');
+  });
+
+  it('points a task whose prompts moved into a page group at that task instead of calling it gone', async () => {
+    const [group] = await db
+      .select({ id: schema.tasks.id })
+      .from(schema.tasks)
+      .where(eq(schema.tasks.key, `ai_own:${DOMAIN}:@/guide`));
+    await db.insert(schema.tasks).values({
+      siteId,
+      title: 'zz test per-prompt task',
+      why: 'zz test',
+      kind: 'opportunity',
+      createdBy: 'system',
+      status: 'new',
+      key: `ai_claim:${DOMAIN}:zz-old-prompt`,
+      facts: [{ label: 'Prompt', value: 'zz test: best insight tool for agencies' }],
+    });
+    await refreshTasks(t, DOMAIN);
+    const [old] = await db
+      .select()
+      .from(schema.tasks)
+      .where(eq(schema.tasks.key, `ai_claim:${DOMAIN}:zz-old-prompt`));
+    expect(old).toMatchObject({ status: 'dismissed', reason: `Merged into T-${group?.id}` });
   });
 });
 

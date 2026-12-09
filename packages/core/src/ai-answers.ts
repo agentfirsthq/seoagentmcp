@@ -256,20 +256,31 @@ export type PromptDraft = {
   demand: number | null;
 };
 
-/** The page whose slug shares the most words, at least two, with the text; a tie goes to the shorter path. */
+const stem = (w: string) =>
+  w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+const topicWords = (s: string) => new Set(tokens(s).map(stem));
+
+/** The page whose slug words the text covers best: two shared words, or the one word of a one-word slug; a tie goes to the shorter path. */
 export function topicPath(text: string, paths: string[]) {
-  const words = new Set(tokens(text));
+  const words = topicWords(text);
   let best: { path: string; score: number } | null = null;
   for (const path of paths) {
-    const score = new Set(tokens(path).filter((w) => words.has(w))).size;
+    const slug = topicWords(path);
+    const score = [...slug].filter((w) => words.has(w)).length;
     if (
-      score >= 2 &&
+      score >= Math.min(2, slug.size) &&
+      score > 0 &&
       (!best || score > best.score || (score === best.score && path.length < best.path.length))
     )
       best = { path, score };
   }
   return best?.path ?? null;
 }
+
+const SUPPORT =
+  /\b(fail(ed|s|ing)?|errors?|not working|broken|bug|crash(es|ed)?|timeouts?|rate limit|spending limit|webhooks?|signature|refund|cancel|log ?in|sign ?in|password|[45]\d\d)\b/i;
+
+export const isSupportPrompt = (text: string) => SUPPORT.test(text);
 
 export function nearestQuery(text: string, queries: QueryDemand[]) {
   const a = new Set(tokens(text));

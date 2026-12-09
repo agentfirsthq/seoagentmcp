@@ -15,10 +15,16 @@ it('turns a site-wide drop or a deindexed site into one site task that holds bac
       { site: 'b.example', inspected: 40, indexed: 4 },
       { site: 'c.example', inspected: 3, indexed: 0 },
     ],
+    [
+      { site: 'd.example', known: 17, shown: 1, searchDays: 11 },
+      { site: 'e.example', known: 17, shown: 1, searchDays: 2 },
+      { site: 'f.example', known: 20, shown: 16, searchDays: 28 },
+    ],
   );
   expect(states.map((s) => `${s.site} ${s.kind}`)).toEqual([
     'a.example site_drop',
     'b.example site_index',
+    'd.example site_index',
   ]);
 
   const found = [

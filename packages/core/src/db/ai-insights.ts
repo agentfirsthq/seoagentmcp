@@ -1,6 +1,13 @@
 import { schema } from '@seoagentmcp/db';
 import { and, eq, sql } from 'drizzle-orm';
-import { INTERVAL_DAYS, isOwnHost, isOwnUrl, namesBrand, topicPath } from '../ai-answers.ts';
+import {
+  INTERVAL_DAYS,
+  isOwnHost,
+  isOwnUrl,
+  isSupportPrompt,
+  namesBrand,
+  topicPath,
+} from '../ai-answers.ts';
 import {
   citedSources,
   groupGain,
@@ -33,6 +40,7 @@ import { ownedSites, type Tenant } from './tenant.ts';
 const AI_CRAWLERS = ['oai-searchbot', 'perplexitybot', 'claude-searchbot'];
 const DECISION_INTENTS = new Set(['choose', 'compare', 'alternatives']);
 const MIN_MISS_RUNS = 2;
+const STALE_RUN_DAYS = 21;
 
 const sinceOf = (today: string) => `${addDays(today, -WINDOW_DAYS)}T00:00:00.000Z`;
 const competitorHosts = (site: SiteRef) => site.profile.competitors.map((c) => c.domain);
@@ -41,13 +49,14 @@ type PromptRow = Awaited<ReturnType<typeof promptRows>>[number];
 
 const sitePaths = async (t: Tenant, siteId: string) => {
   const w = await dataWindow(t);
-  return (
-    await rows<{ path: string }>(
-      t,
-      sql`select distinct path from gsc_page_daily where site_id = ${siteId}
-        and date between ${w.cur.from} and ${w.cur.to}`,
-    )
-  ).map((r) => r.path);
+  const found = await rows<{ path: string }>(
+    t,
+    sql`select distinct path from gsc_page_daily where site_id = ${siteId}
+        and date between ${w.cur.from} and ${w.cur.to}
+      union select distinct p.value from changes c, json_each(c.paths) p where c.site_id = ${siteId}
+      union select path from page_snapshots where site_id = ${siteId}`,
+  );
+  return found.map((r) => normalizePath(r.path)).filter((p) => !/\.(txt|xml)$/.test(p));
 };
 
 async function ownPage(
@@ -372,7 +381,7 @@ function groupTask(domain: string, misses: Miss[], edits: Edit[], today: string)
       (b.prompt.demand ?? 0) - (a.prompt.demand ?? 0) || a.prompt.text.localeCompare(b.prompt.text),
   );
   const [lead] = sorted as [Miss, ...Miss[]];
-  const { type } = lead;
+  const type = byCount(sorted.map((m) => ({ key: m.type, n: 1 })))[0] as AiFound['type'];
   const page = lead.rep.page;
   const human = type === 'ai_earn';
   const runs = sorted.flatMap((m) =>
@@ -407,8 +416,13 @@ function groupTask(domain: string, misses: Miss[], edits: Edit[], today: string)
       .sort()
       .at(-1) ?? ''
   ).slice(0, 10);
-  const edit = page && edits.find((e) => e.date >= lastRun && e.paths.includes(page.path));
+  const onTopic = (path: string) =>
+    path === page?.path || sorted.some((m) => topicPath(m.prompt.text, [path]) === path);
+  const edit = edits
+    .filter((e) => e.date >= lastRun)
+    .flatMap((e) => e.paths.filter(onTopic).map((path) => ({ date: e.date, path })))[0];
   const wake = addDays(lastRun, INTERVAL_DAYS.settled);
+  const age = daysBetween(lastRun, today);
   return {
     key: `${type}:${domain}:@${page?.path ?? 'site'}`,
     type,
@@ -436,15 +450,25 @@ function groupTask(domain: string, misses: Miss[], edits: Edit[], today: string)
       ? {
           snooze: {
             until: wake > today ? wake : addDays(today, 1),
-            reason: `${page.path} changed on ${edit.date}, after the last AI answers on ${lastRun}: wait for the next run.`,
+            reason: `${edit.path} changed on ${edit.date}, after the last AI answers on ${lastRun}: wait for the next run.`,
           },
         }
-      : {}),
+      : age > STALE_RUN_DAYS
+        ? {
+            snooze: {
+              until: addDays(today, INTERVAL_DAYS.settled),
+              reason: `The last AI answers are ${age} days old (${lastRun}): rerun the prompts before acting on them.`,
+            },
+          }
+        : {}),
   };
 }
 
-export async function aiOpportunities(t: Tenant, domain?: string): Promise<AiFound[]> {
-  const today = toIsoDate(new Date());
+export async function aiOpportunities(
+  t: Tenant,
+  domain?: string,
+  today = toIsoDate(new Date()),
+): Promise<AiFound[]> {
   const sites = await rows<{ domain: string }>(
     t,
     sql`select domain from sites where status = 'active' and id in ${ownedSites(t, domain)}`,
@@ -466,7 +490,7 @@ export async function aiOpportunities(t: Tenant, domain?: string): Promise<AiFou
       openPromptIds(lasts, new Set(all.filter((r) => r.brand).map((r) => r.promptId))),
     );
     const groups = new Map<string, Miss[]>();
-    for (const prompt of prompts) {
+    for (const prompt of prompts.filter((p) => !isSupportPrompt(p.text))) {
       const mine = lasts.filter((r) => r.promptId === prompt.id && r.status === 'ok');
       if (mine.length < MIN_MISS_RUNS) continue;
       const rep = await missReport(t, site, prompt, all, undefined);
@@ -478,7 +502,7 @@ export async function aiOpportunities(t: Tenant, domain?: string): Promise<AiFou
         rep.sources.some((s) => s.type === 'listing'),
       );
       if (!type) continue;
-      const group = `${type}\n${rep.page?.path ?? ''}`;
+      const group = rep.page ? rep.page.path : `${type}\n`;
       groups.set(group, [
         ...(groups.get(group) ?? []),
         { type: type as AiFound['type'], prompt, rep, cause: rep.cause, open: open.has(prompt.id) },

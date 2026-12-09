@@ -6,6 +6,7 @@ import {
   draftPrompts,
   isBrandPrompt,
   isOwnUrl,
+  isSupportPrompt,
   ownUrlPrefixes,
   type Run,
   runDue,
@@ -181,11 +182,24 @@ describe('own URLs and topic pages', () => {
     ).toBe(false);
   });
 
-  it('picks the page whose slug shares the most prompt words, never one with a single shared word', () => {
-    const paths = ['/', '/lock-screen-widgets', '/draw-on-each-others-lock-screen', '/draw'];
+  it('picks the page whose slug words the prompt covers best, plurals included', () => {
+    const paths = ['/', '/lock-screen-widgets', '/draw-on-each-others-lock-screen', '/endings'];
     expect(topicPath("App to draw on my partner's lock screen", paths)).toBe(
       '/draw-on-each-others-lock-screen',
     );
+    expect(topicPath('How many ending does the game have', paths)).toBe('/endings');
     expect(topicPath('Shared wishlist for couples', paths)).toBeNull();
+    expect(topicPath('Best widgets for couples', paths)).toBeNull();
+  });
+
+  it('tells support questions from buyer questions', () => {
+    expect(
+      ['Acme download failed', 'Acme API rate limit 429', 'Acme API webhook signature'].every(
+        isSupportPrompt,
+      ),
+    ).toBe(true);
+    expect(['Acme desktop app download', 'Acme price per second'].some(isSupportPrompt)).toBe(
+      false,
+    );
   });
 });
