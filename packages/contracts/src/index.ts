@@ -263,6 +263,7 @@ export const AiAnswers = z.object({
       demand: count.nullable(),
       checked: isoDate.nullable(),
       result: z.record(z.string(), z.string()),
+      rate: z.record(z.string(), z.object({ hits: count, passes: count })).default({}),
     }),
   ),
   share_of_voice: z

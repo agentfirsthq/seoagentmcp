@@ -164,8 +164,8 @@ function Loaded({ data }: { data: AiAnswers }) {
         </div>
       ) : (
         <div className="muted small">
-          Latest answer per question and assistant, last checked {day(data.checked_at ?? '')}.
-          Questions that don’t name your brand.
+          Latest run per question and assistant, every pass counted, last checked{' '}
+          {day(data.checked_at ?? '')}. Questions that don’t name your brand.
           {nb.coverage != null &&
             nb.coverage < 0.95 &&
             ` ${percent(1 - nb.coverage)} of runs failed.`}
@@ -303,7 +303,7 @@ function Questions({
               <span className="d num muted">{p.demand == null ? '' : num(p.demand)}</span>
               {engines.map((e) => (
                 <span key={e} className="c">
-                  <Outcome value={p.result[e]} />
+                  <Outcome value={p.result[e]} rate={p.rate[e]} />
                 </span>
               ))}
             </button>
@@ -321,10 +321,28 @@ function Questions({
   );
 }
 
-function Outcome({ value }: { value: string | undefined }) {
+function Outcome({
+  value,
+  rate,
+}: {
+  value: string | undefined;
+  rate?: { hits: number; passes: number } | undefined;
+}) {
   if (!value) return <span className="muted">not asked</span>;
-  if (value === 'absent') return <span className="muted">—</span>;
-  return <Badge tone={TONES[value]}>{OUTCOMES[value] ?? value}</Badge>;
+  const times =
+    rate && rate.passes > 1 ? (
+      <span className="muted small">
+        {' '}
+        {rate.hits}/{rate.passes}
+      </span>
+    ) : null;
+  if (value === 'absent') return <span className="muted">—{times}</span>;
+  return (
+    <>
+      <Badge tone={TONES[value]}>{OUTCOMES[value] ?? value}</Badge>
+      {times}
+    </>
+  );
 }
 
 function topCompetitors(data: AiAnswers) {
@@ -373,8 +391,8 @@ function Trend({ data }: { data: AiAnswers }) {
         <div className="muted">One run so far; the trend starts with the next one.</div>
       )}
       <div className="muted small">
-        Share of non-brand questions where the site appears, all assistants together. Dashed lines
-        are changes you shipped.
+        Share of non-brand answers where the site appears, all assistants together. Dashed lines are
+        changes you shipped.
       </div>
     </Block>
   );

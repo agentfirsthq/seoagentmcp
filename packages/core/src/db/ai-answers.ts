@@ -237,7 +237,8 @@ export type AnswerSource = {
 const DAY_MS = 864e5;
 const OLDEST_MS = 730 * DAY_MS;
 
-// A repeat of the same prompt, engine, locale and collector in one hour replaces the earlier row.
+// A repeat of the same prompt, engine, locale and collector in one slot replaces the earlier row. The slot is
+// the hour for scheduled providers and the minute for agents, whose back-to-back passes are separate samples.
 export async function recordAiAnswers(
   t: Tenant,
   domain: string,
@@ -293,7 +294,7 @@ export async function recordAiAnswers(
         engine: answer.engine,
         locale: answer.locale ?? DEFAULT_LOCALE,
         collector: source.collector,
-        hour: at.slice(0, 13),
+        hour: at.slice(0, source.collector === 'agent' ? 16 : 13),
       })
       .onConflictDoUpdate({ target: [a.promptId, a.engine, a.locale, a.collector, a.hour], set });
     saved += 1;
@@ -371,6 +372,26 @@ export const currentState = (daily: AnswerRow[]) => [
   ...new Map(daily.map((r) => [slotKey(r), r])).values(),
 ];
 
+/** Every pass of each slot's latest day: the sample the hit rate is taken over. */
+export const latestPasses = (all: AnswerRow[]) => {
+  const last = new Map(all.map((r) => [slotKey(r), r.at.slice(0, 10)]));
+  return all.filter((r) => last.get(slotKey(r)) === r.at.slice(0, 10));
+};
+
+const OUTCOME_RANK = [
+  'failed',
+  'timeout',
+  'signed_out',
+  'absent',
+  'mentioned',
+  'cited',
+  'recommended',
+];
+const bestOutcome = (passes: AnswerRow[]) =>
+  passes
+    .map(outcomeOf)
+    .reduce((x, y) => (OUTCOME_RANK.indexOf(y) > OUTCOME_RANK.indexOf(x) ? y : x));
+
 export function visibilityTrend(daily: AnswerRow[]) {
   const points = new Map<
     string,
@@ -413,13 +434,15 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
   const [all, prompts] = await Promise.all([loadAnswers(t, site.id, '0'), promptRows(t, site.id)]);
   const daily = lastPerDay(all);
   const current = currentState(daily);
+  const passes = latestPasses(all);
   const text = new Map(prompts.map((r) => [r.id, r.text]));
   const key = (r: AnswerRow) => `${r.promptId}|${r.locale}`;
   const engines = [...new Set(all.map((r) => r.engine))].sort().map((engine) => {
     const own = daily.filter((r) => r.engine === engine);
     const dates = [...new Set(own.map((r) => r.at.slice(0, 10)))].sort().reverse();
-    const run = (date: string | undefined) =>
-      own.filter((r) => r.at.slice(0, 10) === date && r.status === 'ok');
+    const on = (list: AnswerRow[], date: string | undefined) =>
+      list.filter((r) => r.engine === engine && r.at.slice(0, 10) === date && r.status === 'ok');
+    const run = (date: string | undefined) => on(own, date);
     const [latestDate, prevDate] = dates;
     const latest = run(latestDate);
     const prev = run(prevDate);
@@ -434,13 +457,14 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
       for (const h of new Set(r.citations.map((c) => hostOf(c.url))))
         if (!isOwnHost(h, domain)) hosts.set(h, (hosts.get(h) ?? 0) + 1);
     const tally = (list: AnswerRow[]) => ({ prompts: list.length, hits: list.filter(seen).length });
+    const tallyDay = (date: string) => tally(on(all, date));
     const names = (list: AnswerRow[]) => list.map((r) => text.get(r.promptId) ?? '');
     return {
       engine,
       collectors: [...new Set(own.map((r) => r.collector))].sort(),
       models: [...new Set(own.flatMap((r) => (r.model ? [r.model] : [])))].sort(),
-      latest: { date: latestDate ?? '', ...tally(latest) },
-      previous: prevDate ? { date: prevDate, ...tally(prev) } : null,
+      latest: { date: latestDate ?? '', ...tallyDay(latestDate ?? '') },
+      previous: prevDate ? { date: prevDate, ...tallyDay(prevDate) } : null,
       gained: names(latest.filter((r) => seen(r) && before.get(key(r)) === false)),
       lost: names(latest.filter((r) => !seen(r) && before.get(key(r)) === true)),
       new_hosts: prevDate ? [...hosts.keys()].filter((h) => !earlier.has(h)).sort() : [],
@@ -451,9 +475,16 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
     };
   });
   const result = new Map<string, Record<string, string>>();
+  const rate = new Map<string, Record<string, { hits: number; passes: number }>>();
   const checked = new Map<string, string>();
   for (const r of current) {
-    result.set(r.promptId, { ...result.get(r.promptId), [r.engine]: outcomeOf(r) });
+    const own = passes.filter((x) => slotKey(x) === slotKey(r));
+    result.set(r.promptId, { ...result.get(r.promptId), [r.engine]: bestOutcome(own) });
+    const ok = own.filter((x) => x.status === 'ok');
+    rate.set(r.promptId, {
+      ...rate.get(r.promptId),
+      [r.engine]: { hits: ok.filter(seen).length, passes: ok.length },
+    });
     const at = r.at.slice(0, 10);
     if (at > (checked.get(r.promptId) ?? '')) checked.set(r.promptId, at);
   }
@@ -465,8 +496,8 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
     answers: all.length,
     checked_at: checkedAt,
     stale: checkedAt !== null && checkedAt < addDays(today, -STALE_DAYS),
-    headline: splitByBrand(current),
-    trend: visibilityTrend(daily),
+    headline: splitByBrand(passes),
+    trend: visibilityTrend(all),
     changes: firstDay ? await siteChanges(t, site.id, addDays(firstDay, -7)) : [],
     share_of_voice: shareOfVoice(
       current.filter((r) => !r.brand),
@@ -493,6 +524,7 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
       demand: r.demand,
       checked: checked.get(r.id) ?? null,
       result: result.get(r.id) ?? {},
+      rate: rate.get(r.id) ?? {},
     })),
   };
 }

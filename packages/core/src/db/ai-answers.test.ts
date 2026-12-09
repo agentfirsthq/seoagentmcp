@@ -80,13 +80,13 @@ describe.skipIf(!up)('AI answers against the local D1', () => {
     expect(row?.source).toBe('community');
   });
 
-  it('rejects an unknown prompt and replaces a repeat in the same hour', async () => {
+  it('rejects an unknown prompt and replaces a provider repeat in the same hour', async () => {
     const id = await prompt('zz test: which mileage tracker replaces a spreadsheet');
     const first = await recordAiAnswers(
       t,
       DOMAIN,
       [answer(id, '2026-12-07T08:05:00.000Z'), answer('nope', '2026-12-07T08:05:00.000Z')],
-      agent,
+      provider,
       NOW,
     );
     expect(first?.saved).toBe(1);
@@ -95,13 +95,34 @@ describe.skipIf(!up)('AI answers against the local D1', () => {
       t,
       DOMAIN,
       [answer(id, '2026-12-07T08:40:00.000Z', { text: 'Nothing relevant here.' })],
-      agent,
+      provider,
       NOW,
     );
     const rows = await db.get<{ n: number; mentioned: number }>(
       sql`select count(*) n, max(mentioned) mentioned from ai_answers where prompt_id = ${id}`,
     );
     expect(rows).toEqual({ n: 1, mentioned: 0 });
+  });
+
+  it('keeps back-to-back agent passes and reports hits out of passes', async () => {
+    const id = await prompt('zz test: app that logs trips for tax');
+    const miss = { text: 'Nothing relevant here.' };
+    await recordAiAnswers(
+      t,
+      DOMAIN,
+      [
+        answer(id, '2026-12-08T09:01:00.000Z'),
+        answer(id, '2026-12-08T09:02:00.000Z', miss),
+        answer(id, '2026-12-08T09:03:00.000Z', miss),
+      ],
+      agent,
+      NOW,
+    );
+    const v = await getAiVisibility(t, DOMAIN, '2026-12-08');
+    expect(v?.prompts.find((p) => p.id === id)).toMatchObject({
+      result: { chatgpt: 'mentioned' },
+      rate: { chatgpt: { hits: 1, passes: 3 } },
+    });
   });
 
   it('owes a repeat two days after the last run, and a provider one day later than the agent', async () => {
