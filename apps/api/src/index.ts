@@ -28,8 +28,8 @@ import {
   connectBing,
   connectCloudflare,
   connectCrux,
-  connectGsc,
   connectGa4,
+  connectGsc,
   connectUmami,
   gscProperties,
 } from './sources.ts';
