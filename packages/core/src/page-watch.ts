@@ -152,7 +152,44 @@ export function robotsDirectives(text: string): string[] {
     .map((l) => l.replace(/^([A-Za-z-]+)\s*:\s*/, (_, k: string) => `${k.toLowerCase()}: `));
 }
 
-const broken = (s: number) => s === 0 || s >= 400;
+export const broken = (s: number) => s === 0 || s >= 400;
+
+export const recovered = (prev: WatchSnapshot, cur: WatchSnapshot) =>
+  broken(prev.status) && !broken(cur.status);
+
+export type TrackedLink = { url: string; expect: string | null };
+
+/** `site_context.tracked_links`: one URL per line (short link or paid landing), optionally `-> expected final URL`. */
+export function parseTrackedLinks(value: string): TrackedLink[] {
+  return value.split('\n').flatMap((line) => {
+    const [url = '', expect = ''] = line.split('->').map((p) => p.trim());
+    if (!URL.canParse(url)) return [];
+    return [{ url, expect: URL.canParse(expect) ? expect : null }];
+  });
+}
+
+const utm = (u: URL) => [...u.searchParams].filter(([k]) => k.startsWith('utm_'));
+
+/** What went wrong with a tracked link after following its redirects; empty when it lands as expected. */
+export function trackedLinkIssues(link: TrackedLink, final: { url: string; status: number }) {
+  if (broken(final.status)) return [`answers ${final.status || 'nothing'}`];
+  const landed = new URL(final.url);
+  const issues: string[] = [];
+  if (link.expect) {
+    const want = new URL(link.expect);
+    if (
+      hostOf(want.hostname) !== hostOf(landed.hostname) ||
+      normalizePath(want.pathname) !== normalizePath(landed.pathname)
+    )
+      issues.push(
+        `lands on ${landed.origin}${landed.pathname}, not ${want.origin}${want.pathname}`,
+      );
+  }
+  const wanted = [...utm(new URL(link.url)), ...(link.expect ? utm(new URL(link.expect)) : [])];
+  const lost = wanted.filter(([k, v]) => landed.searchParams.get(k) !== v).map(([k]) => k);
+  if (lost.length) issues.push(`drops ${[...new Set(lost)].join(', ')}`);
+  return issues;
+}
 
 const SEARCH_AGENTS = [
   '*',

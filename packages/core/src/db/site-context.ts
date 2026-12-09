@@ -23,6 +23,9 @@ export const SITE_CONTEXT_KEYS = [
   'rules_alone',
   'rules_ask',
   'rules_never',
+  'indexnow_key',
+  'page_groups',
+  'tracked_links',
 ] as const;
 
 export const RULE_LIMITS = { lines: 12, chars: 200 };

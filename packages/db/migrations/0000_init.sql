@@ -159,6 +159,24 @@ CREATE TABLE `api_keys` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `api_keys_key_hash_unique` ON `api_keys` (`key_hash`);--> statement-breakpoint
+CREATE TABLE `backlinks` (
+	`id` text PRIMARY KEY NOT NULL,
+	`site_id` text NOT NULL,
+	`host` text NOT NULL,
+	`url` text,
+	`rivals` text DEFAULT '[]' NOT NULL,
+	`status` text DEFAULT 'proposed' NOT NULL,
+	`note` text,
+	`link_url` text,
+	`checked_at` text,
+	`live` integer,
+	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`) ON UPDATE no action ON DELETE cascade,
+	CONSTRAINT "backlinks_status" CHECK("backlinks"."status" in ('proposed', 'submitted', 'live', 'skipped', 'rejected'))
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `backlinks_host` ON `backlinks` (`site_id`,`host`);--> statement-breakpoint
 CREATE TABLE `bing_crawl_daily` (
 	`site_id` text NOT NULL,
 	`date` text NOT NULL,
@@ -492,6 +510,19 @@ CREATE TABLE `index_status` (
 );
 --> statement-breakpoint
 CREATE INDEX `index_status_site_verdict` ON `index_status` (`site_id`,`date`,`verdict`);--> statement-breakpoint
+CREATE TABLE `indexnow_pushes` (
+	`id` text PRIMARY KEY NOT NULL,
+	`site_id` text NOT NULL,
+	`date` text NOT NULL,
+	`urls` text DEFAULT '[]' NOT NULL,
+	`held` text,
+	`status` integer,
+	`error` text,
+	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
+CREATE INDEX `indexnow_pushes_site` ON `indexnow_pushes` (`site_id`,`date`);--> statement-breakpoint
 CREATE TABLE `install_secrets` (
 	`name` text PRIMARY KEY NOT NULL,
 	`value` text NOT NULL,
@@ -509,6 +540,21 @@ CREATE TABLE `keyword_demand` (
 	CONSTRAINT "keyword_demand_volume" CHECK(volume >= 0)
 );
 --> statement-breakpoint
+CREATE TABLE `launch_signals` (
+	`id` text PRIMARY KEY NOT NULL,
+	`site_id` text NOT NULL,
+	`rival` text NOT NULL,
+	`source` text NOT NULL,
+	`title` text NOT NULL,
+	`url` text NOT NULL,
+	`date` text NOT NULL,
+	`score` integer,
+	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	FOREIGN KEY (`site_id`) REFERENCES `sites`(`id`) ON UPDATE no action ON DELETE cascade,
+	CONSTRAINT "launch_signals_source" CHECK("launch_signals"."source" in ('product_hunt', 'hacker_news', 'news'))
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `launch_signals_url` ON `launch_signals` (`site_id`,`url`);--> statement-breakpoint
 CREATE TABLE `market_cache` (
 	`key` text PRIMARY KEY NOT NULL,
 	`data` text NOT NULL,

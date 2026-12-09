@@ -3,7 +3,16 @@ import { normalizePath, spikeText } from '@seoagentmcp/core';
 import * as q from '@seoagentmcp/core/queries';
 import { z } from 'zod';
 import { clicksSeries, ev } from './evidence.ts';
-import { beforeData, change, hiddenLine, num, pct, priorWindow, totalsLine } from './format.ts';
+import {
+  beforeData,
+  brandLine,
+  change,
+  hiddenLine,
+  num,
+  pct,
+  priorWindow,
+  totalsLine,
+} from './format.ts';
 import { fail, pageOf, paging, respond } from './respond.ts';
 import { queryInput, runQuery } from './run-query.ts';
 import {
@@ -75,17 +84,19 @@ const siteSummary = async (ctx: ToolCtx, domain: string) => {
     q.getSite(ctx.t, domain),
   ]);
   const note = summary && beforeData(summary.compare, site?.data_from);
-  const [hidden, spike] = summary
+  const [hidden, spike, brand] = summary
     ? await Promise.all([
         q.hiddenQueryClicks(ctx.t, domain, summary.period),
         note ? null : q.periodSpike(ctx.t, domain, summary.period, summary.compare),
+        q.brandSplit(ctx.t, domain, summary.period, summary.compare),
       ])
-    : [null, null];
+    : [null, null, null];
   const s = summary && {
     ...summary,
     previous: note ? null : summary.previous,
     previous_note: note,
     hidden_query_clicks: hidden,
+    brand_split: brand,
     spike,
     new_pages: newPages,
     behavior,
@@ -100,7 +111,7 @@ const siteSummary = async (ctx: ToolCtx, domain: string) => {
     });
   return respond({
     site: domain,
-    summary: `${s.period.from}..${s.period.to}: ${totalsLine(s.current, s.previous)}.${note ? ` No comparison: ${note}` : ''}${spike ? ` A ${spikeText(spike)}, not a new level.` : ''}${hidden ? hiddenLine(hidden) : ''}`,
+    summary: `${s.period.from}..${s.period.to}: ${totalsLine(s.current, s.previous)}.${note ? ` No comparison: ${note}` : ''}${brandLine(brand)}${spike ? ` A ${spikeText(spike)}, not a new level.` : ''}${hidden ? hiddenLine(hidden) : ''}`,
     data: s,
     evidence: [clicksSeries(domain, s.period)],
     data_status: s.data_status,
@@ -112,15 +123,21 @@ const siteSummary = async (ctx: ToolCtx, domain: string) => {
 };
 
 const periodTotals = async (ctx: ToolCtx, domain: string, current: Period, previous: Period) => {
-  const [r, site] = await Promise.all([
+  const [r, site, brand] = await Promise.all([
     q.comparePeriods(ctx.t, domain, current, previous),
     q.getSite(ctx.t, domain),
+    q.brandSplit(ctx.t, domain, current, previous),
   ]);
   const note = [current, previous].map((p) => beforeData(p, site?.data_from)).find(Boolean) ?? null;
-  const data = { current: r.current, previous: note ? null : r.previous, previous_note: note };
+  const data = {
+    current: r.current,
+    previous: note ? null : r.previous,
+    previous_note: note,
+    brand_split: brand,
+  };
   return respond({
     site: domain,
-    summary: `${current.from}..${current.to} vs ${previous.from}..${previous.to}: ${totalsLine(data.current, data.previous)}.${note ? ` No comparison: ${note}` : ''}`,
+    summary: `${current.from}..${current.to} vs ${previous.from}..${previous.to}: ${totalsLine(data.current, data.previous)}.${brandLine(brand)}${note ? ` No comparison: ${note}` : ''}`,
     data,
     evidence: [clicksSeries(domain, current), clicksSeries(domain, previous)],
     data_status: data.current.impressions ? 'ok' : 'no_data',
@@ -151,7 +168,7 @@ export const readTools: Tool[] = [
   siteTool({
     name: 'get_summary',
     description:
-      'Clicks, impressions, CTR and average position for the last 28 days against the previous 28; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.',
+      'Clicks, impressions, CTR and average position for the last 28 days against the previous 28; brand_split: query clicks that name the site (brand_names, display name, domain) against the rest; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.',
     input: z.object({ current: Period.optional(), previous: Period.optional() }),
     run: async ({ current, previous }, ctx, domain) => {
       if (!current)

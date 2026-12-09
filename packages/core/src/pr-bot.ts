@@ -4,7 +4,7 @@ import { normalizePath } from './normalize-path.ts';
 import { attr, type PageFields, readPage } from './page-watch.ts';
 import { isPublicHttpsUrl } from './public-url.ts';
 import { hostOf } from './referrer.ts';
-import { scanTags } from './tag-scan.ts';
+import { scanBlocks, scanTags } from './tag-scan.ts';
 
 export const COMMENT_MARKER = '<!-- seoagentmcp-pr-bot -->';
 export const MAX_PAGES = 10;
@@ -65,7 +65,32 @@ export function previewBase(
   return isPublicHttpsUrl(base) && !/[?#]/.test(base) ? base : null;
 }
 
-export type PageView = PageFields & { status: number; links: string[] };
+export type PageView = PageFields & { status: number; links: string[]; schemaTypes?: string[] };
+
+/** `@type`s of the page's JSON-LD blocks, sorted; a block that does not parse counts as `invalid`. */
+export function schemaTypes(html: string): string[] {
+  const out: string[] = [];
+  const collect = (node: unknown) => {
+    if (Array.isArray(node)) return node.forEach(collect);
+    if (!node || typeof node !== 'object') return;
+    const o = node as Record<string, unknown>;
+    if (o['@graph']) collect(o['@graph']);
+    const type = o['@type'];
+    if (typeof type === 'string') out.push(type);
+    else if (Array.isArray(type))
+      out.push(...type.filter((x): x is string => typeof x === 'string'));
+  };
+  for (const b of scanBlocks(html, 'script', 50)) {
+    const open = html.slice(b.start, b.innerStart);
+    if (!/application\/ld\+json/i.test(open)) continue;
+    try {
+      collect(JSON.parse(html.slice(b.innerStart, b.innerEnd)));
+    } catch {
+      out.push('invalid');
+    }
+  }
+  return [...new Set(out)].sort();
+}
 
 const LINK_TAGS = 5000;
 
@@ -88,10 +113,18 @@ export const viewOf = (html: string | null, status: number, url: string): PageVi
     : readPage(html)),
   status,
   links: html === null ? [] : readLinks(html, url),
+  schemaTypes: html === null ? [] : schemaTypes(html),
 });
 
 export type PageDiff = {
-  field: 'status' | 'title' | 'meta_description' | 'robots' | 'canonical' | 'internal_links';
+  field:
+    | 'status'
+    | 'title'
+    | 'meta_description'
+    | 'robots'
+    | 'canonical'
+    | 'internal_links'
+    | 'schema';
   before: string | null;
   after: string | null;
   risk: boolean;
@@ -168,6 +201,15 @@ export function comparePages(
       after: added.length ? `${added.length} added: ${sample(added)}` : null,
       risk: gone.length > added.length && gone.length >= 3,
     });
+  const before = prod.schemaTypes ?? [];
+  const after = preview.schemaTypes ?? [];
+  if (before.join() !== after.join())
+    add({
+      field: 'schema',
+      before: before.join(', ') || null,
+      after: after.join(', ') || null,
+      risk: after.includes('invalid') || before.some((x) => !after.includes(x)),
+    });
   return out;
 }
 
@@ -180,6 +222,7 @@ const LABEL: Record<PageDiff['field'], string> = {
   robots: 'robots',
   canonical: 'canonical',
   internal_links: 'links',
+  schema: 'JSON-LD',
 };
 const MAX_COMMENT = 60_000;
 const ZWSP = '​';

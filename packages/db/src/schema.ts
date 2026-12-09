@@ -875,6 +875,67 @@ export const notificationChannels = sqliteTable(
   ],
 );
 
+export const indexnowPushes = sqliteTable(
+  'indexnow_pushes',
+  {
+    id: id(),
+    siteId: siteId(),
+    date: text('date').notNull(),
+    urls: json<string[]>('urls', '[]'),
+    held: text('held'),
+    status: integer('status'),
+    error: text('error'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('indexnow_pushes_site').on(t.siteId, t.date)],
+);
+
+/** Directories and lists that link to competitors, and where the own site stands on each. */
+export const backlinks = sqliteTable(
+  'backlinks',
+  {
+    id: id(),
+    siteId: siteId(),
+    host: text('host').notNull(),
+    url: text('url'),
+    rivals: json<string[]>('rivals', '[]'),
+    status: text('status').notNull().default('proposed'),
+    note: text('note'),
+    linkUrl: text('link_url'),
+    checkedAt: text('checked_at'),
+    live: integer('live', { mode: 'boolean' }),
+    createdAt: createdAt(),
+    updatedAt: text('updated_at').notNull().default(now),
+  },
+  (t) => [
+    unique('backlinks_host').on(t.siteId, t.host),
+    check(
+      'backlinks_status',
+      sql`${t.status} in ('proposed', 'submitted', 'live', 'skipped', 'rejected')`,
+    ),
+  ],
+);
+
+/** Competitor launches on Hacker News, Product Hunt and Google News, read daily. */
+export const launchSignals = sqliteTable(
+  'launch_signals',
+  {
+    id: id(),
+    siteId: siteId(),
+    rival: text('rival').notNull(),
+    source: text('source').notNull(),
+    title: text('title').notNull(),
+    url: text('url').notNull(),
+    date: text('date').notNull(),
+    score: integer('score'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique('launch_signals_url').on(t.siteId, t.url),
+    check('launch_signals_source', sql`${t.source} in ('product_hunt', 'hacker_news', 'news')`),
+  ],
+);
+
 export const searchUpdates = sqliteTable('search_updates', {
   id: text('id').primaryKey(),
   service: text('service').notNull(),

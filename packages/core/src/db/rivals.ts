@@ -20,6 +20,7 @@ import { CRAWLER_UA, lastmodDay, onDomain, readSitemapSet } from '../sitemap.ts'
 import { captureDay, captureHtml, captures } from '../wayback.ts';
 import { logChange } from './changes.ts';
 import { chunks } from './import.ts';
+import { previousSitemap, pushIndexNow } from './indexnow.ts';
 import { rows } from './report.ts';
 import { ownedSites, type Tenant } from './tenant.ts';
 
@@ -308,11 +309,14 @@ export async function watchOwnSitemap(
   fetcher: typeof fetch = fetch,
   today: string = toIsoDate(new Date()),
 ) {
-  const baseline = (await lastChecked(t, site.id, site.domain)) === null;
+  const checked = await lastChecked(t, site.id, site.domain);
+  const baseline = checked === null;
   const set = await readSitemapSet(site.domain, fetcher);
   if (!set) return null;
   const pages = set.pages.map((p) => ({ loc: p.loc, lastmod: lastmodDay(p.lastmod) }));
   const { moved } = diffSitemap(await knownPages(t, site.id, site.domain), pages);
+  if (checked && checked < today)
+    await pushIndexNow(t, site, await previousSitemap(t, site, checked), pages, today, fetcher);
   await saveSitemap(t, site, site.domain, pages, today);
   if (baseline || !moved.length) return null;
   const paths = moved.map((p) => normalizePath(p.loc));

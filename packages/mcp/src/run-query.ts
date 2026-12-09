@@ -147,6 +147,13 @@ export function createSeoHost(ctx: ToolCtx, scope: HostScope, defaultSite: strin
     alerts: async (raw) =>
       alertFields(await q.listAlerts(ctx.t, pick(siteOnly.parse(raw).site, null))),
     indexCoverage: async (raw) => q.getIndexCoverage(ctx.t, pick(siteOnly.parse(raw).site, null)),
+    scoreboard: async (raw) => q.getScoreboard(ctx.t, pick(siteOnly.parse(raw).site, null)),
+    indexNowPushes: async (raw) => {
+      const site = await q.getSite(ctx.t, pick(siteOnly.parse(raw).site, null));
+      return site ? q.listIndexNowPushes(ctx.t, site.id) : [];
+    },
+    launchSignals: async (raw) => q.listLaunchSignals(ctx.t, pick(siteOnly.parse(raw).site, null)),
+    backlinks: async (raw) => q.listBacklinks(ctx.t, pick(siteOnly.parse(raw).site, null)),
   };
 
   const invokeMethod = async (method: string, args: unknown) => {

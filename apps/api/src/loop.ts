@@ -79,26 +79,29 @@ const denied = (ctx: ToolCtx, site: string) =>
 const riskOf = (logged: Risk, path: string | null, files: string[]): Risk =>
   logged.risky || path === null ? logged : diffRisk(path, files);
 
+async function riskOfChange(ctx: ToolCtx, site: string, c: q.PrChange, files: string[]) {
+  const clicks28 = c.path ? await q.pageClicks28(ctx.t, site, c.path) : 0;
+  if (clicks28 === null)
+    return { risky: true, reason: `${c.path} has no Search Console data to judge it by.` };
+  return riskOf(changeRisk({ kind: c.kind, path: c.path, clicks28 }), c.path, files);
+}
+
 export async function mergeCheck(ctx: ToolCtx, body: unknown) {
   const b = MergeCheck.parse(body);
   if (denied(ctx, b.site)) return { status: 403, json: { error: 'forbidden_site' } } as const;
-  const found = await q.changeForPr(ctx.t, b.site, b.pr);
-  const clicks28 = found?.path ? await q.pageClicks28(ctx.t, b.site, found.path) : 0;
-  const unseen = clicks28 === null;
+  const found = await q.changesForPr(ctx.t, b.site, b.pr);
+  const risks = await Promise.all(found.map((c) => riskOfChange(ctx, b.site, c, b.files)));
   const decision = mergeDecision({
     allowed: b.automerge,
-    logged: Boolean(found?.pending),
+    logged: found.some((c) => c.pending),
     branch: b.branch,
     author: b.author,
     expectedAuthor: b.expected_author,
     headSha: b.head_sha,
     ciSha: b.ci_sha,
     ci: b.ci,
-    risk: !found
-      ? { risky: true, reason: 'No change is logged for this pull request.' }
-      : unseen
-        ? { risky: true, reason: `${found.path} has no Search Console data to judge it by.` }
-        : riskOf(changeRisk({ kind: found.kind, path: found.path, clicks28 }), found.path, b.files),
+    risk: risks.find((r) => r.risky) ??
+      risks[0] ?? { risky: true, reason: 'No change is logged for this pull request.' },
   });
   return { status: 200, json: { ...decision, head_sha: b.head_sha } } as const;
 }
@@ -114,15 +117,15 @@ export async function prClosed(ctx: ToolCtx, body: unknown) {
     b.pr,
     b.merged ? { merged: true, date } : { merged: false },
   );
-  if (landed && 'change' in landed && landed.change.rep === landed.change.id)
-    await ctx.verdict?.(landed.change.id);
+  if (landed && 'changes' in landed)
+    for (const c of landed.changes) if (c.rep === c.id) await ctx.verdict?.(c.id);
   return {
     status: 200,
     json: !landed
       ? { result: 'nothing_pending' }
-      : 'change' in landed
-        ? { result: 'merged', change_id: landed.change.id, date: landed.change.date }
-        : { result: 'dropped', change_id: landed.dropped },
+      : 'changes' in landed
+        ? { result: 'merged', change_ids: landed.changes.map((c) => c.id), date }
+        : { result: 'dropped', change_ids: landed.dropped },
   } as const;
 }
 

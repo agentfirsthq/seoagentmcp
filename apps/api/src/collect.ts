@@ -287,6 +287,8 @@ async function dailyPass(env: Env, t: q.Tenant, at: Date) {
   );
   await logged('own sitemaps', q.watchOwnSitemaps(t).then(verdictsFor));
   if (at.getUTCDay() === 1) await logged('rival pages', q.collectRivals(t));
+  await logged('launch radar', q.collectLaunchSignals(t));
+  await logged('backlinks', q.checkBacklinks(t));
   await logged('drop alerts', q.writeDropAlerts(t));
   await logged('alert causes', explainAlertCauses(t, at.getTime()));
   await q.refreshTasks(t);

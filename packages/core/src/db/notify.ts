@@ -7,6 +7,7 @@ import { pctText } from './changes.ts';
 import { NO_CAUSE } from './drop-alerts.ts';
 import { chunks } from './import.ts';
 import { OWNER_PLACEHOLDER } from './install.ts';
+import { groupScoreboard } from './page-groups.ts';
 import { comparePeriods, dataWindow, periodSpike, rows } from './report.ts';
 import { ownedSites, type Tenant } from './tenant.ts';
 
@@ -195,6 +196,7 @@ export async function digestData(
       site: domain,
       ...(await comparePeriods(t, domain, period, compare)),
       spike: await periodSpike(t, domain, period, compare),
+      groups: (await groupScoreboard(t, domain, period, compare)) ?? [],
       moves: moves
         .filter((m) => m.domain === domain)
         .map(({ path, clicks, before }) => ({ path, clicks, before })),

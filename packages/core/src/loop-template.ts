@@ -4,7 +4,7 @@ export const LOOP_STEPS = [
   'Call list_alerts, then list_opportunities. If nothing needs doing, say so in one line and stop.',
   'Take one task only and claim_task it. Before touching a page, call list_changes: while its last change has no verdict, leave the page alone and take another task.',
   'A new page only for a missing_page task with proof of demand, at most one a day, and not while the previous new page has an open link_new_page task. Write no articles without a task.',
-  `Make the fix on a branch named ${BRANCH_PREFIX}<task id> and open a pull request.`,
+  `A fix on one page goes to the day's branch ${BRANCH_PREFIX}daily-<YYYY-MM-DD>: push to its open pull request, or open one. A site-wide fix (template, robots, redirects) gets its own branch ${BRANCH_PREFIX}<task id> and pull request.`,
   'Call ship_task with the task id and pr set to the pull request number, and no deployed_at (log_change with pr for a fix that has no task). The 14 and 28 day clock starts when the pull request is merged.',
   'Stop. One task per run.',
 ];

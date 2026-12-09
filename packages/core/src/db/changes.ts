@@ -1,6 +1,6 @@
 import type { ChangeKind, Outcome } from '@seoagentmcp/contracts';
 import { schema } from '@seoagentmcp/db';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { addDays } from '../dates.ts';
 import type { Spike } from '../spike.ts';
 import {
@@ -80,7 +80,13 @@ export async function logChange(t: Tenant, c: NewChange): Promise<LoggedChange> 
     const [open] = await t.db
       .select({ id: ch.id, date: ch.date, pending: ch.pending })
       .from(ch)
-      .where(and(eq(ch.siteId, site.id), eq(ch.pr, c.pr)));
+      .where(
+        and(
+          eq(ch.siteId, site.id),
+          eq(ch.pr, c.pr),
+          sql`json_extract(${ch.paths}, '$[0]') is ${c.paths?.[0] ?? c.path ?? null}`,
+        ),
+      );
     if (open) {
       const starts = open.pending && !pending;
       if (starts)
@@ -132,15 +138,20 @@ export async function logChange(t: Tenant, c: NewChange): Promise<LoggedChange> 
 
 export type PrChange = { id: string; kind: ChangeKind; path: string | null; pending: boolean };
 
-export async function changeForPr(t: Tenant, domain: string, pr: number): Promise<PrChange | null> {
+/** Every change logged for a pull request: a daily pull request bundles one change per page. */
+export async function changesForPr(t: Tenant, domain: string, pr: number): Promise<PrChange[]> {
   const ch = schema.changes;
-  const [row] = await t.db
+  const found = await t.db
     .select({ id: ch.id, kind: ch.kind, paths: ch.paths, pending: ch.pending })
     .from(ch)
-    .where(and(eq(ch.pr, pr), sql`${ch.siteId} in ${ownedSites(t, domain)}`));
-  return row
-    ? { id: row.id, kind: row.kind as ChangeKind, path: row.paths[0] ?? null, pending: row.pending }
-    : null;
+    .where(and(eq(ch.pr, pr), sql`${ch.siteId} in ${ownedSites(t, domain)}`))
+    .orderBy(ch.createdAt);
+  return found.map((row) => ({
+    id: row.id,
+    kind: row.kind as ChangeKind,
+    path: row.paths[0] ?? null,
+    pending: row.pending,
+  }));
 }
 
 export async function pageClicks28(
@@ -163,22 +174,24 @@ export async function landChange(
   domain: string,
   pr: number,
   landed: { merged: true; date: string } | { merged: false },
-): Promise<{ change: LoggedChange } | { dropped: string } | null> {
-  const found = await changeForPr(t, domain, pr);
-  if (!found?.pending) return null;
+): Promise<{ changes: LoggedChange[] } | { dropped: string[] } | null> {
+  const found = (await changesForPr(t, domain, pr)).filter((c) => c.pending);
+  if (!found.length) return null;
+  const ids = found.map((c) => c.id);
   const ch = schema.changes;
   if (landed.merged) {
-    await t.db.update(ch).set({ pending: false, date: landed.date }).where(eq(ch.id, found.id));
-    const rep = await repOf(t, found.id);
+    await t.db.update(ch).set({ pending: false, date: landed.date }).where(inArray(ch.id, ids));
     return {
-      change: {
-        id: found.id,
-        rep,
-        date: landed.date,
-        created: false,
-        started: true,
-        pending: false,
-      },
+      changes: await Promise.all(
+        ids.map(async (id) => ({
+          id,
+          rep: await repOf(t, id),
+          date: landed.date,
+          created: false,
+          started: true,
+          pending: false,
+        })),
+      ),
     };
   }
   const tk = schema.tasks;
@@ -192,10 +205,10 @@ export async function landChange(
         claimedUntil: null,
         updatedAt: new Date().toISOString(),
       })
-      .where(eq(tk.changeId, found.id)),
-    t.db.delete(ch).where(eq(ch.id, found.id)),
+      .where(inArray(tk.changeId, ids)),
+    t.db.delete(ch).where(inArray(ch.id, ids)),
   ]);
-  return { dropped: found.id };
+  return { dropped: ids };
 }
 
 type Day = { date: string; site: number; clicks: number; impressions: number; posw: number };

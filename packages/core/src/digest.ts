@@ -1,4 +1,5 @@
 import type { Period, Totals } from '@seoagentmcp/contracts';
+import type { GroupRow } from './page-groups.ts';
 import { type MetricSpike, spikeText } from './spike.ts';
 
 // The weekly digest is plain text in the same order every week, so weeks compare at a glance.
@@ -18,6 +19,7 @@ export type DigestSite = {
   previous: Totals;
   moves: { path: string; clicks: number; before: number }[];
   spike?: MetricSpike | null;
+  groups?: GroupRow[];
 };
 export type DigestItem = { site: string; title: string; detail: string };
 export type DigestWaiting = { site: string; id: string; title: string; gain: number | null };
@@ -98,8 +100,18 @@ const siteSection = (s: DigestSite) => [
         `Biggest moves: ${s.moves.map((m) => `${m.path} ${signed(m.clicks - m.before)}`).join(' · ')} clicks`,
       ]
     : []),
+  ...groupsLine(s.groups ?? []),
   '',
 ];
+
+const groupsLine = (groups: GroupRow[]) => {
+  const shown = groups.filter((g) => g.clicks + g.previous_clicks > 0);
+  return shown.length > 1
+    ? [
+        `By group: ${shown.map((g) => `${g.group} ${num(g.clicks)} (${pct(change(g.clicks, g.previous_clicks))})`).join(' · ')}`,
+      ]
+    : [];
+};
 
 function needsYouSection(items: DigestItem[]) {
   if (!items.length) return [];

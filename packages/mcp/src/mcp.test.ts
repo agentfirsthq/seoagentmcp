@@ -50,10 +50,10 @@ describe('page', () => {
   });
 });
 
-it('keeps all tool descriptions under 20,700 characters', () => {
+it('keeps all tool descriptions under 17,100 characters', () => {
   const size = tools.reduce(
     (n, t) => n + t.description.length + JSON.stringify(toolJsonSchema(t.input)).length,
     0,
   );
-  expect(size).toBeLessThan(16_500);
+  expect(size).toBeLessThan(17_100);
 });

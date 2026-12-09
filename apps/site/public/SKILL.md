@@ -120,6 +120,13 @@ Two detours from that order:
 - `send_feedback` — send a bug or a wish from your client; the owner reads it in the app. Optionally name the tool and the call it is about; no write scope needed.
 - `pause_site` (write) — pause collection for one site, or resume it; a paused site keeps its data.
 
+### Grow
+
+- `update_backlink` (write) — add a host that links competitors to the backlink ledger, or change its status (proposed, submitted, live, skipped, rejected), note (which competitors it links), or `link_url`, the page that should carry the link; live links are re-checked weekly.
+- `audit_url` — audit any public page without a connected site; the three most urgent fixes first. For the AI side, ask the assistants the owner's 3 main questions yourself and check whether the page is cited.
+- In `run_query`: `seo.scoreboard` (clicks and striking-distance queries per page group, week over week), `seo.indexNowPushes`, `seo.launchSignals` (competitor launches on Hacker News, Product Hunt, Google News, read daily), `seo.backlinks`.
+- Context keys: `page_groups` as `name: /path, /path` per line; `tracked_links` as `url -> expected landing` per line, checked daily with UTM kept; `indexnow_key`, the key served at `/<key>.txt`.
+
 ### Measure
 
 - `get_verdict` — verdict on a logged change: helped, hurt, no_effect, inconclusive, or measuring with the day count. Clicks are judged against what the rest of the site predicts; title and description changes on CTR.

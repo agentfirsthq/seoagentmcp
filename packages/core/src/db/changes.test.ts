@@ -2,7 +2,7 @@ import { schema } from '@seoagentmcp/db';
 import { localDb } from '@seoagentmcp/db/local';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { changeForPr, landChange, logChange } from './changes.ts';
+import { changesForPr, landChange, logChange } from './changes.ts';
 import { listChanges } from './entities.ts';
 import { tenant } from './tenant.ts';
 
@@ -44,7 +44,7 @@ describe.skipIf(!up)('a change that waits for its pull request', () => {
 
     const landed = await landChange(t, domain, 11, { merged: true, date: '2026-12-05' });
     expect(landed).toMatchObject({
-      change: { id: opened.id, date: '2026-12-05', started: true, pending: false },
+      changes: [{ id: opened.id, date: '2026-12-05', started: true, pending: false }],
     });
     expect(await landChange(t, domain, 11, { merged: true, date: '2026-12-06' })).toBeNull();
     expect((await listChanges(t, domain)).find((c) => c.id === opened.id)).toMatchObject({
@@ -68,8 +68,28 @@ describe.skipIf(!up)('a change that waits for its pull request', () => {
 
   it('a pull request closed without merging drops the change', async () => {
     const opened = await open(13);
-    expect(await landChange(t, domain, 13, { merged: false })).toEqual({ dropped: opened.id });
-    expect(await changeForPr(t, domain, 13)).toBeNull();
+    expect(await landChange(t, domain, 13, { merged: false })).toEqual({ dropped: [opened.id] });
+    expect(await changesForPr(t, domain, 13)).toEqual([]);
+  });
+
+  it('a daily pull request keeps one change per page and lands them together', async () => {
+    const first = await open(15);
+    const second = await logChange(t, {
+      domain,
+      path: '/other',
+      kind: 'description',
+      summary: 'New description',
+      actor: 'agent',
+      date: '2026-12-01',
+      pr: 15,
+      pending: true,
+    });
+    expect(second).toMatchObject({ created: true, pending: true });
+    const landed = await landChange(t, domain, 15, { merged: true, date: '2026-12-06' });
+    expect(landed && 'changes' in landed && landed.changes.map((c) => c.id)).toEqual([
+      first.id,
+      second.id,
+    ]);
   });
 
   it('an earlier pending change does not take over the verdict of a live edit', async () => {

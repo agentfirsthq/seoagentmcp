@@ -144,6 +144,21 @@ describe('comparePages', () => {
     expect(diffs.find((d) => d.field === 'internal_links')?.before).toMatch(/^2 removed/);
   });
 
+  it('flags JSON-LD types the preview lost or broke', () => {
+    const ld = (body: string) => `<script type="application/ld+json">${body}</script>`;
+    const withLd = (head: string) => view('site.example', `<title>Mileage log</title>${head}`, '');
+    const was = withLd(ld('{"@graph":[{"@type":"Organization"},{"@type":["FAQPage"]}]}'));
+    expect(comparePages(was, withLd(ld('[{"@type":"Organization"}]')), HOSTS)).toContainEqual({
+      field: 'schema',
+      before: 'FAQPage, Organization',
+      after: 'Organization',
+      risk: true,
+    });
+    expect(comparePages(was, withLd(ld('{"@type": "FAQPage",}')), HOSTS)).toContainEqual(
+      expect.objectContaining({ field: 'schema', after: 'invalid', risk: true }),
+    );
+  });
+
   it('reports a preview that does not answer', () => {
     const down = viewOf(null, 401, 'https://pr-7.site.example/p');
     expect(comparePages(prod, down, HOSTS)[0]).toEqual({

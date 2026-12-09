@@ -105,7 +105,7 @@
   {
     "name": "get_summary",
     "group": "Read",
-    "description": "Clicks, impressions, CTR and average position for the last 28 days against the previous 28; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.",
+    "description": "Clicks, impressions, CTR and average position for the last 28 days against the previous 28; brand_split: query clicks that name the site (brand_names, display name, domain) against the rest; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.",
     "write": false,
     "price": null,
     "input": {
@@ -398,7 +398,10 @@
             "languages",
             "rules_alone",
             "rules_ask",
-            "rules_never"
+            "rules_never",
+            "indexnow_key",
+            "page_groups",
+            "tracked_links"
           ]
         },
         "value": {
@@ -1240,6 +1243,68 @@
           "type": "string"
         }
       }
+    }
+  },
+  {
+    "name": "update_backlink",
+    "group": "Grow",
+    "description": "Add or update a backlink ledger host (read: seo.backlinks). link_url is re-checked weekly.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "submitted",
+            "live",
+            "skipped",
+            "rejected"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "link_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "site": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "host"
+      ]
+    }
+  },
+  {
+    "name": "audit_url",
+    "group": "Grow",
+    "description": "Audit any public page, no site needed: indexability, crawler blocks, tags, JSON-LD, llms.txt. Top 3 fixes first.",
+    "write": false,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "url"
+      ]
     }
   },
   {

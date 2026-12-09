@@ -95,4 +95,63 @@ interface Seo {
     date: string;
     states: { verdict: string | null; coverage_state: string | null; pages: number }[];
   } | null>;
+
+  /**
+   * Clicks, impressions and striking-distance queries (positions 4–15) per page group, last 7 days
+   * against the 7 before. Groups come from the page_groups context key.
+   */
+  scoreboard(a?: { site?: string }): Promise<{
+    period: { from: string; to: string };
+    compare: { from: string; to: string };
+    groups: {
+      group: string;
+      pages: number;
+      clicks: number;
+      previous_clicks: number;
+      impressions: number;
+      position: number | null;
+      striking_queries: number;
+      striking_impressions: number;
+    }[];
+  } | null>;
+
+  /** IndexNow submissions after sitemap changes; urls and held are JSON arrays as text. */
+  indexNowPushes(a?: {
+    site?: string;
+  }): Promise<
+    {
+      date: string;
+      urls: string;
+      held: string | null;
+      status: number | null;
+      error: string | null;
+    }[]
+  >;
+
+  /** Competitor launches and press (last 30 days) for the domains in the competitors context key. */
+  launchSignals(a?: { site?: string }): Promise<
+    {
+      rival: string;
+      source: 'product_hunt' | 'hacker_news' | 'news';
+      title: string;
+      url: string;
+      date: string;
+      score: number | null;
+    }[]
+  >;
+
+  /** The backlink ledger; live is false when a re-check no longer found the link on linkUrl. */
+  backlinks(a?: { site?: string }): Promise<
+    | {
+        host: string;
+        url: string | null;
+        rivals: string[];
+        status: 'proposed' | 'submitted' | 'live' | 'skipped' | 'rejected';
+        note: string | null;
+        linkUrl: string | null;
+        live: boolean | null;
+        checkedAt: string | null;
+      }[]
+    | null
+  >;
 }

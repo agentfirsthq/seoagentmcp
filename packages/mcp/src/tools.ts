@@ -1,6 +1,7 @@
 import * as q from '@seoagentmcp/core/queries';
 import { z } from 'zod';
 import { aiTools } from './ai-tools.ts';
+import { growthTools } from './growth-tools.ts';
 import { GUIDE } from './guide.ts';
 import { marketTools } from './market-tools.ts';
 import { readTools } from './read-tools.ts';
@@ -78,5 +79,6 @@ export const tools: Tool[] = [
   ...workTools,
   ...marketTools,
   ...aiTools,
+  ...growthTools,
   ...productTools,
 ];
