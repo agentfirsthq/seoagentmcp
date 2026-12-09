@@ -487,6 +487,8 @@ table.grid { display: table; }
 .qrow.open:hover { background: var(--subtle); }
 .run { border-top: 1px solid var(--border); padding: 6px 0; }
 .run > summary { list-style: none; cursor: pointer; }
+.run > summary::before { content: '▸'; color: var(--muted); font-size: var(--text-xs); }
+.run[open] > summary::before { content: '▾'; }
 .run > summary::-webkit-details-marker { display: none; }
 .run > .small { margin-top: 4px; }
 .run-text { margin: 8px 0 0; white-space: pre-wrap; font-size: var(--text-sm); line-height: 1.5; }

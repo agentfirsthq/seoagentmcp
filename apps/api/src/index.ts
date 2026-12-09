@@ -29,6 +29,7 @@ import {
   connectCloudflare,
   connectCrux,
   connectGsc,
+  connectGa4,
   connectUmami,
   gscProperties,
 } from './sources.ts';
@@ -205,6 +206,7 @@ app.post('/umami/connect', async (c) => c.json(await read(c, (t) => connectUmami
 app.post('/cloudflare/connect', async (c) =>
   c.json(await read(c, (t) => connectCloudflare(c.env, t)), 201),
 );
+app.post('/ga4/connect', async (c) => c.json(await read(c, (t) => connectGa4(c.env, t)), 201));
 app.post('/bing/connect', async (c) => c.json(await read(c, (t) => connectBing(c.env, t)), 201));
 app.post('/crux/connect', async (c) => c.json(await read(c, (t) => connectCrux(c.env, t)), 201));
 app.post('/github/connect', async (c) => {

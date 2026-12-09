@@ -596,12 +596,16 @@ function Runs({
           <div className="muted">Loading…</div>
         ) : runs?.runs.length ? (
           <div className="runs">
-            {runs.runs.map((r) => (
-              <details key={`${r.engine}${r.at}`} className="run">
+            {runs.runs.map((r, i) => (
+              <details key={`${r.engine}${r.at}`} className="run" open={i === 0}>
                 <summary className="mini">
                   <span className="muted num">{day(r.at.slice(0, 10))}</span>
                   <b className="grow">{ENGINE_NAMES[r.engine] ?? r.engine}</b>
-                  <Outcome value={r.outcome} />
+                  {r.outcome === 'absent' ? (
+                    <span className="muted small">Site not named</span>
+                  ) : (
+                    <Outcome value={r.outcome} />
+                  )}
                 </summary>
                 {r.competitors.length > 0 && (
                   <div className="muted small">Also named: {r.competitors.join(', ')}</div>
