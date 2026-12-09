@@ -125,6 +125,27 @@ describe.skipIf(!up)('AI answers against the local D1', () => {
     });
   });
 
+  it('splits a rival brand site from a third-party source that names rivals but not you', async () => {
+    const id = await prompt('zz test: mileage tracker for couriers');
+    await recordAiAnswers(
+      t,
+      DOMAIN,
+      [
+        answer(id, '2026-12-08T09:10:00.000Z', {
+          text: 'Try Rivalo Mileage.',
+          brands: [{ name: 'Rivalo Mileage', position: 1, recommended: true }],
+          citations: [{ url: 'https://rivalo.example/pricing' }, { url: 'https://milesreview.example/x' }],
+        }),
+      ],
+      agent,
+      NOW,
+    );
+    const v = await getAiVisibility(t, DOMAIN, '2026-12-08');
+    const by = new Map(v?.sources.map((s) => [s.domain, s]));
+    expect(by.get('rivalo.example')?.type).toBe('competitor');
+    expect(by.get('milesreview.example')).toMatchObject({ type: 'other', competitors: 1, site: 0 });
+  });
+
   it('owes a repeat two days after the last run, and a provider one day later than the agent', async () => {
     const id = await prompt('zz test: how often is a run due');
     await recordAiAnswers(t, DOMAIN, [answer(id, '2026-12-01T10:00:00.000Z')], agent, NOW);

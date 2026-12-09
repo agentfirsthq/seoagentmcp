@@ -31,7 +31,7 @@ const ENGINE_NAMES: Record<string, string> = {
 const OUTCOMES: Record<string, string> = {
   recommended: 'Recommended',
   cited: 'Cited',
-  mentioned: 'Mentioned',
+  mentioned: 'Named, no link',
   absent: 'Absent',
   failed: 'Failed',
   timeout: 'Timed out',
@@ -125,8 +125,9 @@ function Loaded({ data }: { data: AiAnswers }) {
   const seen = asked.filter(isVisible);
   const missing = asked.filter((p) => !isVisible(p));
   const unasked = data.prompts.length - asked.length;
-  const rivals = topCompetitors(data);
-  const [rival, rivalAnswers] = rivals[0] ?? [];
+  const unlinked = seen.filter(
+    (p) => !Object.values(p.result).some((r) => r !== 'mentioned' && VISIBLE.has(r)),
+  ).length;
   const [open, setOpen] = useState<string | null>(null);
   return (
     <>
@@ -148,10 +149,15 @@ function Loaded({ data }: { data: AiAnswers }) {
           delta="name you when asked by name"
         />
         <Kpi
-          label="Linked most instead"
-          value={rivalAnswers ? num(rivalAnswers) : '—'}
-          delta={rival}
-          className="kpi-host"
+          label="Visits from AI"
+          value={data.ai_visits ? num(data.ai_visits.sessions) : '—'}
+          delta={
+            data.ai_visits
+              ? data.ai_visits.sessions_delta == null
+                ? 'last 28 days'
+                : `${data.ai_visits.sessions_delta >= 0 ? '+' : ''}${percent(data.ai_visits.sessions_delta)} vs previous 28 days`
+              : 'connect analytics to count'
+          }
         />
       </div>
       {data.stale ? (
@@ -189,27 +195,16 @@ function Loaded({ data }: { data: AiAnswers }) {
             rows={seen}
             engines={engines}
             onOpen={setOpen}
+            more={unlinked > 0 && <span>{unlinked} named without a link</span>}
             empty="No assistant has shown your site yet."
           />
         </div>
 
         <div className="stack">
+          <AiVisits data={data} />
           <SinceLastRun data={data} />
-          <Block title="Linked instead of you">
-            {rivals.length ? (
-              rivals.map(([host, n]) => (
-                <div key={host} className="mini">
-                  <span className="mono grow ellipsis">{host}</span>
-                  <span className="share">
-                    <span style={{ width: `${(n / (rivalAnswers ?? n)) * 100}%` }} />
-                  </span>
-                  <span className="num">{n}</span>
-                </div>
-              ))
-            ) : (
-              <div className="muted">No other site shows up in the answers.</div>
-            )}
-          </Block>
+          <Brands data={data} />
+          <GapSources data={data} />
 
           <Block title="Your pages they link to" count={data.cited_pages.length || undefined}>
             {data.cited_pages.length ? (
@@ -342,6 +337,129 @@ function Outcome({
       <Badge tone={TONES[value]}>{OUTCOMES[value] ?? value}</Badge>
       {times}
     </>
+  );
+}
+
+function AiVisits({ data }: { data: AiAnswers }) {
+  const v = data.ai_visits;
+  if (!v)
+    return (
+      <Block title="Visits from AI">
+        <div className="muted">
+          Answers only matter when people click through. Connect Umami or GA4 under{' '}
+          <Link to="/settings/connections" className="underline">
+            Settings → Connections
+          </Link>{' '}
+          to see which pages ChatGPT, Perplexity and Gemini send visitors to.
+        </div>
+      </Block>
+    );
+  const top = v.pages[0]?.sessions ?? 1;
+  return (
+    <Block title="Visits from AI" count={v.sessions}>
+      {v.pages.length ? (
+        v.pages.slice(0, LIST_CAP).map((p) => (
+          <Link
+            key={p.path}
+            to="/page"
+            search={{ site: data.site, path: p.path }}
+            className="mini link"
+          >
+            <span className="mono grow ellipsis">{p.path}</span>
+            <Bar value={p.sessions} max={top} />
+            <span className="num">{num(p.sessions)}</span>
+          </Link>
+        ))
+      ) : (
+        <div className="muted">No visits from an AI assistant in the last 28 days.</div>
+      )}
+      {v.by_assistant.length > 0 && (
+        <div className="muted small">
+          {v.by_assistant
+            .map((a) => `${ENGINE_NAMES[a.assistant] ?? a.assistant} ${num(a.sessions)}`)
+            .join(' · ')}
+        </div>
+      )}
+    </Block>
+  );
+}
+
+function Brands({ data }: { data: AiAnswers }) {
+  const fresh = new Set(data.new_competitors.map((c) => c.name.toLowerCase()));
+  if (!data.share_of_voice.length) {
+    const hosts = topCompetitors(data);
+    return (
+      <Block title="Linked instead of you">
+        {hosts.length ? (
+          hosts.map(([host, n]) => (
+            <div key={host} className="mini">
+              <span className="mono grow ellipsis">{host}</span>
+              <Bar value={n} max={hosts[0]?.[1] ?? n} />
+              <span className="num">{n}</span>
+            </div>
+          ))
+        ) : (
+          <div className="muted">No other site shows up in the answers.</div>
+        )}
+      </Block>
+    );
+  }
+  return (
+    <Block title="You vs rivals" more={<span>share of answers</span>}>
+      {data.share_of_voice.map((b) => (
+        <div key={b.name} className="mini" title={plural(b.answers, 'answer')}>
+          <span className="grow ellipsis">
+            {b.own ? <b>{b.name}</b> : b.name}
+            {fresh.has(b.name.toLowerCase()) && (
+              <>
+                {' '}
+                <Badge tone="warn">new</Badge>
+              </>
+            )}
+          </span>
+          <Bar value={b.share} max={1} />
+          <span className="num">{percent(b.share)}</span>
+        </div>
+      ))}
+    </Block>
+  );
+}
+
+function GapSources({ data }: { data: AiAnswers }) {
+  const gaps = data.sources.filter(
+    (s) => s.competitors > 0 && s.site === 0 && s.type !== 'competitor',
+  );
+  if (!data.sources.length) return null;
+  return (
+    <Block title="Where rivals get named, not you" count={gaps.length || undefined}>
+      {gaps.length ? (
+        gaps.slice(0, LIST_CAP).map((s) => (
+          <a
+            key={s.domain}
+            href={`https://${s.domain}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mini link"
+          >
+            <span className="mono grow ellipsis">{s.domain}</span>
+            <span className="muted">{s.type === 'other' ? '' : s.type}</span>
+            <span className="num" title="Questions where this source is cited next to rivals">
+              {s.competitors}
+            </span>
+          </a>
+        ))
+      ) : (
+        <div className="muted">Every source cited next to rivals also cites you.</div>
+      )}
+    </Block>
+  );
+}
+
+function Bar({ value, max }: { value: number; max: number }) {
+  return (
+    <span className="share">
+      <span style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
+    </span>
   );
 }
 

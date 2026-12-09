@@ -72,7 +72,7 @@ const visibilityReport = async (ctx: ToolCtx, domain: string) => {
     summary: r.answers
       ? `Latest answer per prompt and engine, last checked ${r.checked_at}${r.stale ? ' (stale, re-run due prompts)' : ''}; non-brand: shown in ${share(h.visible_share)} of ${h.ok} ok answer(s), collection coverage ${share(h.coverage)}.`
       : 'No AI answers yet; call get_ai_prompts_due.',
-    data: { ...r, prompts: r.prompts.slice(0, 30) },
+    data: { ...r, sources: undefined, prompts: r.prompts.slice(0, 30) },
     data_status: r.answers ? 'ok' : 'no_data',
     next_actions: r.stale
       ? [{ tool: 'get_ai_prompts_due', args: { site: domain }, why: 'Answers are stale' }]

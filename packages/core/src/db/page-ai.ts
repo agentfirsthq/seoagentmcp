@@ -71,3 +71,40 @@ export async function getPageAi(t: Tenant, domain: string, path: string) {
       : null,
   };
 }
+
+/** AI referral sessions for the whole site by landing page and assistant; null while no analytics rows. */
+export async function getAiVisits(t: Tenant, domain: string) {
+  const w = await dataWindow(t);
+  const list = await rows<{ path: string; assistant: string; cur: number; prev: number }>(
+    t,
+    sql`select g.path path, g.ai_assistant assistant,
+        sum(case when g.date >= ${w.cur.from} then g.sessions else 0 end) cur,
+        sum(case when g.date < ${w.cur.from} then g.sessions else 0 end) prev
+      from referrer_daily g join sites on sites.id = g.site_id
+      where ${owned(t, domain)} and g.date between ${w.prev.from} and ${w.cur.to}
+        and g.ai_assistant is not null and ${analyticsSource(w.cur.from)}
+      group by 1, 2`,
+  );
+  const [has] = await rows<{ n: number }>(
+    t,
+    sql`select count(*) n from referrer_daily g join sites on sites.id = g.site_id
+      where ${owned(t, domain)} and g.date between ${w.cur.from} and ${w.cur.to}`,
+  );
+  if (!has?.n) return null;
+  const total = (k: 'cur' | 'prev', key: 'path' | 'assistant') => {
+    const m = new Map<string, number>();
+    for (const r of list) m.set(r[key], (m.get(r[key]) ?? 0) + r[k]);
+    return [...m].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  };
+  const sessions = list.reduce((n, r) => n + r.cur, 0);
+  const before = list.reduce((n, r) => n + r.prev, 0);
+  return {
+    period: w.cur,
+    sessions,
+    sessions_delta: before > 0 ? Math.round((sessions / before - 1) * 1e4) / 1e4 : null,
+    by_assistant: total('cur', 'assistant').map(([assistant, n]) => ({ assistant, sessions: n })),
+    pages: total('cur', 'path')
+      .slice(0, 10)
+      .map(([path, n]) => ({ path, sessions: n })),
+  };
+}

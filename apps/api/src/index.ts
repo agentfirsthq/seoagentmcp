@@ -270,11 +270,14 @@ app.get('/sites/:domain/ai-answers', (c) =>
     c,
     read(c, async (t) => {
       const domain = c.req.param('domain');
-      const [visibility, cited_pages] = await Promise.all([
+      const [visibility, cited_pages, ai_visits] = await Promise.all([
         q.getAiVisibility(t, domain, new Date().toISOString().slice(0, 10)),
         q.getAiCitedPages(t, domain),
+        q.getAiVisits(t, domain),
       ]);
-      return visibility && { site: domain, ...visibility, cited_pages: cited_pages ?? [] };
+      return (
+        visibility && { site: domain, ...visibility, cited_pages: cited_pages ?? [], ai_visits }
+      );
     }),
   ),
 );

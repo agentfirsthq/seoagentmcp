@@ -13,13 +13,20 @@ import {
   type Intent,
   isBrandPrompt,
   isOwnHost,
+  namesBrand,
   nearestQuery,
   promptKey,
   runDue,
   STALE_DAYS,
   splitByBrand,
 } from '../ai-answers.ts';
-import { claimCounts, newCompetitors, openPromptIds, shareOfVoice } from '../ai-insights.ts';
+import {
+  citedSources,
+  claimCounts,
+  newCompetitors,
+  openPromptIds,
+  shareOfVoice,
+} from '../ai-insights.ts';
 import { addDays } from '../dates.ts';
 import { normalizePath } from '../normalize-path.ts';
 import { hostOf } from '../referrer.ts';
@@ -428,13 +435,42 @@ const siteChanges = (t: Tenant, siteId: string, from: string) =>
 
 // Per engine the latest run day is compared with the one before; `headline.non_brand` is the figure to watch.
 // note: reads the site's whole answer history, fine to ~20k rows; aggregate per day in SQL past that.
+const squash = (s: string) =>
+  s
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+// note: a rival's own site is found by its host label matching a brand name, so a brand on an unrelated domain reads as a source.
+function gapSources(runs: AnswerRow[], domain: string, profile: BrandProfile) {
+  const rivals = (r: AnswerRow) =>
+    r.brands.filter((b) => !namesBrand(profile, b.name)).map((b) => b.name);
+  const names = [...new Set(runs.flatMap(rivals).map(squash))].filter((n) => n.length >= 4);
+  const hosts = [...new Set(runs.flatMap((r) => r.citations.map((c) => hostOf(c.url))))];
+  const own = hosts.filter((h) => {
+    const label = squash(h.replace(/^www\./, '').split('.')[0] ?? '');
+    return label.length >= 4 && names.some((n) => n.includes(label) || label.includes(n));
+  });
+  return citedSources(
+    runs.map((r) => ({ ...r, competitors: [...r.competitors, ...rivals(r)] })),
+    domain,
+    [...profile.competitors.map((c) => c.domain), ...own],
+  ).slice(0, 25);
+}
+
 export async function getAiVisibility(t: Tenant, domain: string, today: string) {
   const site = await siteRef(t, domain);
   if (!site) return null;
-  const [all, prompts] = await Promise.all([loadAnswers(t, site.id, '0'), promptRows(t, site.id)]);
+  const [history, prompts] = await Promise.all([
+    loadAnswers(t, site.id, '0'),
+    promptRows(t, site.id),
+  ]);
+  const live = new Set(prompts.filter((p) => p.active).map((p) => p.id));
+  const all = history.filter((r) => live.has(r.promptId));
   const daily = lastPerDay(all);
   const current = currentState(daily);
   const passes = latestPasses(all);
+  const nonBrand = passes.filter((r) => !r.brand);
   const text = new Map(prompts.map((r) => [r.id, r.text]));
   const key = (r: AnswerRow) => `${r.promptId}|${r.locale}`;
   const engines = [...new Set(all.map((r) => r.engine))].sort().map((engine) => {
@@ -497,12 +533,10 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
     checked_at: checkedAt,
     stale: checkedAt !== null && checkedAt < addDays(today, -STALE_DAYS),
     headline: splitByBrand(passes),
-    trend: visibilityTrend(all),
+    trend: visibilityTrend(history),
     changes: firstDay ? await siteChanges(t, site.id, addDays(firstDay, -7)) : [],
-    share_of_voice: shareOfVoice(
-      current.filter((r) => !r.brand),
-      site.profile,
-    ),
+    share_of_voice: shareOfVoice(nonBrand, site.profile),
+    sources: gapSources(nonBrand, site.domain, site.profile),
     open_prompts: openPromptIds(current, brandPrompts)
       .map((id) => ({
         prompt_id: id,

@@ -410,6 +410,112 @@
         "chatgpt_user": null,
         "bing": "2026-10-12"
       }
-    ]
+    ],
+    "share_of_voice": [
+      {
+        "name": "Rival One",
+        "own": false,
+        "answers": 9,
+        "share": 0.6
+      },
+      {
+        "name": "fleetbook.example",
+        "own": true,
+        "answers": 5,
+        "share": 0.333
+      },
+      {
+        "name": "TripLog Pro",
+        "own": false,
+        "answers": 4,
+        "share": 0.267
+      },
+      {
+        "name": "Drivewise",
+        "own": false,
+        "answers": 2,
+        "share": 0.133
+      }
+    ],
+    "new_competitors": [
+      {
+        "name": "Drivewise",
+        "prompts": 2,
+        "answers": 2
+      }
+    ],
+    "sources": [
+      {
+        "domain": "rival-one.example",
+        "type": "competitor",
+        "prompts": 6,
+        "competitors": 6,
+        "site": 2
+      },
+      {
+        "domain": "review-site.example",
+        "type": "listing",
+        "prompts": 4,
+        "competitors": 4,
+        "site": 0
+      },
+      {
+        "domain": "reddit.com",
+        "type": "forum",
+        "prompts": 3,
+        "competitors": 3,
+        "site": 0
+      },
+      {
+        "domain": "apps.apple.com",
+        "type": "listing",
+        "prompts": 5,
+        "competitors": 4,
+        "site": 3
+      },
+      {
+        "domain": "taxblog.example",
+        "type": "media",
+        "prompts": 2,
+        "competitors": 2,
+        "site": 0
+      }
+    ],
+    "ai_visits": {
+      "sessions": 312,
+      "sessions_delta": 0.24,
+      "by_assistant": [
+        {
+          "assistant": "chatgpt",
+          "sessions": 201
+        },
+        {
+          "assistant": "perplexity",
+          "sessions": 74
+        },
+        {
+          "assistant": "gemini",
+          "sessions": 37
+        }
+      ],
+      "pages": [
+        {
+          "path": "/guides/business-mileage-log",
+          "sessions": 128
+        },
+        {
+          "path": "/",
+          "sessions": 96
+        },
+        {
+          "path": "/pricing",
+          "sessions": 51
+        },
+        {
+          "path": "/guides/irs-mileage-rate",
+          "sessions": 37
+        }
+      ]
+    }
   }
 ]

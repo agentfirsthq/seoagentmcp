@@ -269,6 +269,26 @@ export const AiAnswers = z.object({
   share_of_voice: z
     .array(z.object({ name: z.string(), own: z.boolean(), answers: count, share: z.number() }))
     .default([]),
+  sources: z
+    .array(
+      z.object({
+        domain: z.string(),
+        type: z.enum(['listing', 'forum', 'media', 'competitor', 'other']),
+        prompts: count,
+        competitors: count,
+        site: count,
+      }),
+    )
+    .default([]),
+  ai_visits: z
+    .object({
+      sessions: count,
+      sessions_delta: z.number().nullable(),
+      by_assistant: z.array(z.object({ assistant: z.string(), sessions: count })),
+      pages: z.array(z.object({ path: z.string(), sessions: count })),
+    })
+    .nullable()
+    .default(null),
   open_prompts: z
     .array(z.object({ prompt_id: z.string(), text: z.string(), demand: count.nullable() }))
     .default([]),
