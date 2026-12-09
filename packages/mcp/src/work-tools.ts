@@ -35,14 +35,14 @@ const scheduleVerdict = async (ctx: ToolCtx, c: q.LoggedChange) => {
 const verdictLine = (c: q.LoggedChange) =>
   c.pending
     ? 'the clock starts when the pull request is merged.'
-    : `first verdict on ${q.verdictDue(c.date, 14)}.`;
+    : `first verdict on ${q.verdictDue(c.date, q.VERDICT_WINDOWS[0])}.`;
 const changeData = (c: q.LoggedChange) => ({
   change_id: c.id,
   group_id: c.rep,
   created: c.created,
   pending: c.pending,
-  verdict_at: c.pending ? null : q.verdictDue(c.date, 14),
-  final_verdict_at: c.pending ? null : q.verdictDue(c.date, 28),
+  verdict_at: c.pending ? null : q.verdictDue(c.date, q.VERDICT_WINDOWS[0]),
+  final_verdict_at: c.pending ? null : q.verdictDue(c.date, q.VERDICT_WINDOWS[1]),
 });
 
 const readableTask = async (ctx: ToolCtx, scope: Scope, id: string) => {

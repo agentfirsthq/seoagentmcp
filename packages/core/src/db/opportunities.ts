@@ -31,6 +31,7 @@ import {
   boardTasks,
   type Candidate,
   contentGain,
+  gainWeek,
   perWeek,
   revertGain,
   snippetGain,
@@ -739,6 +740,8 @@ async function querySnippetCtr(
 }
 
 /** Writes today's opportunities to the board; tasks an agent or the owner touched are kept. */
+const GONE = 'The site data no longer supports this task.';
+
 export async function refreshTasks(t: Tenant, domain?: string, now = new Date()) {
   const found = await findOpportunities(t, domain);
   const tk = schema.tasks;
@@ -749,9 +752,10 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
     until: string | null;
     lever: string | null;
     outcome: string | null;
+    reason: string | null;
   }>(
     t,
-    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome
+    sql`select t.id, t.key, t.status, t.until, t.lever, t.outcome, t.reason
       from tasks t join sites on sites.id = t.site_id
       where ${owned(t, domain)} and t.key is not null`,
   );
@@ -766,6 +770,8 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
   );
   const at = now.toISOString();
   const today = toIsoDate(now);
+  const note = (text: string) =>
+    sql`json_insert(${tk.timeline}, '$[#]', json(${JSON.stringify({ who: 'system', at, text })}))`;
   const batch: BatchItem<'sqlite'>[] = [];
   let created = 0;
   let woken = 0;
@@ -781,7 +787,7 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
             until: null,
             reason: null,
             updatedAt: at,
-            timeline: sql`json_insert(${tk.timeline}, '$[#]', json(${JSON.stringify({ who: 'system', at, text: 'Snooze ended.' })}))`,
+            timeline: note('Snooze ended.'),
           })
           .where(eq(tk.id, e.id)),
       );
@@ -801,6 +807,18 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
       updatedAt: at,
     };
     if (old?.status === 'new') batch.push(t.db.update(tk).set(fields).where(eq(tk.id, old.id)));
+    else if (old?.status === 'dismissed' && old.reason === GONE)
+      batch.push(
+        t.db
+          .update(tk)
+          .set({
+            ...fields,
+            status: 'new',
+            reason: null,
+            timeline: note('Found in the site data again.'),
+          })
+          .where(eq(tk.id, old.id)),
+      );
     else if (siteId && (!old || old.status === 'done')) {
       if (old) batch.push(t.db.update(tk).set({ key: null }).where(eq(tk.id, old.id)));
       const tried = old?.outcome && old.outcome !== 'helped' ? old : null;
@@ -837,7 +855,13 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
   const stale = existing
     .filter((e) => e.status === 'new' && !fresh.has(e.key) && !e.key.startsWith('link_new_page:'))
     .map((e) => e.id);
-  if (stale.length) batch.push(t.db.delete(tk).where(inArray(tk.id, stale)));
+  if (stale.length)
+    batch.push(
+      t.db
+        .update(tk)
+        .set({ status: 'dismissed', reason: GONE, updatedAt: at, timeline: note(GONE) })
+        .where(inArray(tk.id, stale)),
+    );
   await saveEvidence(
     t,
     found.flatMap((f) => {
@@ -850,7 +874,7 @@ export async function refreshTasks(t: Tenant, domain?: string, now = new Date())
   );
   const [first, ...rest] = batch;
   if (first) await t.db.batch([first, ...rest]);
-  return { found: found.length, created, removed: stale.length, woken };
+  return { found: found.length, created, dismissed: stale.length, woken };
 }
 
 /** Open opportunity tasks for agents, by expected clicks a week. */
@@ -899,6 +923,6 @@ export async function listOpportunityTasks(t: Tenant, domain?: string, kind?: Op
       ? { donors: JSON.parse(r.pages) as (typeof schema.tasks.$inferSelect)['pages'] }
       : {}),
     status: r.status,
-    gain_week: r.gain !== null && r.gain < Number.MAX_SAFE_INTEGER ? Math.round(r.gain) : null,
+    gain_week: gainWeek(r.gain),
   }));
 }

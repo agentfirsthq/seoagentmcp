@@ -33,6 +33,9 @@ export const revertGain = (
 ) =>
   metric === 'clicks' ? Math.max(0, (beforePerDay - afterPerDay) * 7) : Number.MAX_SAFE_INTEGER;
 
+export const gainWeek = (gain: number | null) =>
+  gain !== null && gain < Number.MAX_SAFE_INTEGER ? Math.round(gain) : null;
+
 export type PastChange = {
   site: string;
   path: string | null;

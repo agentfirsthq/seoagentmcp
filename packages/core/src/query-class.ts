@@ -7,9 +7,9 @@ export type QueryRow = { query: string; clicks: number; impressions: number; pos
 const DEFINITION =
   /^(what|who|define)\b|\b(meaning|definition|what is|what are|что такое|что значит|значение)\b/i;
 
-// A brand-named query the site ranks for on top yet almost nobody clicks is a common word that
+// A brand-named query the site ranks for on page one yet almost nobody clicks is a common word that
 // shares the brand name (a homonym): those searchers want something else.
-const HOMONYM = { maxPosition: 3, minImpressions: 50, ctrShare: 0.25 };
+const HOMONYM = { maxPosition: 10, minImpressions: 50, ctrShare: 0.25 };
 
 // Share of the position curve each class earns: definitions are answered on the results page,
 // homonym searchers are not looking for the site at all, brand searchers click it first.

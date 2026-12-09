@@ -244,7 +244,7 @@ describe.skipIf(!up)('task board refresh', () => {
       sql`update tasks set status = 'agent' where id = ${Number(taken.task_id.slice(2))}`,
     );
 
-    expect(await q.refreshTasks(demo)).toMatchObject({ created: 0, removed: 0 });
+    expect(await q.refreshTasks(demo)).toMatchObject({ created: 0, dismissed: 0 });
     const again = await q.listOpportunityTasks(demo);
     expect(again.map((o) => o.task_id).sort()).toEqual(open.map((o) => o.task_id).sort());
     expect(again.find((o) => o.task_id === taken.task_id)?.status).toBe('agent');
@@ -291,6 +291,20 @@ describe.skipIf(!up)('task board refresh', () => {
     expect(await q.updateTask(demo, a.task_id, { to: 'agent' }, 'claude', now)).toHaveProperty(
       'error',
     );
+
+    const id = Number(b.task_id.slice(2));
+    const key = (await db.get<{ key: string }>(sql`select key from tasks where id = ${id}`))?.key;
+    await db.run(sql`update tasks set key = 'snippet:gone.example/' where id = ${id}`);
+    const gone = await q.refreshTasks(demo);
+    expect(gone).toMatchObject({ created: 1, dismissed: 1 });
+    expect((await q.listTasks(demo)).find((x) => x.id === b.task_id)).toMatchObject({
+      status: 'dismissed',
+      reason: expect.stringContaining('no longer supports'),
+    });
+    await db.run(sql`delete from tasks where key = ${key}`);
+    await db.run(sql`update tasks set key = ${key} where id = ${id}`);
+    expect(await q.refreshTasks(demo)).toMatchObject({ created: 0, dismissed: 0 });
+    expect((await q.listTasks(demo)).find((x) => x.id === b.task_id)?.status).toBe('new');
   }, 20_000);
 
   it('turns only agent demand without impressions into missing_page tasks', async () => {

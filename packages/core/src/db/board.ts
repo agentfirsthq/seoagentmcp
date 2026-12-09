@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { toIsoDate } from '../dates.ts';
-import { verdictDue } from './changes.ts';
+import { gainWeek } from '../tasks.ts';
+import { VERDICT_WINDOWS, verdictDue } from './changes.ts';
 import { rows } from './report.ts';
 import { owned, type Tenant } from './tenant.ts';
 
@@ -51,7 +52,10 @@ export async function boardDue(
   return {
     verdicts_due: list
       .filter(
-        (r) => r.status === 'measuring' && r.change_date && verdictDue(r.change_date, 14) <= today,
+        (r) =>
+          r.status === 'measuring' &&
+          r.change_date &&
+          verdictDue(r.change_date, VERDICT_WINDOWS[0]) <= today,
       )
       .map((r) => ({ ...card(r), change_id: r.change_id })),
     closed: list
@@ -70,7 +74,7 @@ export async function boardDue(
       .map((r) => ({
         ...card(r),
         hypothesis: r.hypothesis,
-        gain_week: r.gain !== null && r.gain < Number.MAX_SAFE_INTEGER ? Math.round(r.gain) : null,
+        gain_week: gainWeek(r.gain),
       })),
   };
 }

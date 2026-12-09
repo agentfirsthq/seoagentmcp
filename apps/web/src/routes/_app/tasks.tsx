@@ -260,8 +260,8 @@ function TaskCard({ task: t, verdict }: { task: Task; verdict: Verdict | undefin
       <div className="why">{t.why}</div>
       {t.status === 'new' && (
         <div className="f">
-          <Av who={who} />
-          <span>by {actorName(who)}</span>
+          <Av who={t.created_by} />
+          <span>by {actorName(t.created_by)}</span>
           {t.action && <span className="btn sm">{t.action}</span>}
         </div>
       )}

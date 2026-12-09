@@ -28,3 +28,11 @@ it('lowers the expected CTR for homonym and definition queries, keeps the curve 
   const brand = expectedPageCtr(page, [row('miletrack', 500, 200)], ['miletrack']);
   expect(brand).toBeGreaterThan(generic);
 });
+
+it('treats a brand word ranking on page one with no clicks as a homonym, not as brand demand', () => {
+  const page = { impressions: 1200, position: 7 };
+  const frostline = [row('frostline', 1000, 0, 6.9), row('frost line', 200, 0, 9.1)];
+  expect(expectedPageCtr(page, frostline, ['frostline'])).toBeCloseTo(
+    (200 * expectedCtr(9.1)) / 1200,
+  );
+});
