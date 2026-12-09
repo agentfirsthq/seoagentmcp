@@ -27,7 +27,7 @@ The MCP endpoint is `https://<your-worker>/mcp`. Authentication is OAuth from th
 
 ## Responses
 
-Every response is an envelope: `{ site, summary, data, data_status, next_actions }`.
+Every response is an envelope: `{ site, summary, data, data_status, evidence, next_actions }`. A field at its default is left out: no `data_status` means `ok`, no `evidence` or `next_actions` means none.
 
 The fields, in the order to read them:
 
@@ -53,7 +53,7 @@ On a new install, call `setup_status` first. It tells you what is connected, the
 4. `connect_source` — connect a source. Without its key it returns a page where the owner enters the key; never ask for keys in chat. Once the key is saved, call it again to link Umami or Cloudflare to the sites. For search_console it returns gcloud commands to run on the owner's machine — show them only after the owner agrees to run them.
 5. `login_link` — only when the owner asks. The link signs the owner in on another browser, is valid 10 minutes, and is shown to nobody else.
 
-At any time, `whoami` shows what this key may do: its sites, and per site each source with status, data range and last error. Use it to check a scope or a source before blaming the data.
+At any time, `setup_status` shows what this key may do and spend: its sites, per site each source with status, data range and last error, and paid spend against the day limit. Use it to check a scope or a source before blaming the data.
 
 A source that returns its key-entry page is waiting for the owner, not for you. Say so, give the owner the page, and move on to work the connected sources already allow.
 
@@ -77,31 +77,28 @@ Two detours from that order:
 
 ### Setup
 
-- `setup_status` — what is connected on this install, the sites with their sources, and the next setup step. Start here on a new install.
+- `setup_status` — start here. What this key may do and spend: its sites with each source's status, data range, last error and history load; paid spend today against the day limit and for 30 days. For a key over all sites on a running install, also what is connected and the next setup step.
 - `list_properties` — Search Console properties the install can read, with 28-day clicks and whether each is added.
 - `add_site` (write) — add sites by their properties from `list_properties` and start loading 16 months of history. Add only the ones the owner chose.
 - `connect_source` (write) — connect a source. Without its key it returns a page where the owner enters it (never ask for keys in chat); once the key is saved, call again to link Umami or Cloudflare to the sites. For search_console it returns gcloud commands to run on the owner's machine after they agree.
 - `import_site_data` (write) — import what is already known about a site from one `seoagentmcp/site-import@1` bundle: context, past SEO changes, open tasks, target keywords. Call with `dry_run` first, show the plan to the owner, then again with `dry_run: false`. Changes older than 14 days get verdicts at once.
 - `login_link` (write) — a one-time link that signs the owner in on another browser, valid 10 minutes. Call it only when the owner asks, and show the link to nobody else.
-- `whoami` — what this key may do: its sites, and per site each data source with status, data range and last error.
 - `read_product_guide` — the product's own guide by topic: what it is, setup, call order, rules, what not to do. Without topic, the list of topics.
 
 ### Read
 
 - `list_sites` — sites this key reads, each with 28-day clicks and change vs the previous 28 days.
-- `get_summary` — clicks, impressions, CTR and average position for the last 28 days against the previous 28.
+- `get_summary` — clicks, impressions, CTR and average position for the last 28 days against the previous 28. With `current` (YYYY-MM-DD range): totals for that range against `previous`, by default the same number of days right before, e.g. before and after a release.
 - `get_pages` — top 40 pages by clicks over the last 28 days, with clicks change vs the previous 28; filter keeps rows matching a substring.
 - `get_queries` — top 40 search queries by clicks over the last 28 days, with clicks and position change; filter keeps rows matching a substring.
 - `get_page` — one page (path like /pricing) over the last 28 days: clicks, CTR, position, queries, visits from AI assistants (with analytics) and AI crawler fetches (with Cloudflare), AI Overview flags for its top queries (after `serp_snapshot` checks) and AI answers that link to it. A field is null while its source is not connected or nothing was collected.
 - `get_index_status` — Google index status from URL Inspection. Without url: pages per coverage state, important pages out of the index or canonicalized elsewhere, and sitemaps. With url: the full latest inspection of that page.
-- `compare_periods` — site totals for two date ranges (YYYY-MM-DD), e.g. before and after a release.
 - `list_alerts` — significant drops and spikes (z >= 2) and broken sources. Without site: all sites.
 - `get_evidence` — expand an evidence id (ev_...) from an earlier response into its daily points or rows.
 - `list_changes` — logged changes (deploys too), newest first, each with its verdict so far. Filter by site, url or since (YYYY-MM-DD). rivals=true lists competitor pages instead.
 - `get_site_context` — what the owner told about the site: every key's value (product, audience, money pages...), who set it and whether it is locked, plus the owner's rules: what you may do alone, ask first, never do.
 - `get_ai_prompts_due` — AI answer runs due by schedule: prompt × engine × locale to ask in your own browser, then send with `record_ai_answers`. See the AI answers topic.
 - `get_ai_visibility` — how AI assistants treat the site over 28 days: share of answers naming or citing it (non-brand first, with collection coverage), per-engine change since the previous run day, share of voice among all named brands, open prompts (no brand recommended), new competitors (named for 3+ prompts, not in the competitors context), wrong claims by `fact_key`. With `prompt_id`: why that prompt misses: rival brands in answer order, cited URLs by type, the closest own page (position, indexed, closed to AI crawlers, text only after JS) and one cause: no_page, weak_page, not_indexed, js_only, cited_not_recommended or third_party. With `sources` (all or one intent): the domains assistants cite, listings with rivals and no site first, forum threads inside. See the AI answers topic.
-- `get_usage` — paid spend so far today against the day limit, and by day for the last 30 days.
 - `run_query` — read-only JavaScript over the site data, run in a sandbox: for a cut the tools above lack or an answer that would take about ten calls. The body of an async function that uses `seo`; return a small JSON value. Types: `read_product_guide({ topic: 'run_query' })` or resource `seoagentmcp://run-query/api.d.ts`.
 
 ### Diagnose

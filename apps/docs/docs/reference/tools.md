@@ -8,7 +8,7 @@ sidebar_position: 1
 
 # MCP tools
 
-38 tools in five groups. Tools marked <span className="tag tag--write">write</span> need an API key or OAuth grant with the `write` scope; without it they answer `scope_missing`. Tools marked <span className="tag tag--paid">paid</span> return their price first and spend nothing until the call carries `max_cost`.
+35 tools in five groups. Tools marked <span className="tag tag--write">write</span> need an API key or OAuth grant with the `write` scope; without it they answer `scope_missing`. Tools marked <span className="tag tag--paid">paid</span> return their price first and spend nothing until the call carries `max_cost`.
 
 A `site` argument is a domain exactly as `list_sites` returns it; it can be left out when the key reads one site. Responses share one envelope, see [Responses and errors](./responses.mdx).
 
@@ -16,35 +16,9 @@ A `site` argument is a domain exactly as `list_sites` returns it; it can be left
 
 Connect the install, add sites and sources, check what a key may do.
 
-### `whoami`
-
-What this key may do: its sites, and per site each data source with status, data range and last error.
-
-_No arguments._
-
-### `read_product_guide`
-
-How this product works, from its own guide: what it is, setup, call order, rules, what not to do. Call without topic for the list.
-
-| Argument | Type | Notes |
-|---|---|---|
-| `topic` | `string` |  |
-
-### `import_site_data`
-
-<span className="tag tag--write">write</span>
-
-Imports a seoagentmcp/site-import@1 bundle (schema: /import/schema.json): site context, past SEO changes, open tasks, target keywords. dry_run (default) only plans; changes older than 14 days get verdicts at once.
-
-| Argument | Type | Notes |
-|---|---|---|
-| `bundle` **required** | `object` | A seoagentmcp/site-import@1 bundle for this site |
-| `dry_run` | `boolean` | Default `true`. |
-| `site` | `string` |  |
-
 ### `setup_status`
 
-What is connected on this install, the sites with their sources, and the next setup step. Start here on a new install.
+Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. For a key over all sites on a running install, also what is connected and the next setup step.
 
 _No arguments._
 
@@ -82,25 +56,29 @@ One-time link that signs the owner in on another browser, valid 10 minutes. Call
 
 _No arguments._
 
-## Read
+### `import_site_data`
 
-Numbers from Search Console and analytics, as the agent reads them.
+<span className="tag tag--write">write</span>
 
-### `get_usage`
-
-Paid spend so far today against the day limit, and by day for the last 30 days.
-
-_No arguments._
-
-### `run_query`
-
-Read-only JavaScript over the site data for a cut the ready tools lack or an answer that takes ten calls. Body of an async function using `seo`; return a small JSON value. Types: guide topic run_query.
+Imports a seoagentmcp/site-import@1 bundle (schema: /import/schema.json): site context, past SEO changes, open tasks, target keywords. dry_run (default) only plans; changes older than 14 days get verdicts at once.
 
 | Argument | Type | Notes |
 |---|---|---|
-| `code` **required** | `string` |  |
-| `max_tokens` | `integer` | Range 100–4000. |
-| `site` | `string` | Default site for seo calls. |
+| `bundle` **required** | `object` | A seoagentmcp/site-import@1 bundle for this site |
+| `dry_run` | `boolean` | Default `true`. |
+| `site` | `string` |  |
+
+### `read_product_guide`
+
+How this product works, from its own guide: what it is, setup, call order, rules, what not to do. Call without topic for the list.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `topic` | `string` |  |
+
+## Read
+
+Numbers from Search Console and analytics, as the agent reads them.
 
 ### `list_sites`
 
@@ -110,18 +88,12 @@ _No arguments._
 
 ### `get_summary`
 
-Clicks, impressions, CTR and average position for the last 28 days against the previous 28; new_pages: funnel of pages shipped from missing_page tasks and days to index, impressions, clicks; behavior: page views and conversions from GA4 or Umami, null without them; plus bing and core_web_vitals.
+Clicks, impressions, CTR and average position for the last 28 days against the previous 28; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.
 
 | Argument | Type | Notes |
 |---|---|---|
-| `site` | `string` |  |
-
-### `get_site_context`
-
-What the owner told about the site: product, audience, money pages, other keys (locked ones marked), and the owner's rules: what the agent does alone, asks first, never does.
-
-| Argument | Type | Notes |
-|---|---|---|
+| `current` | `object` |  |
+| `previous` | `object` |  |
 | `site` | `string` |  |
 
 ### `get_pages`
@@ -166,16 +138,6 @@ Google index status from URL Inspection. Without url: pages per coverage state, 
 | `url` | `string` | Page URL or path like /pricing |
 | `site` | `string` |  |
 
-### `compare_periods`
-
-Site totals for two date ranges (YYYY-MM-DD), e.g. before and after a release.
-
-| Argument | Type | Notes |
-|---|---|---|
-| `current` **required** | `object` |  |
-| `previous` **required** | `object` |  |
-| `site` | `string` |  |
-
 ### `list_alerts`
 
 Significant drops and spikes (z >= 2) and broken sources. Without site: all sites.
@@ -197,6 +159,24 @@ Expands an evidence id (ev_…) from an earlier response into its daily points o
 | `limit` | `integer` | Range 1–40. |
 | `cursor` | `string` |  |
 | `max_tokens` | `integer` | Range 500–20000. |
+
+### `get_site_context`
+
+What the owner told about the site: product, audience, money pages, other keys (locked ones marked), and the owner's rules: what the agent does alone, asks first, never does.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `site` | `string` |  |
+
+### `run_query`
+
+Read-only JavaScript over the site data for a cut the ready tools lack or an answer that takes ten calls. Body of an async function using `seo`; return a small JSON value. Types: guide topic run_query.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `code` **required** | `string` |  |
+| `max_tokens` | `integer` | Range 100–4000. |
+| `site` | `string` | Default site for seo calls. |
 
 ### `list_changes`
 
@@ -237,7 +217,7 @@ What to work on first and why traffic moved.
 
 ### `list_opportunities`
 
-What to do first: open tasks by expected clicks a week. Kinds: snippet (CTR below its position), content (position 10–30), decay (clicks down 30%+), revert (a change that hurt), not_indexed, missing_page (demand with no page: path, queries, demand source in facts; 3 a site at most), cannibal (2+ pages swap ranking for one query; merge or pick one), query_title_mismatch (a page's main query is missing from its title and H1), link_new_page (a new page nothing links to: up to 5 donors with anchor and paragraph; ship_task once linked, rechecked a day later), weak_new_page (shipped page, no impressions 28 days after indexing). AI answers: ai_own, ai_contest, ai_claim (new page), ai_tech, ai_fact (wrong claim), ai_earn (owner human: the owner does it, not you).
+What to do first: open tasks by expected clicks a week, filtered by kind. What each kind means and how to act on it: guide topic tools.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -261,27 +241,6 @@ Why clicks moved on a page or the whole site: ranks causes (own change, Google u
 
 Claim work, ship and log changes, record what the agent learned.
 
-### `send_feedback`
-
-Send a bug or a wish from your client; the owner reads it in the app.
-
-| Argument | Type | Notes |
-|---|---|---|
-| `message` **required** | `string` |  |
-| `tool` | `string` |  |
-| `call_id` | `string` |  |
-
-### `pause_site`
-
-<span className="tag tag--write">write</span>
-
-Pause collection for one site, or resume it; paused sites keep their data.
-
-| Argument | Type | Notes |
-|---|---|---|
-| `paused` **required** | `boolean` |  |
-| `site` | `string` |  |
-
 ### `set_site_context`
 
 <span className="tag tag--write">write</span>
@@ -290,7 +249,7 @@ Save one thing the agent learned about the site under a known key; a value a per
 
 | Argument | Type | Notes |
 |---|---|---|
-| `key` **required** | `product` · `audience` · `targets` · `money_pages` · `competitors` · `dont_touch` · `notes` · `conversion_event` · `facts` · `profiles` · `languages` · `rules_alone` · `rules_ask` · `rules_never` |  |
+| `key` **required** | `product` · `audience` · `targets` · `money_pages` · `competitors` · `brand_names` · `dont_touch` · `notes` · `conversion_event` · `facts` · `profiles` · `languages` · `rules_alone` · `rules_ask` · `rules_never` |  |
 | `value` **required** | `string` or `string`[] |  |
 | `site` | `string` |  |
 
@@ -313,6 +272,34 @@ Records an SEO change that went live so its effect on clicks is judged 14 and 28
 | `actor` | `string` | Who shipped it; defaults to the agent name. |
 | `idempotency_key` | `string` | Same key returns the first change. |
 | `site` | `string` |  |
+
+### `ship_task`
+
+<span className="tag tag--write">write</span>
+
+Marks a task (T-12) shipped: logs the change and moves the task to measuring; the 28-day verdict closes it. expect: the metric the verdict judges.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `task_id` **required** | `string` |  |
+| `summary` **required** | `string` |  |
+| `url` | `string` | Page URL or path; omit for a site-wide change. |
+| `kind` | `title` · `description` · `h1` · `content` · `internal_links` · `redirect` · `canonical` · `robots` · `schema` · `template` · `other` | Default `"other"`. |
+| `deployed_at` | `string` | Go-live date, default today. |
+| `pr` | `integer` | Pull request number. Without deployed_at the change waits for the merge. Range …–1000000. |
+| `commit` | `string` |  |
+| `expect` | `object` |  |
+
+### `claim_task`
+
+<span className="tag tag--write">write</span>
+
+Claims a task (T-12) for a run for 6 hours so two runs never do the same work; claiming again with the same run_id extends the claim.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `task_id` **required** | `string` |  |
+| `run_id` **required** | `string` |  |
 
 ### `record_keyword_demand`
 
@@ -377,33 +364,26 @@ Draft AI prompts from context and Search Console; save confirmed ones. questions
 | `save` | `object`[] | Up to 40 items. |
 | `site` | `string` |  |
 
-### `ship_task`
+### `send_feedback`
 
-<span className="tag tag--write">write</span>
-
-Marks a task (T-12) shipped: logs the change and moves the task to measuring; the 28-day verdict closes it. expect: the metric the verdict judges.
+Send a bug or a wish from your client; the owner reads it in the app.
 
 | Argument | Type | Notes |
 |---|---|---|
-| `task_id` **required** | `string` |  |
-| `summary` **required** | `string` |  |
-| `url` | `string` | Page URL or path; omit for a site-wide change. |
-| `kind` | `title` · `description` · `h1` · `content` · `internal_links` · `redirect` · `canonical` · `robots` · `schema` · `template` · `other` | Default `"other"`. |
-| `deployed_at` | `string` | Go-live date, default today. |
-| `pr` | `integer` | Pull request number. Without deployed_at the change waits for the merge. Range …–1000000. |
-| `commit` | `string` |  |
-| `expect` | `object` |  |
+| `message` **required** | `string` |  |
+| `tool` | `string` |  |
+| `call_id` | `string` |  |
 
-### `claim_task`
+### `pause_site`
 
 <span className="tag tag--write">write</span>
 
-Claims a task (T-12) for a run for 6 hours so two runs never do the same work; claiming again with the same run_id extends the claim.
+Pause collection for one site, or resume it; paused sites keep their data.
 
 | Argument | Type | Notes |
 |---|---|---|
-| `task_id` **required** | `string` |  |
-| `run_id` **required** | `string` |  |
+| `paused` **required** | `boolean` |  |
+| `site` | `string` |  |
 
 ## Measure
 

@@ -1976,7 +1976,7 @@ type Call = [
   error?: ToolCall['error'],
 ];
 const CALLS: Call[] = [
-  [CLAUDE, 'whoami', null, 'Workspace Demo, 3 rights', 120, 0, '2026-10-02T09:12:00.000Z'],
+  [CLAUDE, 'setup_status', null, 'Workspace Demo, 3 rights', 120, 0, '2026-10-02T09:12:00.000Z'],
   [
     CLAUDE,
     'list_sites',
@@ -1986,7 +1986,7 @@ const CALLS: Call[] = [
     0,
     '2026-10-02T09:13:00.000Z',
   ],
-  [CURSOR, 'whoami', null, '2 sites, read and tasks', 130, 0, '2026-10-20T11:30:00.000Z'],
+  [CURSOR, 'setup_status', null, '2 sites, read and tasks', 130, 0, '2026-10-20T11:30:00.000Z'],
   [
     CLAUDE,
     'serp_snapshot',

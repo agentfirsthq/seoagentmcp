@@ -78,7 +78,9 @@ const alertFields = only(['kind', 'metric', 'detail', 'cause', 'sent_at']);
  * The `seo` API of one run. Sites come from the key's scope, never from the code; the counters and
  * the worst status live here so the code cannot reset them.
  */
-export function createSeoHost(ctx: ToolCtx, scope: Scope, defaultSite: string | undefined) {
+type HostScope = Omit<Scope, 'sites'> & { sites: Site[] };
+
+export function createSeoHost(ctx: ToolCtx, scope: HostScope, defaultSite: string | undefined) {
   const state = {
     calls: 0,
     status: 'ok' as DataStatus,
@@ -305,7 +307,7 @@ export async function runQuery(
   if (!ctx.sandbox)
     return fail('not_configured', 'run_query needs the Worker Loader binding (LOADER).');
   const started = Date.now();
-  const host = createSeoHost(ctx, scope, site);
+  const host = createSeoHost(ctx, { ...scope, sites: await scope.sites() }, site);
   const failed = ({ code, message }: Failure) => {
     const res = fail(code, message);
     return site ? { ...res, site } : res;

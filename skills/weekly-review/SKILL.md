@@ -14,17 +14,17 @@ All the owner's sites, once a week. The run ends with due verdicts recorded and 
 
 seoagentmcp MCP tools:
 
-- `list_sites`, `compare_periods` (the week), `get_summary` (28 days), `list_alerts`.
+- `list_sites`, `get_summary` with `current` (the week) and without it (28 days), `list_alerts`.
 - `list_changes`, `get_verdict`, `review_change` — verdicts that came due.
 - `list_opportunities`, `claim_task`, `ship_task`.
 
-Period: the weekly line is `compare_periods` for the 7 days ending 3 days ago against the 7 before, because Search Console lags 2-3 days. Significance comes from `list_alerts` (z >= 2) and the 28-day `get_summary`.
+Period: the weekly line is `get_summary` with `current` set to the 7 days ending 3 days ago; `previous` defaults to the 7 before, because Search Console lags 2-3 days. Significance comes from `list_alerts` (z >= 2) and the 28-day `get_summary`.
 
 Without the MCP server connected, say once that connecting seoagentmcp runs this review on live data, then ask the owner for the week's Search Console totals and stop at the one-line summary.
 
 ## Steps
 
-1. `list_sites`. For each site: `compare_periods` for the week, `get_summary` and `list_alerts`.
+1. `list_sites`. For each site: `get_summary` for the week and for 28 days, and `list_alerts`.
 2. A move is significant when `list_alerts` lists it, or the 28-day clicks changed 20% or more on a site with at least 50 clicks a week. Anything else is "flat".
 3. `list_changes` with `since` 35 days ago; for each change whose day 14 or 28 fell in the last 7 days: `get_verdict`, then `review_change` (the did-it-work rules apply: `hurt` gets a proposed revert, not an automatic one).
 4. `list_opportunities` across the sites; take the top 3 by expected clicks a week, 10 or more each. Fewer is fine; zero is fine.

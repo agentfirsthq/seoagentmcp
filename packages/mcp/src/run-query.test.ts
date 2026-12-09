@@ -51,7 +51,7 @@ it('documents every seo method in the types file', () => {
 });
 
 it('fails a forged or empty sandbox outcome instead of throwing', async () => {
-  const scope = { sites: [], allowed: new Set<string>(), all: [] };
+  const scope = { sites: async () => [], allowed: new Set<string>(), all: [] };
   for (const outcome of [null, undefined, 'x', { ok: true }, { ok: true, json: { a: 1 } }]) {
     const ctx = { sandbox: async () => outcome } as never;
     const res = await runQuery({ code: 'return 1;' }, undefined, ctx, scope);

@@ -1,8 +1,8 @@
 [
   {
-    "name": "whoami",
+    "name": "setup_status",
     "group": "Setup",
-    "description": "What this key may do: its sites, and per site each data source with status, data range and last error.",
+    "description": "Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. For a key over all sites on a running install, also what is connected and the next setup step.",
     "write": false,
     "price": null,
     "input": {
@@ -12,9 +12,9 @@
     }
   },
   {
-    "name": "get_usage",
-    "group": "Read",
-    "description": "Paid spend so far today against the day limit, and by day for the last 30 days.",
+    "name": "list_properties",
+    "group": "Setup",
+    "description": "Search Console properties the install can read, with 28-day clicks and whether each is added.",
     "write": false,
     "price": null,
     "input": {
@@ -24,101 +24,70 @@
     }
   },
   {
-    "name": "run_query",
-    "group": "Read",
-    "description": "Read-only JavaScript over the site data for a cut the ready tools lack or an answer that takes ten calls. Body of an async function using `seo`; return a small JSON value. Types: guide topic run_query.",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "code": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 20000
-        },
-        "max_tokens": {
-          "type": "integer",
-          "minimum": 100,
-          "maximum": 4000
-        },
-        "site": {
-          "description": "Default site for seo calls.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "code"
-      ]
-    }
-  },
-  {
-    "name": "read_product_guide",
+    "name": "add_site",
     "group": "Setup",
-    "description": "How this product works, from its own guide: what it is, setup, call order, rules, what not to do. Call without topic for the list.",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "topic": {
-          "type": "string",
-          "maxLength": 40
-        }
-      }
-    }
-  },
-  {
-    "name": "send_feedback",
-    "group": "Act",
-    "description": "Send a bug or a wish from your client; the owner reads it in the app.",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "message": {
-          "type": "string",
-          "minLength": 5,
-          "maxLength": 2000
-        },
-        "tool": {
-          "type": "string",
-          "maxLength": 60
-        },
-        "call_id": {
-          "type": "string",
-          "maxLength": 60
-        }
-      },
-      "required": [
-        "message"
-      ]
-    }
-  },
-  {
-    "name": "pause_site",
-    "group": "Act",
-    "description": "Pause collection for one site, or resume it; paused sites keep their data.",
+    "description": "Adds sites by their properties from list_properties and starts loading 16 months of history. Add only the ones the owner chose.",
     "write": true,
     "price": null,
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
-        "paused": {
-          "type": "boolean"
-        },
-        "site": {
-          "type": "string"
+        "properties": {
+          "minItems": 1,
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [
-        "paused"
+        "properties"
       ]
+    }
+  },
+  {
+    "name": "connect_source",
+    "group": "Setup",
+    "description": "Connects a source. Without its key it returns a page where the owner enters it (never ask for keys in chat); once the key is saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX to the sites. For search_console it returns gcloud commands to run on the owner’s machine after they agree.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "search_console",
+            "ga4",
+            "umami_cloud",
+            "umami",
+            "cloudflare",
+            "bing",
+            "crux",
+            "market",
+            "telegram"
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ]
+    }
+  },
+  {
+    "name": "login_link",
+    "group": "Setup",
+    "description": "One-time link that signs the owner in on another browser, valid 10 minutes. Call it only when the owner asks, and show the link to nobody else.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {}
     }
   },
   {
@@ -136,92 +105,51 @@
   {
     "name": "get_summary",
     "group": "Read",
-    "description": "Clicks, impressions, CTR and average position for the last 28 days against the previous 28; new_pages: funnel of pages shipped from missing_page tasks and days to index, impressions, clicks; behavior: page views and conversions from GA4 or Umami, null without them; plus bing and core_web_vitals.",
+    "description": "Clicks, impressions, CTR and average position for the last 28 days against the previous 28; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.",
     "write": false,
     "price": null,
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
-        "site": {
-          "type": "string"
-        }
-      }
-    }
-  },
-  {
-    "name": "get_site_context",
-    "group": "Read",
-    "description": "What the owner told about the site: product, audience, money pages, other keys (locked ones marked), and the owner's rules: what the agent does alone, asks first, never does.",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "site": {
-          "type": "string"
-        }
-      }
-    }
-  },
-  {
-    "name": "set_site_context",
-    "group": "Act",
-    "description": "Save one fact about the site under a known key; a value a person locked returns context_locked.",
-    "write": true,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "key": {
-          "type": "string",
-          "enum": [
-            "product",
-            "audience",
-            "targets",
-            "money_pages",
-            "competitors",
-            "brand_names",
-            "dont_touch",
-            "notes",
-            "conversion_event",
-            "facts",
-            "profiles",
-            "languages",
-            "rules_alone",
-            "rules_ask",
-            "rules_never"
-          ]
-        },
-        "value": {
-          "anyOf": [
-            {
+        "current": {
+          "type": "object",
+          "properties": {
+            "from": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 2000
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             },
-            {
-              "minItems": 1,
-              "maxItems": 50,
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 300
-              }
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
+        },
+        "previous": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "from",
+            "to"
           ]
         },
         "site": {
           "type": "string"
         }
-      },
-      "required": [
-        "key",
-        "value"
-      ]
+      }
     }
   },
   {
@@ -335,60 +263,6 @@
     }
   },
   {
-    "name": "compare_periods",
-    "group": "Read",
-    "description": "Site totals for two date ranges (YYYY-MM-DD), e.g. before and after a release.",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "current": {
-          "type": "object",
-          "properties": {
-            "from": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            },
-            "to": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            }
-          },
-          "required": [
-            "from",
-            "to"
-          ]
-        },
-        "previous": {
-          "type": "object",
-          "properties": {
-            "from": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            },
-            "to": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            }
-          },
-          "required": [
-            "from",
-            "to"
-          ]
-        },
-        "site": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "current",
-        "previous"
-      ]
-    }
-  },
-  {
     "name": "list_alerts",
     "group": "Read",
     "description": "Significant drops and spikes (z >= 2) and broken sources. Without site: all sites.",
@@ -448,6 +322,111 @@
       },
       "required": [
         "id"
+      ]
+    }
+  },
+  {
+    "name": "get_site_context",
+    "group": "Read",
+    "description": "What the owner told about the site: product, audience, money pages, other keys (locked ones marked), and the owner's rules: what the agent does alone, asks first, never does.",
+    "write": false,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "site": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "run_query",
+    "group": "Read",
+    "description": "Read-only JavaScript over the site data for a cut the ready tools lack or an answer that takes ten calls. Body of an async function using `seo`; return a small JSON value. Types: guide topic run_query.",
+    "write": false,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 4000
+        },
+        "site": {
+          "description": "Default site for seo calls.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ]
+    }
+  },
+  {
+    "name": "set_site_context",
+    "group": "Act",
+    "description": "Save one thing the agent learned about the site under a known key; a value a person locked comes back as context_locked.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "enum": [
+            "product",
+            "audience",
+            "targets",
+            "money_pages",
+            "competitors",
+            "brand_names",
+            "dont_touch",
+            "notes",
+            "conversion_event",
+            "facts",
+            "profiles",
+            "languages",
+            "rules_alone",
+            "rules_ask",
+            "rules_never"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            {
+              "minItems": 1,
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            }
+          ]
+        },
+        "site": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value"
       ]
     }
   },
@@ -597,6 +576,253 @@
       },
       "required": [
         "bundle"
+      ]
+    }
+  },
+  {
+    "name": "list_opportunities",
+    "group": "Diagnose",
+    "description": "What to do first: open tasks by expected clicks a week, filtered by kind. What each kind means and how to act on it: guide topic tools.",
+    "write": false,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "site": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "snippet",
+            "content",
+            "decay",
+            "revert",
+            "not_indexed",
+            "missing_page",
+            "link_new_page",
+            "weak_new_page",
+            "cannibal",
+            "query_title_mismatch",
+            "ai_own",
+            "ai_contest",
+            "ai_claim",
+            "ai_tech",
+            "ai_fact",
+            "ai_earn"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 20000
+        }
+      }
+    }
+  },
+  {
+    "name": "explain_change",
+    "group": "Diagnose",
+    "description": "Why clicks moved on a page or the whole site: ranks causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: the last 28 days vs the 28 before; period sets the after window.",
+    "write": false,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "url": {
+          "description": "Page URL or path; omit for a site-wide change.",
+          "type": "string"
+        },
+        "period": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
+        },
+        "site": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "get_verdict",
+    "group": "Measure",
+    "description": "Verdict on a logged change: helped, hurt, no_effect, inconclusive, or measuring with the day count. Clicks are judged against what the rest of the site predicts; title and description changes on CTR. AI-answer changes: metric ai_share, pct in share points (0.15 = +15 pp).",
+    "write": false,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "change_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "change_id"
+      ]
+    }
+  },
+  {
+    "name": "ship_task",
+    "group": "Act",
+    "description": "Marks a task (T-12) shipped: logs the change and moves the task to measuring; the 28-day verdict closes it. expect: the metric the verdict judges.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^T-\\d+$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "url": {
+          "description": "Page URL or path; omit for a site-wide change.",
+          "type": "string"
+        },
+        "kind": {
+          "default": "other",
+          "type": "string",
+          "enum": [
+            "title",
+            "description",
+            "h1",
+            "content",
+            "internal_links",
+            "redirect",
+            "canonical",
+            "robots",
+            "schema",
+            "template",
+            "other"
+          ]
+        },
+        "deployed_at": {
+          "description": "Go-live date, default today.",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "pr": {
+          "description": "Pull request number. Without deployed_at the change waits for the merge.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        },
+        "commit": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "expect": {
+          "type": "object",
+          "properties": {
+            "metric": {
+              "type": "string",
+              "enum": [
+                "clicks",
+                "ctr"
+              ]
+            },
+            "pct": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "metric",
+            "pct"
+          ]
+        }
+      },
+      "required": [
+        "task_id",
+        "summary"
+      ]
+    }
+  },
+  {
+    "name": "claim_task",
+    "group": "Act",
+    "description": "Claims a task (T-12) for a run for 6 hours so two runs never do the same work; claiming again with the same run_id extends the claim.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^T-\\d+$"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "task_id",
+        "run_id"
+      ]
+    }
+  },
+  {
+    "name": "review_change",
+    "group": "Measure",
+    "description": "Records what happened after a verdict: kept the change, reverted it, or iterated, with an optional comment.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "change_id": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "kept",
+            "reverted",
+            "iterated"
+          ]
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "change_id",
+        "outcome"
       ]
     }
   },
@@ -1017,341 +1243,71 @@
     }
   },
   {
-    "name": "list_opportunities",
-    "group": "Diagnose",
-    "description": "What to do first: open tasks by expected clicks a week. Kinds: snippet (CTR below its position), content (position 10–30), decay (clicks down 30%+), revert (a change that hurt), not_indexed, missing_page (demand with no page: path, queries, demand source in facts; 3 a site at most), cannibal (2+ pages swap ranking for one query; merge or pick one), query_title_mismatch (a page's main query is missing from its title and H1), link_new_page (a new page nothing links to: up to 5 donors with anchor and paragraph; ship_task once linked, rechecked a day later), weak_new_page (shipped page, no impressions 28 days after indexing). AI answers: ai_own, ai_contest, ai_claim (new page), ai_tech, ai_fact (wrong claim), ai_earn (owner human: the owner does it, not you).",
+    "name": "read_product_guide",
+    "group": "Setup",
+    "description": "How this product works, from its own guide: what it is, setup, call order, rules, what not to do. Call without topic for the list.",
     "write": false,
     "price": null,
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
-        "site": {
-          "type": "string"
-        },
-        "kind": {
+        "topic": {
           "type": "string",
-          "enum": [
-            "snippet",
-            "content",
-            "decay",
-            "revert",
-            "not_indexed",
-            "missing_page",
-            "link_new_page",
-            "weak_new_page",
-            "cannibal",
-            "query_title_mismatch",
-            "ai_own",
-            "ai_contest",
-            "ai_claim",
-            "ai_tech",
-            "ai_fact",
-            "ai_earn"
-          ]
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 40
-        },
-        "cursor": {
-          "type": "string"
-        },
-        "max_tokens": {
-          "type": "integer",
-          "minimum": 500,
-          "maximum": 20000
+          "maxLength": 40
         }
       }
     }
   },
   {
-    "name": "explain_change",
-    "group": "Diagnose",
-    "description": "Why clicks moved on a page or the whole site: ranks causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: the last 28 days vs the 28 before; period sets the after window.",
+    "name": "send_feedback",
+    "group": "Act",
+    "description": "Send a bug or a wish from your client; the owner reads it in the app.",
     "write": false,
     "price": null,
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
       "properties": {
-        "url": {
-          "description": "Page URL or path; omit for a site-wide change.",
-          "type": "string"
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
         },
-        "period": {
-          "type": "object",
-          "properties": {
-            "from": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            },
-            "to": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            }
-          },
-          "required": [
-            "from",
-            "to"
-          ]
+        "tool": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "call_id": {
+          "type": "string",
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "message"
+      ]
+    }
+  },
+  {
+    "name": "pause_site",
+    "group": "Act",
+    "description": "Pause collection for one site, or resume it; paused sites keep their data.",
+    "write": true,
+    "price": null,
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "paused": {
+          "type": "boolean"
         },
         "site": {
           "type": "string"
         }
-      }
-    }
-  },
-  {
-    "name": "get_verdict",
-    "group": "Measure",
-    "description": "Verdict on a logged change: helped, hurt, no_effect, inconclusive, or measuring with the day count. Clicks are judged against what the rest of the site predicts; title and description changes on CTR. AI-answer changes: metric ai_share, pct in share points (0.15 = +15 pp).",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "change_id": {
-          "type": "string"
-        }
       },
       "required": [
-        "change_id"
+        "paused"
       ]
-    }
-  },
-  {
-    "name": "ship_task",
-    "group": "Act",
-    "description": "Marks a task (T-12) shipped: logs the change and moves the task to measuring; the 28-day verdict closes it. expect: the metric the verdict judges.",
-    "write": true,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "task_id": {
-          "type": "string",
-          "pattern": "^T-\\d+$"
-        },
-        "summary": {
-          "type": "string",
-          "minLength": 3,
-          "maxLength": 200
-        },
-        "url": {
-          "description": "Page URL or path; omit for a site-wide change.",
-          "type": "string"
-        },
-        "kind": {
-          "default": "other",
-          "type": "string",
-          "enum": [
-            "title",
-            "description",
-            "h1",
-            "content",
-            "internal_links",
-            "redirect",
-            "canonical",
-            "robots",
-            "schema",
-            "template",
-            "other"
-          ]
-        },
-        "deployed_at": {
-          "description": "Go-live date, default today.",
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        },
-        "pr": {
-          "description": "Pull request number. Without deployed_at the change waits for the merge.",
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "maximum": 1000000
-        },
-        "commit": {
-          "type": "string",
-          "maxLength": 80
-        },
-        "expect": {
-          "type": "object",
-          "properties": {
-            "metric": {
-              "type": "string",
-              "enum": [
-                "clicks",
-                "ctr"
-              ]
-            },
-            "pct": {
-              "type": "number",
-              "minimum": -1,
-              "maximum": 10
-            }
-          },
-          "required": [
-            "metric",
-            "pct"
-          ]
-        }
-      },
-      "required": [
-        "task_id",
-        "summary"
-      ]
-    }
-  },
-  {
-    "name": "claim_task",
-    "group": "Act",
-    "description": "Claims a task (T-12) for a run for 6 hours so two runs never do the same work; claiming again with the same run_id extends the claim.",
-    "write": true,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "task_id": {
-          "type": "string",
-          "pattern": "^T-\\d+$"
-        },
-        "run_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 80
-        }
-      },
-      "required": [
-        "task_id",
-        "run_id"
-      ]
-    }
-  },
-  {
-    "name": "review_change",
-    "group": "Measure",
-    "description": "Records what happened after a verdict: kept the change, reverted it, or iterated, with an optional comment.",
-    "write": true,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "change_id": {
-          "type": "string"
-        },
-        "outcome": {
-          "type": "string",
-          "enum": [
-            "kept",
-            "reverted",
-            "iterated"
-          ]
-        },
-        "comment": {
-          "type": "string",
-          "maxLength": 500
-        }
-      },
-      "required": [
-        "change_id",
-        "outcome"
-      ]
-    }
-  },
-  {
-    "name": "setup_status",
-    "group": "Setup",
-    "description": "What is connected on this install, the sites with their sources, and the next setup step. Start here on a new install.",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {}
-    }
-  },
-  {
-    "name": "list_properties",
-    "group": "Setup",
-    "description": "Search Console properties the install can read, with 28-day clicks and whether each is added.",
-    "write": false,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {}
-    }
-  },
-  {
-    "name": "add_site",
-    "group": "Setup",
-    "description": "Adds sites by their properties from list_properties and starts loading 16 months of history. Add only the ones the owner chose.",
-    "write": true,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "properties": {
-          "minItems": 1,
-          "maxItems": 50,
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      },
-      "required": [
-        "properties"
-      ]
-    }
-  },
-  {
-    "name": "connect_source",
-    "group": "Setup",
-    "description": "Connects a source. Without its key it returns a page where the owner enters it (never ask for keys in chat); once the key is saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX to the sites. For search_console it returns gcloud commands to run on the owner’s machine after they agree.",
-    "write": true,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "source": {
-          "type": "string",
-          "enum": [
-            "search_console",
-            "ga4",
-            "umami_cloud",
-            "umami",
-            "cloudflare",
-            "bing",
-            "crux",
-            "market",
-            "telegram"
-          ]
-        }
-      },
-      "required": [
-        "source"
-      ]
-    }
-  },
-  {
-    "name": "login_link",
-    "group": "Setup",
-    "description": "One-time link that signs the owner in on another browser, valid 10 minutes. Call it only when the owner asks, and show the link to nobody else.",
-    "write": true,
-    "price": null,
-    "input": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {}
     }
   }
 ]

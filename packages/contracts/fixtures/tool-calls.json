@@ -244,7 +244,7 @@
   {
     "id": "call_003",
     "client_id": "ag_cursor",
-    "tool": "whoami",
+    "tool": "setup_status",
     "site": null,
     "summary": "2 sites, read and tasks",
     "tokens": 130,
@@ -266,7 +266,7 @@
   {
     "id": "call_001",
     "client_id": "ag_claude_code",
-    "tool": "whoami",
+    "tool": "setup_status",
     "site": null,
     "summary": "Workspace Demo, 3 rights",
     "tokens": 120,

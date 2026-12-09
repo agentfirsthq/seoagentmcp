@@ -19,8 +19,8 @@ export type ToolCtx = {
   track?: (call: q.ToolCallLog) => void;
   sandbox?: Sandbox;
 };
-/** Sites the key reads, plus every domain, to tell `forbidden_site` from `site_not_found`. */
-export type Scope = { sites: Site[]; allowed: Set<string>; all: string[] };
+/** Domains the key reads, plus every domain to tell `forbidden_site` from `site_not_found`; `sites` loads the full rows once. */
+export type Scope = { allowed: Set<string>; all: string[]; sites: () => Promise<Site[]> };
 type Run<A> = (args: A, ctx: ToolCtx, scope: Scope) => Promise<ToolResponse<unknown>>;
 export type Tool = {
   name: string;

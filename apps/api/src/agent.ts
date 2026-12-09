@@ -2,7 +2,15 @@ import { createMcpHandler } from '@modelcontextprotocol/server';
 import { GA4_SCOPE, tregClient } from '@seoagentmcp/core';
 import * as q from '@seoagentmcp/core/queries';
 import { createDb } from '@seoagentmcp/db';
-import { buildServer, invoke, type SetupCtx, type ToolCtx, tools } from '@seoagentmcp/mcp';
+import {
+  buildServer,
+  invoke,
+  type SetupCtx,
+  type ToolCtx,
+  toolJsonSchema,
+  tools,
+  wire,
+} from '@seoagentmcp/mcp';
 import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { z } from 'zod';
@@ -143,7 +151,11 @@ agent.all('/mcp', auth, async (c) => {
 
 agent.get('/v1/tools', auth, (c) =>
   c.json(
-    tools.map((t) => ({ name: t.name, description: t.description, input: t.input.toJSONSchema() })),
+    tools.map((t) => ({
+      name: t.name,
+      description: t.description,
+      input: toolJsonSchema(t.input),
+    })),
   ),
 );
 
@@ -151,7 +163,7 @@ agent.post('/v1/tools/:name', auth, async (c) => {
   const body = await c.req.json().catch(() => ({}));
   try {
     const res = await invoke(c.req.param('name'), body, c.var.ctx);
-    return res ? c.json(res, res.error ? 400 : 200) : c.json({ error: 'not_found' }, 404);
+    return res ? c.json(wire(res), res.error ? 400 : 200) : c.json({ error: 'not_found' }, 404);
   } catch (err) {
     if (err instanceof z.ZodError)
       return c.json({ error: 'bad_request', issues: z.flattenError(err).fieldErrors }, 400);

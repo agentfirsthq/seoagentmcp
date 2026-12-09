@@ -79,6 +79,15 @@ export async function listSites(t: Tenant, domain?: string): Promise<Site[]> {
 
 export const getSite = async (t: Tenant, domain: string) => (await listSites(t, domain))[0] ?? null;
 
+export const siteDomains = async (t: Tenant) =>
+  (
+    await t.db
+      .select({ domain: schema.sites.domain })
+      .from(schema.sites)
+      .where(owned(t))
+      .orderBy(desc(schema.sites.isDefault), asc(schema.sites.domain))
+  ).map((s) => s.domain);
+
 export async function setSiteStatus(t: Tenant, domain: string, status: 'active' | 'paused') {
   const [row] = await t.db
     .update(schema.sites)

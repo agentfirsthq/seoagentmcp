@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { page } from './respond.ts';
+import { toolJsonSchema } from './server.ts';
 import { resolveSite } from './site.ts';
 import { tools } from './tools.ts';
 
@@ -51,8 +52,8 @@ describe('page', () => {
 
 it('keeps all tool descriptions under 20,700 characters', () => {
   const size = tools.reduce(
-    (n, t) => n + t.description.length + JSON.stringify(t.input.toJSONSchema()).length,
+    (n, t) => n + t.description.length + JSON.stringify(toolJsonSchema(t.input)).length,
     0,
   );
-  expect(size).toBeLessThan(20_700);
+  expect(size).toBeLessThan(16_500);
 });

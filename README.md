@@ -86,8 +86,8 @@ Set up seoagentmcp for me: call setup_status, then walk me through the next step
 
 | Group | Tools |
 |---|---|
-| Setup | `whoami` `read_product_guide` `setup_status` `list_properties` `add_site` `connect_source` `import_site_data` `login_link` |
-| Read | `list_sites` `get_summary` `get_site_context` `get_page` `get_pages` `get_queries` `get_index_status` `compare_periods` `run_query` `list_alerts` `get_evidence` `list_changes` `get_usage` `get_ai_visibility` `get_ai_prompts_due` |
+| Setup | `read_product_guide` `setup_status` `list_properties` `add_site` `connect_source` `import_site_data` `login_link` |
+| Read | `list_sites` `get_summary` `get_site_context` `get_page` `get_pages` `get_queries` `get_index_status` `run_query` `list_alerts` `get_evidence` `list_changes` `get_ai_visibility` `get_ai_prompts_due` |
 | Diagnose | `list_opportunities` `explain_change` |
 | Act | `claim_task` `ship_task` `log_change` `set_site_context` `pause_site` `send_feedback` `keyword_metrics` `serp_snapshot` `record_keyword_demand` `record_ai_answers` `suggest_ai_prompts` |
 | Measure | `get_verdict` `review_change` |

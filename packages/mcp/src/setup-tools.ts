@@ -10,7 +10,7 @@ import {
   type SourceId,
   searchConsoleSteps,
 } from './setup.ts';
-import { type Tool, type ToolCtx, tool } from './tool-kit.ts';
+import { type Tool, type ToolCtx, today, tool } from './tool-kit.ts';
 
 const LINKED_AS: Partial<Record<SourceId, LinkSource>> = {
   ga4: 'ga4',
@@ -19,6 +19,14 @@ const LINKED_AS: Partial<Record<SourceId, LinkSource>> = {
   cloudflare: 'cloudflare',
   bing: 'bing',
   crux: 'crux',
+};
+
+const installState = async (setup: SetupCtx) => {
+  const connections = await Promise.all(
+    SOURCE_IDS.map(async (id) => ({ source: id, connected: await setup.connected(id) })),
+  );
+  const google = connections.some((c) => c.source === 'search_console' && c.connected);
+  return { connections, google };
 };
 
 /** Setup covers the whole install, so a key limited to some sites cannot use it. */
@@ -46,36 +54,49 @@ export const setupTools: Tool[] = [
   tool({
     name: 'setup_status',
     description:
-      'What is connected on this install, the sites with their sources, and the next setup step. Start here on a new install.',
+      'Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. For a key over all sites on a running install, also what is connected and the next setup step.',
     input: z.object({}),
-    run: (_args, ctx) =>
-      withSetup(ctx, 'search_console', async (setup) => {
-        const connections = await Promise.all(
-          SOURCE_IDS.map(async (id) => ({ source: id, connected: await setup.connected(id) })),
-        );
-        const sources = await q.listSources(ctx.t);
-        const sites = (await q.listSites(ctx.t)).map((s) => ({
-          site: s.domain,
-          sources: sources
-            .filter((x) => x.domain === s.domain)
-            .map((x) => ({
-              kind: x.kind,
-              status: x.status,
-              ...(x.lastError ? { error: x.lastError } : {}),
-              ...(x.meta.backfill ? { history_days: x.meta.backfill } : {}),
-            })),
-        }));
-        const google = connections.some((c) => c.source === 'search_console' && c.connected);
-        const next = !google
+    run: async (_args, ctx, scope) => {
+      const [sites, budget, install] = await Promise.all([
+        scope.sites(),
+        q.getBudget(ctx.t, today()),
+        ctx.key.sites === null && ctx.setup ? installState(ctx.setup) : null,
+      ]);
+      const spent30 = budget.spend_30d.reduce((n, d) => n + d.usd, 0);
+      const next =
+        install &&
+        (!install.google
           ? 'Connect Search Console: connect_source with source search_console.'
           : sites.length === 0
             ? 'Add sites: list_properties, then add_site with the ones the owner picks.'
-            : 'Ready. Other sources are optional: connect_source.';
-        return respond({
-          summary: `${sites.length} site(s). ${next}`,
-          data: { connections, sites, next },
-        });
-      }),
+            : 'Ready. Other sources are optional: connect_source.');
+      const usd = (n: number) => `$${n.toFixed(2)}`;
+      return respond({
+        summary: `Key "${ctx.key.name}" reads ${sites.length} site(s): ${sites.map((s) => s.domain).join(', ') || 'none'}. Spent ${usd(budget.spent_today_usd)} of ${usd(budget.per_day_limit_usd)} today, ${usd(spent30)} over 30 days.${next ? ` ${next}` : ''}`,
+        data: {
+          client: ctx.key.name,
+          scopes: ctx.key.scopes,
+          version: ctx.version,
+          sites: sites.map((s) => ({
+            site: s.domain,
+            data_from: s.data_from,
+            data_to: s.data_to,
+            sources: s.sources.map(({ kind, status, last_success_at, last_error, backfill }) => ({
+              kind,
+              status,
+              last_success_at,
+              last_error,
+              ...(backfill ? { backfill } : {}),
+            })),
+          })),
+          budget,
+          ...(install ? { connections: install.connections, next } : {}),
+        },
+        next_actions: sites[0]
+          ? [{ tool: 'get_summary', args: { site: sites[0].domain }, why: 'How the site is doing' }]
+          : [],
+      });
+    },
   }),
   tool({
     name: 'list_properties',

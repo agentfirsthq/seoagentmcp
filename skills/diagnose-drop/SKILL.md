@@ -16,7 +16,7 @@ seoagentmcp MCP tools, all free:
 
 - `list_sites`, `list_alerts` — which drop, and whether a source is broken.
 - `explain_change` — the top 3 causes, each with a confidence from 0 to 1 and evidence ids.
-- `get_page`, `get_index_status`, `list_changes`, `compare_periods`, `get_evidence`.
+- `get_page`, `get_index_status`, `list_changes`, `get_summary` with `current`, `get_evidence`.
 
 Period: the last 28 days against the 28 before, unless the owner names dates. Search Console lags 2-3 days; the last 3 days are never a drop. Noise: under 20 clicks a week of change on the 28-day comparison (5 clicks a day), or not in `list_alerts`, which only lists moves at z >= 2.
 
