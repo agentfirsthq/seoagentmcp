@@ -95,7 +95,7 @@ export function rankTasks<T extends Candidate>(
     });
 }
 
-const UNCAPPED = new Set(['missing_page', 'weak_new_page']);
+const UNCAPPED = new Set(['missing_page', 'missing_section', 'weak_new_page']);
 
 // A cannibal task points at the leading page, which usually holds its own page task, so it is
 // ranked apart: sharing the per-page dedup and the per-site cap would always drop it.
@@ -129,7 +129,7 @@ export type TaskMove = { to: MoveTo; reason?: string | undefined; until?: string
 
 const MOVES: Record<string, MoveTo[]> = {
   new: ['agent', 'blocked', 'snoozed', 'dismissed'],
-  agent: ['new', 'blocked', 'snoozed', 'dismissed'],
+  agent: ['new', 'agent', 'blocked', 'snoozed', 'dismissed'],
   blocked: ['new', 'agent', 'snoozed', 'dismissed'],
   snoozed: ['new', 'agent', 'dismissed'],
   dismissed: ['new'],

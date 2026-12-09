@@ -412,7 +412,7 @@ export const workTools: Tool[] = [
       if ('error' in r) return fail('conflict', r.error);
       return respond({
         site: task.site,
-        summary: `${args.task_id} is ${r.status}.`,
+        summary: `${args.task_id} is ${r.status}${r.claimed_until ? ` until ${r.claimed_until}` : ''}.`,
         data: r,
         next_actions:
           r.status === 'agent'

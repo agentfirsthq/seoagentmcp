@@ -628,7 +628,7 @@ export async function findOpportunities(t: Tenant, domain?: string): Promise<Fou
         and v.window_days = (select max(x.window_days) from verdicts x
           where x.change_id = c.id and x.outcome <> 'measuring')`,
   );
-  const snippetCtr = await querySnippetCtr(t, span(w.cur.from, w.cur.to), domain);
+  const snippetCtr = await querySnippetCtr(t, span(w.cur.from, w.cur.to));
   const states = siteStates(
     siteVolumes(pages),
     await siteIndex(t, today, domain),
@@ -760,7 +760,6 @@ function siteOpportunity(s: SiteState, pages: PageAgg[]): Found {
 async function querySnippetCtr(
   t: Tenant,
   span: ReturnType<typeof sql>,
-  domain?: string,
 ): Promise<Map<string, number>> {
   const [lo = 0, hi = 0] = TASK_LIMITS.snippetPositions;
   const list = await rows<
@@ -795,10 +794,14 @@ async function querySnippetCtr(
   );
 }
 
-/** Writes today's opportunities to the board; tasks an agent or the owner touched are kept. */
 const GONE = 'The site data no longer supports this task.';
 
-const taskPage = (key: string, site: string) => {
+type KeyedTask = { key: string; site: string; facts: string | null };
+
+// A missing_section key names the page it would have been; the edit lands on its Page fact.
+const taskPage = ({ key, site, facts }: KeyedTask) => {
+  if (key.startsWith('missing_section:'))
+    return (JSON.parse(facts ?? '[]') as Fact[]).find((f) => f.label === 'Page')?.value ?? null;
   const at = key.indexOf(':@');
   const from = key.indexOf(site);
   if (at < 0 && from < 0) return null;
@@ -811,7 +814,7 @@ type PageEdit = { rep: string; site: string; date: string; title: string; paths:
 async function pageEdits(
   t: Tenant,
   domain: string | undefined,
-  tasks: { id: number; key: string; site: string; created_at: string }[],
+  tasks: (KeyedTask & { id: number; created_at: string })[],
 ) {
   const out = new Map<number, PageEdit>();
   if (!tasks.length) return out;
@@ -824,7 +827,7 @@ async function pageEdits(
       order by c.date, c.created_at`,
   );
   for (const e of tasks) {
-    const path = taskPage(e.key, e.site);
+    const path = taskPage(e);
     if (!path) continue;
     const page = pageKey(e.site, path);
     const edit = edits.find(
@@ -860,6 +863,7 @@ function promptGroups(found: Found[]) {
   };
 }
 
+/** Writes today's opportunities to the board; tasks an agent or the owner touched are kept. */
 export async function refreshTasks(t: Tenant, domain?: string, now = new Date()) {
   const found = await findOpportunities(t, domain);
   const tk = schema.tasks;

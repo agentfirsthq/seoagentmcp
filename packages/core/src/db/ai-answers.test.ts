@@ -134,7 +134,10 @@ describe.skipIf(!up)('AI answers against the local D1', () => {
         answer(id, '2026-12-08T09:10:00.000Z', {
           text: 'Try Rivalo Mileage.',
           brands: [{ name: 'Rivalo Mileage', position: 1, recommended: true }],
-          citations: [{ url: 'https://rivalo.example/pricing' }, { url: 'https://milesreview.example/x' }],
+          citations: [
+            { url: 'https://rivalo.example/pricing' },
+            { url: 'https://milesreview.example/x' },
+          ],
         }),
       ],
       agent,

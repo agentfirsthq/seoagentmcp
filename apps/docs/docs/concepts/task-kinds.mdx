@@ -15,11 +15,18 @@ description: The kinds of task seoagentmcp finds in Search Console data and what
 | `revert` | A change got a `hurt` verdict | Undo it; comes first in the list |
 | `not_indexed` | An important page is out of Google's index or canonicalized elsewhere | Fix with `get_index_status` evidence |
 | `missing_page` | Queries with demand and no page about them; at most 3 per site | Write the page; facts carry the path, the queries and the demand source |
+| `missing_section` | Like `missing_page`, but under 100 impressions in 28 days and already landing on one page | Add an H2 section on that page; the Page fact names it |
 | `cannibal` | Two or more pages take turns ranking for one query | Merge, or pick one target and point the others at it |
 | `query_title_mismatch` | One query brings most of a page's impressions but its words are not in the title or H1 | Put the query's words in the title and H1 |
 | `link_new_page` | A shipped new page that no page links to yet | Add links from up to 5 donor pages; the facts name the anchor and the paragraph |
 | `weak_new_page` | A new page with no impressions weeks after it was indexed | Rework the page |
+| `site_drop` | Impressions fell across the whole site, not one page | Check manual actions, robots, noindex, a migration or a core update; page tasks wait |
+| `site_index` | Google showed almost none of the pages the site is known to have | Check the sitemap, robots, noindex and canonicals, request indexing; page tasks wait |
 
 Demand for `missing_page` comes from two places: market volumes from `keyword_metrics`, and volumes the agent records from its own tools with `record_keyword_demand`.
 
 `link_new_page` closes only after `ship_task` and a day of checks on the donor pages.
+
+## Status
+
+A task moves with `update_task`: `agent` claims it for 6 hours for one `run_id` (the same `run_id` extends the claim), `blocked` and `dismissed` need a reason, `snoozed` needs an `until` date. `ship_task` moves it to `measuring`, and the verdict to `done`. A task the data no longer supports is dismissed with that reason and reopens if the data comes back.

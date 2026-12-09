@@ -2,7 +2,6 @@ import {
   type AnswerBrand,
   type BrandProfile,
   type Citation,
-  isOwnHost,
   isOwnUrl,
   namesBrand,
 } from './ai-answers.ts';
@@ -81,12 +80,9 @@ export type SourceRun = {
   citations: Citation[];
 };
 
-export function citedSources(
-  runs: SourceRun[],
-  domain: string,
-  competitorHosts: string[],
-  own: string[] = [],
-) {
+type Owner = Pick<BrandProfile, 'domain' | 'own'>;
+
+export function citedSources(runs: SourceRun[], site: Owner, competitorHosts: string[]) {
   type Acc = {
     type: SourceType;
     prompts: Set<string>;
@@ -99,7 +95,7 @@ export function citedSources(
   for (const r of runs.filter((x) => x.status === 'ok'))
     for (const c of r.citations) {
       const host = sourceHost(c.url);
-      if (isOwnUrl(c.url, domain, own)) continue;
+      if (isOwnUrl(c.url, site.domain, site.own)) continue;
       const acc: Acc = by.get(host) ?? {
         type: sourceType(c, competitorHosts),
         prompts: new Set(),
@@ -267,7 +263,7 @@ export type ClaimRun = {
   claims: { text: string; fact_key: string; verdict: string; source_url?: string | undefined }[];
 };
 
-export function claimCounts(runs: ClaimRun[], domain: string) {
+export function claimCounts(runs: ClaimRun[], site: Owner) {
   const by = new Map<
     string,
     {
@@ -292,7 +288,7 @@ export function claimCounts(runs: ClaimRun[], domain: string) {
       cur.answers += 1;
       cur.engines.add(r.engine);
       if (!c.source_url) cur.unknown += 1;
-      else if (isOwnHost(hostOf(c.source_url), domain)) cur.own += 1;
+      else if (isOwnUrl(c.source_url, site.domain, site.own)) cur.own += 1;
       else cur.third += 1;
       by.set(c.fact_key, cur);
     }

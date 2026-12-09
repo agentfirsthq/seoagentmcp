@@ -469,7 +469,7 @@ export async function shipTask(
 /** A run claims a task for CLAIM_HOURS so parallel runs never do the same work. */
 export const CLAIM_HOURS = 6;
 
-export async function claimTask(
+async function claimTask(
   t: Tenant,
   taskId: string,
   runId: string,
@@ -520,7 +520,7 @@ export async function updateTask(
   u: TaskUpdate,
   who: string,
   now = new Date(),
-): Promise<{ task: string; status: string } | { error: string }> {
+): Promise<{ task: string; status: string; claimed_until?: string } | { error: string }> {
   const task = await getTask(t, taskId);
   if (!task) return { error: `No task ${taskId}.` };
   const to = u.to;
@@ -528,9 +528,11 @@ export async function updateTask(
     const e = moveError(task.status, { to, reason: u.reason, until: u.until }, toIsoDate(now));
     if (e) return { error: e };
   } else if (!u.comment) return { error: 'Nothing to update: pass a status or a comment.' };
+  let claimedUntil: string | undefined;
   if (to === 'agent') {
     const r = await claimTask(t, taskId, u.runId ?? who, now);
     if ('error' in r) return r;
+    claimedUntil = r.claimedUntil;
   }
   const text = [
     to && `Moved to ${to}${to === 'new' && task.outcome ? ` after ${task.outcome}` : ''}`,
@@ -557,7 +559,11 @@ export async function updateTask(
       }),
     })
     .where(eq(tk.id, id));
-  return { task: taskId, status: to ?? task.status };
+  return {
+    task: taskId,
+    status: to ?? task.status,
+    ...(claimedUntil && { claimed_until: claimedUntil }),
+  };
 }
 
 export async function changeSite(t: Tenant, changeId: string): Promise<string | null> {

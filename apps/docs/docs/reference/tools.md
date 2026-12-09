@@ -8,7 +8,7 @@ sidebar_position: 1
 
 # MCP tools
 
-35 tools in five groups. Tools marked <span className="tag tag--write">write</span> need an API key or OAuth grant with the `write` scope; without it they answer `scope_missing`. Tools marked <span className="tag tag--paid">paid</span> return their price first and spend nothing until the call carries `max_cost`.
+38 tools in five groups. Tools marked <span className="tag tag--write">write</span> need an API key or OAuth grant with the `write` scope; without it they answer `scope_missing`. Tools marked <span className="tag tag--paid">paid</span> return their price first and spend nothing until the call carries `max_cost`.
 
 A `site` argument is a domain exactly as `list_sites` returns it; it can be left out when the key reads one site. Responses share one envelope, see [Responses and errors](./responses.mdx).
 
@@ -18,7 +18,7 @@ Connect the install, add sites and sources, check what a key may do.
 
 ### `setup_status`
 
-Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. For a key over all sites on a running install, also what is connected and the next setup step.
+Start here. What this key may do and spend: its sites with each source’s status, data range, last error and history load; paid spend today against the day limit and for 30 days. An all-sites key also gets what is connected and the next setup step.
 
 _No arguments._
 
@@ -42,7 +42,7 @@ Adds sites by their properties from list_properties and starts loading 16 months
 
 <span className="tag tag--write">write</span>
 
-Connects a source. Without its key it returns a page where the owner enters it (never ask for keys in chat); once the key is saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX to the sites. For search_console it returns gcloud commands to run on the owner’s machine after they agree.
+Connects a source. Without its key: a page where the owner enters it (never ask for keys in chat); once saved, call again to link GA4, Umami, Cloudflare, Bing or CrUX. search_console: gcloud commands for the owner’s machine, once they agree.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -60,7 +60,7 @@ _No arguments._
 
 <span className="tag tag--write">write</span>
 
-Imports a seoagentmcp/site-import@1 bundle (schema: /import/schema.json): site context, past SEO changes, open tasks, target keywords. dry_run (default) only plans; changes older than 14 days get verdicts at once.
+Imports a seoagentmcp/site-import@1 bundle (schema: /import/schema.json): context, past changes, open tasks, keywords. dry_run (default) only plans; changes over 14 days old get verdicts at once.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -88,7 +88,7 @@ _No arguments._
 
 ### `get_summary`
 
-Clicks, impressions, CTR and average position for the last 28 days against the previous 28; new_pages: funnel of pages shipped from missing_page tasks; behavior: views and conversions from GA4 or Umami; bing; core_web_vitals. With current: totals for that range against previous, by default the same length right before.
+Clicks, impressions, CTR, position: last 28 days vs the 28 before, or current vs previous (default: the same length right before). Plus brand_split (queries naming the site vs the rest), new_pages funnel, behavior (GA4/Umami views, conversions), bing, core_web_vitals.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -122,7 +122,7 @@ Top 40 search queries by clicks over the last 28 days, with clicks and position 
 
 ### `get_page`
 
-One page (path like /pricing) over the last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), AI visits, crawler fetches, AI Overview and answers; null while a source is not connected.
+One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), AI visits, crawler fetches, AI Overview and answers; null if a source is off.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -217,19 +217,19 @@ What to work on first and why traffic moved.
 
 ### `list_opportunities`
 
-What to do first: open tasks by expected clicks a week, filtered by kind. What each kind means and how to act on it: guide topic tools.
+Open tasks by expected clicks a week, filtered by kind; kinds explained in guide topic tools.
 
 | Argument | Type | Notes |
 |---|---|---|
 | `site` | `string` |  |
-| `kind` | `snippet` · `content` · `decay` · `revert` · `not_indexed` · `missing_page` · `link_new_page` · `weak_new_page` · `cannibal` · `query_title_mismatch` · `ai_own` · `ai_contest` · `ai_claim` · `ai_tech` · `ai_fact` · `ai_earn` |  |
+| `kind` | `snippet` · `content` · `decay` · `revert` · `not_indexed` · `missing_page` · `missing_section` · `link_new_page` · `weak_new_page` · `cannibal` · `query_title_mismatch` · `ai_own` · `ai_contest` · `ai_claim` · `ai_tech` · `ai_fact` · `ai_earn` · `site_drop` · `site_index` |  |
 | `limit` | `integer` | Range 1–40. |
 | `cursor` | `string` |  |
 | `max_tokens` | `integer` | Range 500–20000. |
 
 ### `explain_change`
 
-Why clicks moved on a page or the whole site: ranks causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: the last 28 days vs the 28 before; period sets the after window.
+Why clicks moved on a page or site: ranked causes (own change, Google update, rankings, CTR, demand, index, site-wide, seasonality) with confidence and evidence. Default: last 28 days vs the 28 before; period sets the after window.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -249,7 +249,7 @@ Save one thing the agent learned about the site under a known key; a value a per
 
 | Argument | Type | Notes |
 |---|---|---|
-| `key` **required** | `product` · `audience` · `targets` · `money_pages` · `competitors` · `brand_names` · `dont_touch` · `notes` · `conversion_event` · `facts` · `profiles` · `languages` · `rules_alone` · `rules_ask` · `rules_never` |  |
+| `key` **required** | `product` · `audience` · `targets` · `money_pages` · `competitors` · `brand_names` · `dont_touch` · `notes` · `conversion_event` · `facts` · `profiles` · `languages` · `rules_alone` · `rules_ask` · `rules_never` · `indexnow_key` · `page_groups` · `tracked_links` · `own_urls` |  |
 | `value` **required** | `string` or `string`[] |  |
 | `site` | `string` |  |
 
@@ -267,9 +267,9 @@ Records an SEO change that went live so its effect on clicks is judged 14 and 28
 | `before` | `string` |  |
 | `after` | `string` |  |
 | `deployed_at` | `string` | Go-live date, default today. |
-| `pr` | `integer` | Pull request number. Without deployed_at the change waits for the merge. Range …–1000000. |
+| `pr` | `integer` | PR number; without deployed_at the change waits for the merge. Range …–1000000. |
 | `commit` | `string` |  |
-| `actor` | `string` | Who shipped it; defaults to the agent name. |
+| `actor` | `string` | Default: the agent name. |
 | `idempotency_key` | `string` | Same key returns the first change. |
 | `site` | `string` |  |
 
@@ -277,7 +277,7 @@ Records an SEO change that went live so its effect on clicks is judged 14 and 28
 
 <span className="tag tag--write">write</span>
 
-Marks a task (T-12) shipped: logs the change and moves the task to measuring; the 28-day verdict closes it. expect: the metric the verdict judges.
+Marks a task shipped: logs the change, moves it to measuring; the 28-day verdict closes it. expect: the metric judged.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -286,20 +286,33 @@ Marks a task (T-12) shipped: logs the change and moves the task to measuring; th
 | `url` | `string` | Page URL or path; omit for a site-wide change. |
 | `kind` | `title` · `description` · `h1` · `content` · `internal_links` · `redirect` · `canonical` · `robots` · `schema` · `template` · `other` | Default `"other"`. |
 | `deployed_at` | `string` | Go-live date, default today. |
-| `pr` | `integer` | Pull request number. Without deployed_at the change waits for the merge. Range …–1000000. |
+| `pr` | `integer` | PR number; without deployed_at the change waits for the merge. Range …–1000000. |
 | `commit` | `string` |  |
 | `expect` | `object` |  |
 
-### `claim_task`
+### `update_task`
 
 <span className="tag tag--write">write</span>
 
-Claims a task (T-12) for a run for 6 hours so two runs never do the same work; claiming again with the same run_id extends the claim.
+Moves a task: agent claims 6 h per run_id, blocked waits on the owner, snoozed until a date, dismissed closes, new reopens. blocked/dismissed need a reason; a lone comment is a note.
 
 | Argument | Type | Notes |
 |---|---|---|
 | `task_id` **required** | `string` |  |
-| `run_id` **required** | `string` |  |
+| `status` | `new` · `agent` · `blocked` · `snoozed` · `dismissed` |  |
+| `run_id` | `string` |  |
+| `reason` | `string` |  |
+| `until` | `string` |  |
+| `comment` | `string` |  |
+
+### `get_board_due`
+
+Daily run start: verdicts due, closed, blocked, stale claims, found since a date (default yesterday), 3 best next.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `site` | `string` |  |
+| `since` | `string` |  |
 
 ### `record_keyword_demand`
 
@@ -316,7 +329,7 @@ Records monthly search volume from your own tools for queries with no impression
 
 <span className="tag tag--write">write</span> <span className="tag tag--paid">paid · $0.026 for 10 keywords</span>
 
-Paid, via treg.to: Google monthly volume, CPC, difficulty, intent and 12-month trend for up to 100 keywords. Without max_cost it returns the price and spends nothing; repeats within 30 days are free. Volumes are saved as keyword demand for missing_page tasks.
+Paid (treg.to): volume, CPC, difficulty, intent, 12-month trend for up to 100 keywords. Without max_cost: the price only. Repeats within 30 days are free. Volumes feed missing_page tasks.
 
 | Argument | Type | Notes |
 |---|---|---|
@@ -330,7 +343,7 @@ Paid, via treg.to: Google monthly volume, CPC, difficulty, intent and 12-month t
 
 <span className="tag tag--write">write</span> <span className="tag tag--paid">paid · $0.004 for top 10 results</span>
 
-Paid, via treg.to: live Google results for a keyword: site rank, who is above, SERP features. Without max_cost returns only the price; a repeat within a day is free.
+Paid (treg.to): live Google results for a keyword: site rank, who is above, SERP features. Without max_cost: the price only. Repeats within a day are free.
 
 | Argument | Type | Notes |
 |---|---|---|

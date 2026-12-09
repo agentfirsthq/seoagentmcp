@@ -13,9 +13,9 @@ import {
   type Intent,
   isBrandPrompt,
   isOwnHost,
+  isOwnUrl,
   namesBrand,
   nearestQuery,
-  ownUrlPrefixes,
   promptKey,
   runDue,
   STALE_DAYS,
@@ -44,7 +44,6 @@ export type SiteRef = {
   domain: string;
   profile: BrandProfile;
   context: Map<string, string>;
-  ownUrls: string[];
 };
 
 export async function siteRef(t: Tenant, domain: string): Promise<SiteRef | null> {
@@ -59,9 +58,9 @@ export async function siteRef(t: Tenant, domain: string): Promise<SiteRef | null
       site.display_name,
       context.get('competitors') ?? '',
       context.get('brand_names') ?? '',
+      context.get('own_urls') ?? '',
     ),
     context,
-    ownUrls: ownUrlPrefixes(context.get('own_urls') ?? ''),
   };
 }
 
@@ -445,7 +444,7 @@ const squash = (s: string) =>
     .replace(/[^a-z0-9]/g, '');
 
 // note: a rival's own site is found by its host label matching a brand name, so a brand on an unrelated domain reads as a source.
-function gapSources(runs: AnswerRow[], domain: string, profile: BrandProfile) {
+function gapSources(runs: AnswerRow[], profile: BrandProfile) {
   const rivals = (r: AnswerRow) =>
     r.brands.filter((b) => !namesBrand(profile, b.name)).map((b) => b.name);
   const names = [...new Set(runs.flatMap(rivals).map(squash))].filter((n) => n.length >= 4);
@@ -456,7 +455,7 @@ function gapSources(runs: AnswerRow[], domain: string, profile: BrandProfile) {
   });
   return citedSources(
     runs.map((r) => ({ ...r, competitors: [...r.competitors, ...rivals(r)] })),
-    domain,
+    profile,
     [...profile.competitors.map((c) => c.domain), ...own],
   ).slice(0, 25);
 }
@@ -493,8 +492,12 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
     );
     const hosts = new Map<string, number>();
     for (const r of latest)
-      for (const h of new Set(r.citations.map((c) => hostOf(c.url))))
-        if (!isOwnHost(h, domain)) hosts.set(h, (hosts.get(h) ?? 0) + 1);
+      for (const h of new Set(
+        r.citations
+          .filter((c) => !isOwnUrl(c.url, domain, site.profile.own))
+          .map((c) => hostOf(c.url)),
+      ))
+        hosts.set(h, (hosts.get(h) ?? 0) + 1);
     const tally = (list: AnswerRow[]) => ({ prompts: list.length, hits: list.filter(seen).length });
     const tallyDay = (date: string) => tally(on(all, date));
     const names = (list: AnswerRow[]) => list.map((r) => text.get(r.promptId) ?? '');
@@ -539,7 +542,7 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
     trend: visibilityTrend(history),
     changes: firstDay ? await siteChanges(t, site.id, addDays(firstDay, -7)) : [],
     share_of_voice: shareOfVoice(nonBrand, site.profile),
-    sources: gapSources(nonBrand, site.domain, site.profile),
+    sources: gapSources(nonBrand, site.profile),
     open_prompts: openPromptIds(current, brandPrompts)
       .map((id) => ({
         prompt_id: id,
@@ -549,7 +552,7 @@ export async function getAiVisibility(t: Tenant, domain: string, today: string) 
       .sort((x, y) => (y.demand ?? 0) - (x.demand ?? 0))
       .slice(0, 10),
     new_competitors: newCompetitors(daily, site.profile),
-    wrong_claims: claimCounts(current, domain),
+    wrong_claims: claimCounts(current, site.profile),
     engines,
     prompts: prompts.map((r) => ({
       id: r.id,

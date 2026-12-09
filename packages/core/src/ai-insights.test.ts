@@ -40,7 +40,7 @@ describe('cited sources', () => {
         run('p3', { status: 'failed', citations: [{ url: 'https://capterra.com/x' }] }),
         run('p4', { cited: true, citations: [{ url: 'https://zzseo.example/a' }] }),
       ],
-      'zzseo.example',
+      profile,
       ['rival.example'],
     );
     expect(list.map((d) => [d.domain, d.type, d.prompts, d.competitors, d.site])).toEqual([
@@ -156,7 +156,7 @@ describe('wrong claims', () => {
         },
         { status: 'failed', engine: 'gemini', claims: [claim('price')] },
       ],
-      'zzseo.example',
+      profile,
     );
     expect(counts.map((c) => [c.fact_key, c.answers, c.engines, c.source])).toEqual([
       ['price', 2, ['chatgpt', 'gemini'], 'third_party'],

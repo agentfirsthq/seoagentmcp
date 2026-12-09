@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectedCtr } from './ctr.ts';
-import { boardTasks, contentGain, rankTasks, snippetGain } from './tasks.ts';
+import { boardTasks, contentGain, moveError, rankTasks, snippetGain } from './tasks.ts';
 
 describe('rankTasks', () => {
   it('skips a page with a recent change and keeps the other', () => {
@@ -69,5 +69,11 @@ describe('boardTasks', () => {
     ];
     const tasks = boardTasks(found, changes, '2026-12-09', () => 5);
     expect(tasks.map((t) => t.path)).toEqual(['/guides/symbols', '/guides/sizes']);
+  });
+});
+
+describe('moveError', () => {
+  it('lets a run extend its own claim', () => {
+    expect(moveError('agent', { to: 'agent' }, '2026-12-09')).toBeNull();
   });
 });

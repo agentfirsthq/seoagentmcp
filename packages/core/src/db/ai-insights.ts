@@ -161,7 +161,7 @@ async function missReport(
   const sources = [...cited.values()].map((c) => ({
     ...c,
     domain: sourceHost(c.url),
-    own: isOwnUrl(c.url, site.domain, site.ownUrls),
+    own: isOwnUrl(c.url, site.domain, site.profile.own),
     onSite: isOwnHost(sourceHost(c.url), site.domain),
     type: sourceType(c, competitorHosts(site)),
   }));
@@ -259,7 +259,7 @@ export async function getAiSources(t: Tenant, domain: string, today: string, int
   return {
     window_days: WINDOW_DAYS,
     prompts: new Set(runs.filter((r) => r.status === 'ok').map((r) => r.promptId)).size,
-    domains: citedSources(runs, site.domain, competitorHosts(site), site.ownUrls).slice(0, 25),
+    domains: citedSources(runs, site.profile, competitorHosts(site)).slice(0, 25),
   };
 }
 
@@ -311,7 +311,8 @@ async function aiFactTasks(site: SiteRef, claims: AnswerRow[], today: string): P
       cur.n += 1;
       if (c.source_url && isOwnHost(sourceHost(c.source_url), site.domain))
         cur.own = normalizePath(c.source_url);
-      else if (c.source_url && !isOwnUrl(c.source_url, site.domain, site.ownUrls)) cur.third += 1;
+      else if (c.source_url && !isOwnUrl(c.source_url, site.domain, site.profile.own))
+        cur.third += 1;
       byFact.set(c.fact_key, cur);
     }
   const facts = site.context.get('facts') ?? '';

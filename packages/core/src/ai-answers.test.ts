@@ -67,6 +67,18 @@ describe('analyzeAnswer', () => {
     });
   });
 
+  it('counts a citation of an own_urls page as citing the site', () => {
+    const own = brandProfile('seoagent.example', 'SEO Agent', '', '', 'github.com/seoagent-hq');
+    const a = analyzeAnswer(own, {
+      text: 'See the repo.',
+      citations: [
+        { url: 'https://github.com/seoagent-hq/cli' },
+        { url: 'https://github.com/other/x' },
+      ],
+    });
+    expect(a).toMatchObject({ cited: true, ownPaths: [] });
+  });
+
   it('leaves recommended null without brands and does not match inside words', () => {
     const a = analyzeAnswer(profile, { text: 'seoagents are everywhere', citations: [] });
     expect(a).toMatchObject({ mentioned: false, cited: false, recommended: null });

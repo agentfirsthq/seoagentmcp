@@ -88,7 +88,7 @@ export const isOwnUrl = (url: string, domain: string, own: string[]) => {
 };
 
 type Named = { domain: string; terms: string[] };
-export type BrandProfile = Named & { competitors: Named[] };
+export type BrandProfile = Named & { competitors: Named[]; own: string[] };
 
 const labelOf = (domain: string) => bare(domain).split('.')[0] ?? '';
 // getfrostline.example is searched as "frostline": a call-to-action prefix is not part of the name.
@@ -109,6 +109,7 @@ export function brandProfile(
   displayName: string,
   competitors: string,
   names = '',
+  ownUrls = '',
 ): BrandProfile {
   const list = competitors
     .split(/[\n,]/)
@@ -118,6 +119,7 @@ export function brandProfile(
   return {
     ...named(domain, displayName, ...aliases),
     competitors: [...new Set(list)].map((c) => named(c)),
+    own: ownUrlPrefixes(ownUrls),
   };
 }
 
@@ -143,10 +145,11 @@ export function analyzeAnswer(
   const isOne = (n: Named) => (b: AnswerBrand) => hasTerm(b.name, n.terms);
   const mention = (n: Named) => hasTerm(a.text, n.terms) || !!brands?.some(isOne(n));
   const cites = (n: Named) => citations.some((c) => isOwnHost(hostOf(c.url), n.domain));
+  const citesSite = citations.some((c) => isOwnUrl(c.url, profile.domain, profile.own));
   return {
     citations,
     mentioned: mention(profile),
-    cited: cites(profile),
+    cited: citesSite,
     recommended: brands ? brands.some((b) => b.recommended && isOne(profile)(b)) : null,
     competitors: profile.competitors.filter((c) => mention(c) || cites(c)).map((c) => c.domain),
     ownPaths: citations
@@ -238,7 +241,7 @@ const STOP = new Set([
   'best',
   'top',
 ]);
-export const tokens = (s: string) =>
+const tokens = (s: string) =>
   s
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)

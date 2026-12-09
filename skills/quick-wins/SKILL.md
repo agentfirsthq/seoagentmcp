@@ -15,7 +15,7 @@ Traffic the site almost has: pages that already rank, where one change moves cli
 seoagentmcp MCP tools, all free:
 
 - `list_sites`, `get_summary` — the baseline.
-- `list_opportunities` — tasks ranked by expected clicks a week in `gain_week` (snippet, content, decay, revert, query_title_mismatch, cannibal).
+- `list_opportunities` — tasks ranked by expected clicks a week in `gain_week` (snippet, content, decay, revert, query_title_mismatch, cannibal, missing_section, site_drop, site_index).
 - `get_page`, `update_task`, `ship_task`, `get_site_context`.
 
 Period: the last 28 days against the 28 before, from Search Console.
