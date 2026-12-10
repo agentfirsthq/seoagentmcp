@@ -2,7 +2,15 @@ import { schema } from '@seoagentmcp/db';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { CrawlerRow } from '../collectors/cloudflare.ts';
-import { type GscQuery, gscDayRows, gscDaySlices, gscHours } from '../collectors/gsc.ts';
+import {
+  GOOGLE_AI,
+  GOOGLE_AI_FROM,
+  type GscQuery,
+  gscAiDays,
+  gscDayRows,
+  gscDaySlices,
+  gscHours,
+} from '../collectors/gsc.ts';
 import type { PathCount as AnalyticsPage, ReferrerRow } from '../collectors/umami.ts';
 import { chunks } from './import.ts';
 import { ownedSites, type Tenant } from './tenant.ts';
@@ -109,7 +117,7 @@ export async function collectGscDay(
     query(['page', 'query']),
   ]);
   const got = gscDayRows(site, pages, pageQueries);
-  const slices = final ? await gscDaySlices(query, site) : null;
+  const slices = final ? await gscDaySlices(query, site, day) : null;
   const { siteId } = source;
   const s = schema;
   const batch: BatchItem<'sqlite'>[] = [];
@@ -143,6 +151,35 @@ export async function collectGscDay(
     startedAt,
   });
   return { rows };
+}
+
+/**
+ * Daily runs store AI Overviews and AI Mode with the other slices; this fills the days before them in
+ * one range query while a site has none stored, so a site without AI impressions asks on every run.
+ */
+export async function fillGoogleAi(
+  t: Tenant,
+  source: Pick<GscSource, 'id' | 'siteId'>,
+  to: string,
+  rangeQuery: (from: string, to: string) => GscQuery,
+): Promise<{ rows: number }> {
+  const a = schema.gscAppearanceDaily;
+  const { siteId } = source;
+  const [stored] = await t.db
+    .select({ date: a.date })
+    .from(a)
+    .where(and(eq(a.siteId, siteId), eq(a.appearance, GOOGLE_AI)))
+    .limit(1);
+  if (stored || to < GOOGLE_AI_FROM) return { rows: 0 };
+  const startedAt = new Date().toISOString();
+  const days = gscAiDays(
+    await rangeQuery(GOOGLE_AI_FROM, to)(['date', 'page'], { scope: 'generativeAi' }),
+  );
+  const values = days.flatMap((d) => d.pages.map((r) => ({ siteId, date: d.date, ...r })));
+  const batch: BatchItem<'sqlite'>[] = chunks(a, values).map((part) => t.db.insert(a).values(part));
+  const run = { sourceId: source.id, kind: 'gsc_ai', day: to, rows: values.length, startedAt };
+  await runWithLog(t, batch, run);
+  return { rows: values.length };
 }
 
 async function runWithLog(

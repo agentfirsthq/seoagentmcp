@@ -1,4 +1,5 @@
 import { type SQL, sql } from 'drizzle-orm';
+import { GOOGLE_AI } from '../collectors/gsc.ts';
 import { analyticsSource } from './behavior.ts';
 import { dataWindow, rows } from './report.ts';
 import { owned, type Tenant } from './tenant.ts';
@@ -7,8 +8,8 @@ type Row = { key: string; category: string | null; cur: number; prev: number };
 
 /**
  * AI assistants on one page over the data window: referral sessions per assistant (with the
- * previous 28 days) and crawler fetches per bot. Each is null while the site has no rows from
- * its source, so "not connected" never reads as zero.
+ * previous 28 days), crawler fetches per bot, and Google AI Overviews and AI Mode clicks. Each is
+ * null while the site has no rows from its source, so "not connected" never reads as zero.
  */
 export async function getPageAi(t: Tenant, domain: string, path: string) {
   const w = await dataWindow(t);
@@ -24,7 +25,7 @@ export async function getPageAi(t: Tenant, domain: string, path: string) {
         group by 1, 2 order by cur desc, key`,
     );
   };
-  const [refs, bots, sources] = await Promise.all([
+  const [refs, bots, sources, [google]] = await Promise.all([
     grouped(
       'referrer_daily',
       'g.ai_assistant',
@@ -40,6 +41,15 @@ export async function getPageAi(t: Tenant, domain: string, path: string) {
             where ${owned(t, domain)} and g.date between ${w.cur.from} and ${w.cur.to}) referrers,
           (select count(*) from ai_crawler_daily g join sites on sites.id = g.site_id
             where ${owned(t, domain)} and g.date between ${w.cur.from} and ${w.cur.to}) crawlers`,
+    ),
+    rows<{ stored: number; clicks: number; impressions: number; prev: number }>(
+      t,
+      sql`select count(*) stored,
+          coalesce(sum(case when g.path = ${path} and g.date >= ${w.cur.from} and g.date <= ${w.cur.to} then g.clicks end), 0) clicks,
+          coalesce(sum(case when g.path = ${path} and g.date >= ${w.cur.from} and g.date <= ${w.cur.to} then g.impressions end), 0) impressions,
+          sum(case when g.path = ${path} and g.date >= ${w.prev.from} and g.date < ${w.cur.from} then g.clicks end) prev
+        from gsc_appearance_daily g join sites on sites.id = g.site_id
+        where ${owned(t, domain)} and g.appearance = ${GOOGLE_AI}`,
     ),
   ]);
   const has = sources[0] ?? { referrers: 0, crawlers: 0 };
@@ -67,6 +77,15 @@ export async function getPageAi(t: Tenant, domain: string, path: string) {
           for_search: byCategory('index'),
           for_training: byCategory('training'),
           by_bot: fetched.map((b) => ({ bot: b.key, category: b.category, requests: b.cur })),
+        }
+      : null,
+    google_ai: google?.stored
+      ? {
+          clicks: google.clicks,
+          impressions: google.impressions,
+          clicks_delta: google.prev
+            ? Math.round((google.clicks / google.prev - 1) * 1e4) / 1e4
+            : null,
         }
       : null,
   };

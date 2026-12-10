@@ -183,7 +183,7 @@ export const readTools: Tool[] = [
   siteTool({
     name: 'get_page',
     description:
-      'One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), AI visits, crawler fetches, AI Overview and answers; null if a source is off.',
+      'One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), Google AI Overviews and AI Mode clicks (google_ai), AI visits, crawler fetches, AI Overview and answers; null if a source is off.',
     input: z.object({ path: z.string().startsWith('/') }),
     run: async ({ path }, ctx, domain) => {
       const [p, ai, extra, behavior, aio, answers] = await Promise.all([
@@ -195,6 +195,8 @@ export const readTools: Tool[] = [
         q.getPageAiAnswers(ctx.t, domain, path, today()),
       ]);
       const aiLine = [
+        ai.google_ai?.impressions &&
+          ` ${num(ai.google_ai.clicks)} clicks from Google AI Overviews and AI Mode.`,
         behavior?.views != null && ` ${num(behavior.views)} views.`,
         behavior?.conversions != null && ` ${num(behavior.conversions)} conversions.`,
         ai.ai_referrals && ` ${num(ai.ai_referrals.sessions)} visits from AI assistants.`,
@@ -212,6 +214,7 @@ export const readTools: Tool[] = [
           behavior,
           ai_referrals: ai.ai_referrals,
           ai_crawlers: ai.ai_crawlers,
+          google_ai: ai.google_ai,
           ai_overview: aio,
           ai_answers: answers,
           ...extra,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupGscSites, gscDayRows, gscFetch, type SourceError } from './gsc.ts';
+import { groupGscSites, gscAiDays, gscDayRows, gscFetch, type SourceError } from './gsc.ts';
 import { backfillPlan, dailyDays } from './gsc-plan.ts';
 
 describe('gscDayRows', () => {
@@ -30,6 +30,31 @@ describe('gscDayRows', () => {
     expect(got.pages).toEqual([{ path: '/x', clicks: 4, impressions: 400, position: 5 }]);
     expect(got.queries).toEqual([
       { path: '/x', query: 'foo', clicks: 3, impressions: 100, position: 4 },
+    ]);
+  });
+});
+
+describe('gscAiDays', () => {
+  it('groups date × page rows by day, merges URL variants and drops pages without impressions', () => {
+    const got = gscAiDays([
+      { keys: ['2026-06-01', 'https://a.example/x'], clicks: 2, impressions: 10 },
+      { keys: ['2026-06-01', 'https://a.example/x?ref=1'], clicks: 1, impressions: 5 },
+      { keys: ['2026-06-01', 'https://a.example/y'], clicks: 0, impressions: 0 },
+      { keys: ['2026-06-02', 'https://a.example/'], clicks: 0, impressions: 3 },
+    ]);
+    expect(got).toEqual([
+      {
+        date: '2026-06-01',
+        pages: [
+          { appearance: 'generative_ai', path: '/x', clicks: 3, impressions: 15, position: null },
+        ],
+      },
+      {
+        date: '2026-06-02',
+        pages: [
+          { appearance: 'generative_ai', path: '/', clicks: 0, impressions: 3, position: null },
+        ],
+      },
     ]);
   });
 });

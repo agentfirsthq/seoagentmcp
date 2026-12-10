@@ -109,6 +109,7 @@ function Loaded({
         <div className="stack">
           <VitalsBlock vitals={page.core_web_vitals} />
           <BingBlock bing={page.bing} />
+          <GoogleAi page={page} />
           <Referrals page={page} />
           <Crawlers page={page} />
         </div>
@@ -160,6 +161,35 @@ function Loaded({
         </div>
       </div>
     </div>
+  );
+}
+
+function GoogleAi({ page }: { page: PageDetail }) {
+  const g = page.google_ai;
+  if (!g) return null;
+  return (
+    <Block
+      title="Google AI Overviews and AI Mode"
+      count={g.clicks || undefined}
+      more={g.clicks > 0 && <Delta v={g.clicks_delta} fmt={pct} />}
+    >
+      {g.impressions ? (
+        <>
+          <div className="mini">
+            <span className="grow">Clicks</span>
+            <Share part={g.clicks} total={Math.max(page.clicks, g.clicks)} />
+            <span className="num">{num(g.clicks)}</span>
+          </div>
+          <div className="mini">
+            <span className="grow">Impressions</span>
+            <Share part={g.impressions} total={Math.max(page.impressions, g.impressions)} />
+            <span className="num">{num(g.impressions)}</span>
+          </div>
+        </>
+      ) : (
+        <div className="muted">Google showed this page in no AI answer in this period.</div>
+      )}
+    </Block>
   );
 }
 

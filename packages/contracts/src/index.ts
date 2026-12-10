@@ -198,6 +198,10 @@ export const PageDetail = PageRow.extend({
       ),
     })
     .nullable(),
+  google_ai: z
+    .object({ clicks: count, impressions: count, clicks_delta: delta })
+    .nullable()
+    .describe('Clicks and impressions in Google AI Overviews and AI Mode; no position.'),
   bing: BingPage.nullable(),
   core_web_vitals: WebVitals.nullable(),
 });

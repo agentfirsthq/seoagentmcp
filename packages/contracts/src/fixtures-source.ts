@@ -49,6 +49,7 @@ const data = {
   series: MetricSeries.array().parse(series),
   pages: PageRow.array().parse(pages),
   pageAi: PageDetail.pick({ site: true, path: true, ai_referrals: true, ai_crawlers: true })
+    .extend({ google_ai: PageDetail.shape.google_ai.optional() })
     .array()
     .parse(pageAi),
   aiAnswers: AiAnswers.array().parse(aiAnswers),
@@ -95,6 +96,7 @@ function pageDetail(domain: string, path: string): PageDetail | null {
       (kinds.has('cloudflare')
         ? { requests: 0, for_users: 0, for_search: 0, for_training: 0, by_bot: [] }
         : null),
+    google_ai: own?.google_ai ?? null,
   };
 }
 

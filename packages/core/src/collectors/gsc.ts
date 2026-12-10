@@ -16,7 +16,7 @@ export type GscApiRow = {
   impressions: number;
   position?: number;
 };
-export type GscQueryOpts = { type?: GscSearchType; appearance?: string };
+export type GscQueryOpts = { type?: GscSearchType; appearance?: string; scope?: 'generativeAi' };
 export type GscQuery = (dimensions: GscDimension[], opts?: GscQueryOpts) => Promise<GscApiRow[]>;
 
 /** retryable: network, 429 and 5xx; otherwise the source is revoked or misconfigured. */
@@ -75,7 +75,7 @@ export function searchAnalytics(
   opts: { to?: string; dataState?: 'final' | 'all' | 'hourly_all'; fetcher?: typeof fetch } = {},
 ): GscQuery {
   const fetcher = opts.fetcher ?? fetch;
-  return async (dimensions, { type, appearance } = {}) => {
+  return async (dimensions, { type, appearance, scope } = {}) => {
     const rows: GscApiRow[] = [];
     for (let startRow = 0; ; startRow += PAGE) {
       const page =
@@ -88,6 +88,7 @@ export function searchAnalytics(
             startRow,
             dataState: opts.dataState ?? 'final',
             ...(type ? { type } : {}),
+            ...(scope ? { scope } : {}),
             ...(appearance
               ? {
                   dimensionFilterGroups: [
@@ -221,20 +222,43 @@ const sliceBy = (rows: GscApiRow[], keyOf: (keys: string[]) => string) => {
 const lower = (keys: string[]) => (keys[0] ?? '').toLowerCase();
 
 /**
+ * Pages in AI Overviews and AI Mode, stored as one more appearance. Search Console reports them from
+ * GOOGLE_AI_FROM on, without a position; earlier days come back empty.
+ */
+export const GOOGLE_AI = 'generative_ai';
+export const GOOGLE_AI_FROM = '2026-05-18';
+
+export function gscAiDays(rows: GscApiRow[]) {
+  const days = new Map<string, GscApiRow[]>();
+  for (const r of rows) {
+    const [date = '', page = '/'] = r.keys ?? [];
+    days.set(date, [...(days.get(date) ?? []), { ...r, keys: [page] }]);
+  }
+  return [...days].map(([date, list]) => ({ date, pages: aiPages(list) }));
+}
+const aiPages = (rows: GscApiRow[]) =>
+  sliceBy(rows, (k) => normalizePath(k[0] ?? '/'))
+    .filter((r) => r.impressions > 0)
+    .map(({ key, ...m }) => ({ appearance: GOOGLE_AI, path: key, ...m, position: null }));
+
+/**
  * Slices of one final day, about 15 requests: site totals by country, device, search type and
- * search appearance; pages by device and by appearance; image and video results by page × query.
+ * search appearance; pages by device, by appearance and in generative AI; image and video results
+ * by page × query.
  * searchAppearance cannot be grouped with page, so each appearance is a page query filtered to it.
  */
-export async function gscDaySlices(query: GscQuery, site: GscApiRow[]) {
-  const [country, device, appearance, pageDevice, image, video, ...types] = await Promise.all([
-    query(['country']),
-    query(['device']),
-    query(['searchAppearance']),
-    query(['page', 'device']),
-    query(['page', 'query'], { type: 'image' }),
-    query(['page', 'query'], { type: 'video' }),
-    ...TYPES.map((type) => query([], { type })),
-  ]);
+export async function gscDaySlices(query: GscQuery, site: GscApiRow[], day: string) {
+  const [country, device, appearance, pageDevice, image, video, googleAi, ...types] =
+    await Promise.all([
+      query(['country']),
+      query(['device']),
+      query(['searchAppearance']),
+      query(['page', 'device']),
+      query(['page', 'query'], { type: 'image' }),
+      query(['page', 'query'], { type: 'video' }),
+      day >= GOOGLE_AI_FROM ? query(['page'], { scope: 'generativeAi' }) : [],
+      ...TYPES.map((type) => query([], { type })),
+    ]);
   const byAppearance = await Promise.all(
     appearance.map(async (r) => {
       const name = r.keys?.[0] ?? '';
@@ -275,7 +299,7 @@ export async function gscDaySlices(query: GscQuery, site: GscApiRow[]) {
       ...pageQuery(image).map((r) => ({ type: 'image', ...r })),
       ...pageQuery(video).map((r) => ({ type: 'video', ...r })),
     ],
-    appearances: byAppearance.flat(),
+    appearances: [...byAppearance.flat(), ...aiPages(googleAi)],
   };
 }
 

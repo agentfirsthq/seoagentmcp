@@ -193,6 +193,13 @@ const collectDays = (env: Env, sourceId: string, days: string[], fresh = false) 
     const token = await gscToken(env, t);
     const { property } = gsc(source);
     const dataState = fresh ? 'all' : 'final';
+    const last = days.at(-1);
+    if (!fresh && last)
+      rows += (
+        await q.fillGoogleAi(t, source, last, (from, to) =>
+          searchAnalytics(token, property, from, { to }),
+        )
+      ).rows;
     for (const day of days)
       rows += (
         await q.collectGscDay(
