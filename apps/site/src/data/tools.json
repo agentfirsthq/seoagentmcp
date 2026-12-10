@@ -221,7 +221,7 @@
   {
     "name": "get_page",
     "group": "Read",
-    "description": "One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), AI visits, crawler fetches, AI Overview and answers; null if a source is off.",
+    "description": "One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), Google AI clicks, AI visits, crawler fetches, AI Overview and answers; null if a source is off.",
     "write": false,
     "price": null,
     "input": {

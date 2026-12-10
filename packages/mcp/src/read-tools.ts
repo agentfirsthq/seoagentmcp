@@ -183,7 +183,7 @@ export const readTools: Tool[] = [
   siteTool({
     name: 'get_page',
     description:
-      'One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), Google AI Overviews and AI Mode clicks (google_ai), AI visits, crawler fetches, AI Overview and answers; null if a source is off.',
+      'One page (e.g. /pricing), last 28 days: clicks, CTR, position, queries, Bing clicks, Core Web Vitals, behavior (views, sessions, engagement rate, conversions from GA4 or Umami), Google AI clicks, AI visits, crawler fetches, AI Overview and answers; null if a source is off.',
     input: z.object({ path: z.string().startsWith('/') }),
     run: async ({ path }, ctx, domain) => {
       const [p, ai, extra, behavior, aio, answers] = await Promise.all([
