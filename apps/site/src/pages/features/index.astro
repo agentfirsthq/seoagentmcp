@@ -37,6 +37,17 @@ const META: Record<string, { name: string; uses: string; block: number }> = {
     block: 1,
   },
   'seo-for-agencies': { name: 'Agencies', uses: 'All sources, per client', block: 0 },
+  'google-analytics-mcp': { name: 'GA4 MCP', uses: 'GA4, Search Console', block: 1 },
+  'bing-webmaster-tools-mcp': {
+    name: 'Bing Webmaster MCP',
+    uses: 'Bing Webmaster Tools',
+    block: 1,
+  },
+  'best-seo-mcp-servers': {
+    name: 'SEO MCP servers compared',
+    uses: 'Ten servers, checked Dec 14, 2026',
+    block: 0,
+  },
 };
 
 const GROUPS = [
@@ -55,6 +66,9 @@ const GROUPS = [
     lead: 'One MCP URL for your agent, years of Search Console history, every client site.',
     ids: [
       'google-search-console-mcp',
+      'google-analytics-mcp',
+      'bing-webmaster-tools-mcp',
+      'best-seo-mcp-servers',
       'search-console-history',
       'integrations',
       'seo-for-agencies',

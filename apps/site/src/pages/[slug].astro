@@ -17,6 +17,17 @@ const d = page.data;
 const { Content } = await render(page);
 const related = d.related.map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined);
 const url = new URL(Astro.url.pathname, Astro.site).href;
+const updated = d.updated
+  ? {
+      iso: d.updated,
+      label: new Date(d.updated).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }),
+    }
+  : UPDATED;
 
 const ld = [
   {
@@ -24,7 +35,7 @@ const ld = [
     name: d.title,
     description: d.description,
     url,
-    dateModified: UPDATED.iso,
+    dateModified: updated.iso,
     about: { '@type': 'SoftwareApplication', name: 'seoagentmcp', url: 'https://seoagentmcp.com/' },
   },
   {
@@ -44,7 +55,7 @@ const ld = [
       <div class="eyebrow"><a href="/features/">Features</a> · {d.eyebrow}</div>
       <h1>{d.h1}</h1>
       <p class="fp-answer" set:html={d.answer} />
-      <p class="upd">Updated <time datetime={UPDATED.iso}>{UPDATED.label}</time> · Open source, <a href="/pricing/">runs on your Cloudflare account</a></p>
+      <p class="upd">Updated <time datetime={updated.iso}>{updated.label}</time> · Open source, <a href="/pricing/">runs on your Cloudflare account</a></p>
     </div>
   </div>
 

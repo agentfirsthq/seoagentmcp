@@ -39,7 +39,7 @@ Sources: [OpenSEO on GitHub](https://github.com/every-app/open-seo) (v0.1.31) an
 - You want keyword research, backlinks, local grids and site audits from your agent, paid per use.
 - You want a hosted version, or to self-host with Docker. seoagentmcp runs on Cloudflare Workers and D1 only.
 - You want AI prompts tracked across six assistants on OpenSEO's side. seoagentmcp collects answers through your own agent in a browser, or through a paid provider on your key.
-- You want IndexNow submissions from the agent.
+- You want your agent to submit a URL to IndexNow on request. seoagentmcp sends sitemap changes once a day on its own.
 
 ## When seoagentmcp is the better choice
 
