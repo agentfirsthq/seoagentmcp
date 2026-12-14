@@ -14,7 +14,7 @@
 - [How do I increase my website traffic from Google?](https://seoagentmcp.com/seo-quick-wins/index.md): fixes ranked by the clicks a week each should add
 - [Why did my website traffic drop?](https://seoagentmcp.com/why-did-my-traffic-drop/index.md): the 12 causes and the data that confirms each
 - [How do I know if an SEO change worked?](https://seoagentmcp.com/did-my-seo-change-work/index.md): day 14 and day 28 verdicts against a forecast from the rest of the site
-- [How do I track traffic and citations from ChatGPT, Perplexity and Copilot?](https://seoagentmcp.com/ai-visibility/index.md): AI referrals, Copilot citations, AI crawlers and AI answers
+- [How do I track traffic and citations from ChatGPT, Perplexity and Copilot?](https://seoagentmcp.com/ai-visibility/index.md): AI referrals, citations in AI answers, AI crawlers and AI Overviews
 - [Is there a Google Search Console MCP server for Claude and ChatGPT?](https://seoagentmcp.com/google-search-console-mcp/index.md): open source, on your own Cloudflare account
 - [Is there a GA4 MCP server that joins analytics with Search Console?](https://seoagentmcp.com/google-analytics-mcp/index.md): views, engagement, key events and AI visits next to search clicks
 - [Is there a Bing Webmaster Tools MCP server?](https://seoagentmcp.com/bing-webmaster-tools-mcp/index.md): Bing clicks, pages and crawl health next to Search Console

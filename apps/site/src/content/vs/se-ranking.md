@@ -31,7 +31,7 @@ faq:
 | Site audit | 250,000 pages a month on Core | Audit crawl that reports only new and fixed issues since the last run |
 | Search Console and GA4 | Integrations included | Core data, 16 months loaded on day one |
 | Did a change work? | No change log or verdicts | Verdict on day 14 and day 28 against untouched pages |
-| AI visibility | 25 prompts daily on 5 AI engines included; more from €64/month | AI referrals, Copilot citations, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
+| AI visibility | 25 prompts daily on 5 AI engines included; more from €64/month | AI referrals, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
 | Agent connection | MCP access on Core and Growth | MCP at your own install URL, no plans and no credit metering |
 
 Source: [SE Ranking pricing](https://seranking.com/subscription.html), checked November 21, 2026, prices as shown in Europe.

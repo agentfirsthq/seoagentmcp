@@ -30,7 +30,7 @@ faq:
 | Rank tracking | 500 keywords daily on SEO and Starter | Average position from Search Console |
 | Search Console and GA4 | In reports; the integrations are part of a $10/month report add-on | Core data, 16 months loaded on day one |
 | Did a change work? | No change log or verdicts | Verdict on day 14 and day 28 against untouched pages |
-| AI visibility | 50 prompts daily on Starter, 100 on Pro+; toolkit alone $99/month | AI referrals, Copilot citations, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
+| AI visibility | 50 prompts daily on Starter, 100 on Pro+; toolkit alone $99/month | AI referrals, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
 | Agent connection | Official MCP server, 50,000 API units on Starter and Pro+ | MCP at your own install URL, no plans and no unit metering |
 
 Sources: [Semrush pricing](https://www.semrush.com/prices/), [AI pricing](https://www.semrush.com/pricing/ai/), [Semrush MCP](https://www.semrush.com/kb/1618-mcp) and [AI Visibility Toolkit](https://www.semrush.com/kb/1493-ai-visibility-toolkit), checked November 21, 2026. Prices are for monthly billing; Semrush says yearly billing saves up to 17%.

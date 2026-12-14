@@ -77,4 +77,4 @@ Query groups exist because Google says most of these queries are one of a kind a
 
 ## How seoagentmcp tracks AI visibility
 
-The agent pulls the Performance report and splits each change by query, page and position, so a page that keeps its position but loses CTR is flagged as a likely AI Overview effect. Outside Google, it counts visits from ChatGPT, Perplexity, Gemini and Copilot in GA4 or Umami, Copilot citations from Bing Webmaster Tools and AI crawler visits from Cloudflare, per page. See [AI visibility](/ai-visibility/).
+The agent pulls the Performance report and splits each change by query, page and position, so a page that keeps its position but loses CTR is flagged as a likely AI Overview effect. Outside Google, it counts visits from ChatGPT, Perplexity, Gemini and Copilot in GA4 or Umami, AI crawler visits from Cloudflare and citations in AI answers your agent runs, per page. See [AI visibility](/ai-visibility/).

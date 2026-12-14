@@ -30,7 +30,7 @@ faq:
 | Revenue and MRR | 9 payment providers | No |
 | App stores, ads, email, session replays | Yes | No |
 | Bing | No | Yes |
-| AI visibility | Your own prompts and API keys | AI referrals, Copilot citations, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
+| AI visibility | Your own prompts and API keys | AI referrals, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
 | Client work | Pro license covers your own projects | One install for unlimited client sites, read-only dashboard links |
 
 Source: [FounderData on GitHub](https://github.com/founderdata/founderdata), checked November 21, 2026.

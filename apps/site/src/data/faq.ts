@@ -13,7 +13,7 @@ export const faq: { q: string; a: string }[] = [
   },
   {
     q: 'Can I see if ChatGPT, Perplexity or Copilot mention my site?',
-    a: 'Yes. AI visibility shows, page by page, how many visitors ChatGPT and Perplexity send you (from GA4 or Umami), which pages Bing Copilot cites (from Bing Webmaster Tools) and which AI crawlers read your site (from Cloudflare). Your agent can also ask ChatGPT, Perplexity and Gemini your prompts and record whether they cite you.',
+    a: 'Yes. AI visibility shows, page by page, how many visitors ChatGPT and Perplexity send you (from GA4 or Umami) and which AI crawlers read your site (from Cloudflare). Your agent also asks ChatGPT, Perplexity, Gemini, Claude and Copilot your prompts and records whether they cite you.',
   },
   {
     q: 'Was the drop caused by a Google update or by AI Overviews?',

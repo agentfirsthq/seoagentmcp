@@ -28,7 +28,7 @@ related: [ai-visibility, google-search-console-mcp, seo-for-agencies]
 |---|---|---|
 | [Google Search Console](https://search.google.com/search-console/about) | Clicks, impressions, position, CTR, index status. 16 months on day one | Sign in with Google (read-only), or a service account added in Search Console |
 | [Google Analytics 4](https://developers.google.com/analytics/devguides/reporting/data/v1) | Users, engagement, conversions, AI referrals by page. 16 months on day one | A Google service account added on the GA4 property |
-| [Bing Webmaster Tools](https://learn.microsoft.com/en-us/bingwebmaster/) | Bing clicks and queries, crawl data, Copilot citations | API key |
+| [Bing Webmaster Tools](https://learn.microsoft.com/en-us/bingwebmaster/) | Bing clicks, page stats and crawl health | API key |
 | [Umami](https://umami.is/docs/api) | Visits and referrers, including AI assistants | Instance URL and token |
 | [Cloudflare](https://developers.cloudflare.com/analytics/) | Traffic and AI crawler visits by path | Token with Analytics Read |
 | [Chrome UX Report](https://developer.chrome.com/docs/crux) | Core Web Vitals for the site and top pages, weekly | Nothing to set up |

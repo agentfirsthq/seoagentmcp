@@ -28,7 +28,7 @@ faq:
 | Search Console and GA4 | Fetched when asked | Synced every hour, 16 months loaded on day one |
 | Keyword research, backlinks, rank tracking | Yes | Keyword data only; no backlinks or rank tracker |
 | Site audit | Up to 10,000 pages | Audit crawl that reports only new and fixed issues since the last run |
-| AI visibility | Prompt tracking on ChatGPT, Gemini, AI Overviews, AI Mode, Claude, Perplexity | AI referrals, Copilot citations, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
+| AI visibility | Prompt tracking on ChatGPT, Gemini, AI Overviews, AI Mode, Claude, Perplexity | AI referrals, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
 | Did a change work? | No change log or verdicts | Verdict on day 14 and day 28 against untouched pages |
 | Alerts | Not listed | Monday email digest, Telegram, Slack and signed webhook |
 

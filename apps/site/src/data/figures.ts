@@ -349,7 +349,7 @@ export const FIGURES: Record<string, Figure> = {
         items: [
           { label: 'Google Search Console', meta: 'Clicks, queries, index status', chip: 'Connected', tone: 'good' },
           { label: 'Google Analytics 4', meta: 'Visits, signups, AI referrals', chip: 'Connected', tone: 'good' },
-          { label: 'Bing Webmaster Tools', meta: 'Bing clicks, Copilot citations', chip: 'Connected', tone: 'good' },
+          { label: 'Bing Webmaster Tools', meta: 'Bing clicks, crawl health', chip: 'Connected', tone: 'good' },
           { label: 'Umami · Cloudflare', meta: 'Visits, AI crawlers', chip: 'Connected', tone: 'good' },
           { label: 'DataForSEO or treg.to', meta: 'Search volumes, SERP snapshots', chip: 'Your key', tone: 'muted' },
         ],
@@ -460,7 +460,7 @@ export const LANDING = {
     items: [
       { label: 'ChatGPT visitors', meta: '+38% vs. previous 28 days', v: '1,240', p: 78, tone: 'accent' },
       { label: 'Perplexity visitors', meta: '+12%', v: '412', p: 34, tone: 'accent' },
-      { label: 'Copilot citations', meta: 'Bing Webmaster Tools', v: '96', p: 22 },
+      { label: 'Cited in AI answers', meta: 'ChatGPT, Perplexity, Claude', v: '6 of 9', p: 67 },
       { label: 'AI crawler visits', meta: 'GPTBot, ClaudeBot, PerplexityBot', v: '8.3k', p: 56 },
       { label: 'Queries with AI Overview', meta: 'Google', v: '4 of 9', p: 44 },
     ],

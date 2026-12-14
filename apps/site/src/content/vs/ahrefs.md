@@ -31,7 +31,7 @@ faq:
 | Site audit | 100,000 crawl credits on Lite | Audit crawl that reports only new and fixed issues since the last run |
 | Search Console | GSC Insights, history kept past 16 months | 16 months loaded on day one, every new day saved |
 | Did a change work? | No change log or verdicts | Verdict on day 14 and day 28 against untouched pages |
-| AI visibility | Custom prompts on paid plans (5 on Lite), AI index from $199/month | AI referrals, Copilot citations, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
+| AI visibility | Custom prompts on paid plans (5 on Lite), AI index from $199/month | AI referrals, AI crawler visits, and answers from ChatGPT, Perplexity, Gemini, Claude and Copilot collected by your own agent or a provider on your key |
 | Agent connection | Official MCP server on paid plans | MCP at your own install URL, no plans and no unit metering |
 
 Sources: [Ahrefs pricing](https://ahrefs.com/pricing), [Ahrefs MCP](https://ahrefs.com/mcp), [Brand Radar](https://ahrefs.com/brand-radar), [Ahrefs Free](https://ahrefs.com/free) and [GSC Insights](https://ahrefs.com/gsc-insights), checked November 21, 2026. Prices are for monthly billing; Ahrefs says yearly billing saves up to 17%.
